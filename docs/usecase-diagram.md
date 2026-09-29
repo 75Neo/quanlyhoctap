@@ -1,6 +1,12 @@
 # Usecase Diagram
 
-```mermaid
+## Preview
+
+![usecase-diagram](./usecase-diagram.png)
+
+## Mermaid code
+
+```
 usecase-beta
 direction LR
 
