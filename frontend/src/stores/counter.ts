@@ -1,3 +1,5 @@
+// TODO: Delete this file because this is just example
+
 import { ref, computed } from "vue";
 import { defineStore } from "pinia";
 

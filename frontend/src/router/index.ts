@@ -1,24 +1,12 @@
 import { createRouter, createWebHistory } from "vue-router";
-import LoginView from '@/views/LoginView.vue';
+import { routes, handleHotUpdate } from "vue-router/auto-routes";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      redirect: '/login',
-    },
-    {
-      path: '/:pathMatch(.*)*',
-      redirect: '/login',
-    },
-    {
-      path: '/login',
-      name: 'login',
-      component: LoginView,
-      meta: { requiresGuest: true },
-    },
-  ],
+  routes,
 });
+
+// This will update routes at runtime without reloading the page
+if (import.meta.hot) handleHotUpdate(router);
 
 export default router;
