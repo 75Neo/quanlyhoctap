@@ -1,4 +1,4 @@
-from domain.repositories.user_repository import UserRepository
+from app.modules.auth.domain import UserRepository
 
 
 class SqlAlchemyUserRepository(UserRepository):

@@ -5,10 +5,9 @@ It read configurations from environment variables, mount routers of all modules 
 """
 
 import uvicorn
-from fastapi import FastAPI
-
 from app import auth_router
 from core.config import app_config
+from fastapi import FastAPI
 
 app = FastAPI()
 
