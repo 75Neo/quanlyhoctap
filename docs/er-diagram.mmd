@@ -1,112 +1,123 @@
----
-config:
-  layout: elk
----
 erDiagram
-    account {
-        uuid id PK
-        varchar(100) email UK
-        text password_hash
-        enum role
-        enum status
-        timestamptz created_at
-        timestamptz updated_at
+    USER {
+        bigint id PK
+        varchar username UK
+        varchar email UK
+        varchar password_hash
+        varchar full_name
+        varchar status
+        datetime created_at
+        datetime updated_at
     }
 
-    student {
-        varchar(20) student_code PK
-        uuid account_id FK,UK
-        varchar(100) full_name
-        date date_of_birth
-        enum gender
-        int enrollment_year
-        enum status
-        timestamptz created_at
-        timestamptz updated_at
+    ROLE {
+        bigint id PK
+        varchar code UK
+        varchar name
     }
 
-    lecturer {
-        varchar(20) lecturer_code PK
-        uuid account_id FK,UK
-        varchar(100) full_name
-        date date_of_birth
-        enum gender
-        varchar(100) academic_degree
-        enum status
-        timestamptz created_at
-        timestamptz updated_at
+    USER_ROLE {
+        bigint user_id PK, FK
+        bigint role_id PK, FK
+        datetime assigned_at
     }
 
-    semester {
-        uuid id PK
-        varchar(20) academic_year
-        int term
+    PASSWORD_RESET_TOKEN {
+        bigint id PK
+        bigint user_id FK
+        varchar token_hash
+        datetime expires_at
+        datetime used_at
+        datetime created_at
+    }
+
+    STUDENT {
+        bigint user_id PK, FK
+        varchar student_code UK
+        bigint curriculum_id FK
+        date enrollment_date
+        varchar status
+    }
+
+    LECTURER {
+        bigint user_id PK, FK
+        varchar lecturer_code UK
+        varchar academic_title
+        varchar status
+    }
+
+    CURRICULUM {
+        bigint id PK
+        varchar code UK
+        varchar name
+        varchar version
+        int total_credits
+        varchar status
+        datetime created_at
+        datetime updated_at
+    }
+
+    COURSE {
+        bigint id PK
+        varchar code UK
+        varchar name
+        int credits
+        text description
+        varchar status
+    }
+
+    CURRICULUM_COURSE {
+        bigint curriculum_id PK, FK
+        bigint course_id PK, FK
+        int recommended_semester
+        boolean is_required
+        varchar course_group
+    }
+
+    COURSE_PREREQUISITE {
+        bigint course_id PK, FK
+        bigint prerequisite_course_id PK, FK
+        varchar minimum_grade
+    }
+
+    SEMESTER {
+        bigint id PK
+        varchar name
+        varchar academic_year
         date start_date
         date end_date
-        timestamptz registration_start
-        timestamptz registration_end
-        enum status
-        timestamptz created_at
-        timestamptz updated_at
+        varchar status
     }
 
-    course {
-        varchar(20) course_code PK
-        varchar(200) name
-        int credits
-        int theory_periods
-        int practice_periods
-        text description
-        enum status
-        timestamptz created_at
-        timestamptz updated_at
-    }
-
-    course_prerequisite {
-        varchar(20) course_code PK,FK
-        varchar(20) prerequisite_course_code PK,FK
-    }
-
-    course_class {
-        uuid id PK
-        varchar(30) class_code
-        varchar(20) course_code FK
-        uuid semester_id FK
+    COURSE_CLASS {
+        bigint id PK
+        bigint course_id FK
+        bigint semester_id FK
+        varchar class_code UK
         int capacity
-        enum status
-        boolean enrollment_finalized
-        boolean grade_finalized
-        timestamptz created_at
-        timestamptz updated_at
+        varchar status
+        datetime created_at
     }
 
-    teaching_assignment {
-        uuid id PK
-        uuid course_class_id FK
-        varchar(20) lecturer_code FK
-        timestamptz assigned_at
+    TEACHING_ASSIGNMENT {
+        bigint course_class_id PK, FK
+        bigint lecturer_id PK, FK
+        varchar assignment_role
+        datetime assigned_at
     }
 
-    enrollment {
-        uuid id PK
-        varchar(20) student_code FK
-        uuid course_class_id FK
-        enum status
-        timestamptz registered_at
-        timestamptz cancelled_at
-    }
-
-    room {
-        uuid id PK
-        varchar(30) room_code UK
-        varchar(100) building
+    ROOM {
+        bigint id PK
+        varchar code UK
+        varchar building
         int capacity
+        varchar status
     }
 
-    class_schedule {
-        uuid id PK
-        uuid course_class_id FK
-        uuid room_id FK
+    CLASS_SCHEDULE {
+        bigint id PK
+        bigint course_class_id FK
+        bigint room_id FK
         int day_of_week
         time start_time
         time end_time
@@ -114,116 +125,141 @@ erDiagram
         date end_date
     }
 
-    exam_schedule {
-        uuid id PK
-        uuid course_class_id FK
-        uuid room_id FK
-        enum exam_type
+    EXAM_SCHEDULE {
+        bigint id PK
+        bigint course_class_id FK
+        bigint room_id FK
+        varchar exam_type
         date exam_date
         time start_time
         time end_time
-        enum status
     }
 
-    grade_component {
-        uuid id PK
-        uuid course_class_id FK
-        varchar(100) name
+    REGISTRATION_PERIOD {
+        bigint id PK
+        bigint semester_id FK
+        varchar name
+        datetime start_at
+        datetime end_at
+        datetime cancel_until
+        int max_credits
+        varchar status
+    }
+
+    ENROLLMENT {
+        bigint id PK
+        bigint student_id FK
+        bigint course_class_id FK
+        bigint registration_period_id FK
+        varchar status
+        datetime registered_at
+        datetime cancelled_at
+        decimal final_score
+        varchar letter_grade
+        varchar result
+        datetime finalized_at
+    }
+
+    CLASS_SESSION {
+        bigint id PK
+        bigint course_class_id FK
+        bigint class_schedule_id FK
+        date session_date
+        time start_time
+        time end_time
+        varchar topic
+        varchar status
+    }
+
+    ATTENDANCE {
+        bigint class_session_id PK, FK
+        bigint enrollment_id PK, FK
+        varchar status
+        varchar note
+        datetime marked_at
+    }
+
+    GRADE_COMPONENT {
+        bigint id PK
+        bigint course_class_id FK
+        varchar name
         decimal weight
         decimal max_score
+        int display_order
     }
 
-    grade {
-        uuid id PK
-        uuid enrollment_id FK
-        uuid grade_component_id FK
+    GRADE {
+        bigint enrollment_id PK, FK
+        bigint grade_component_id PK, FK
         decimal score
-        timestamptz created_at
-        timestamptz updated_at
+        datetime updated_at
     }
 
-    invoice {
-        uuid id PK
-        varchar(20) student_code FK
-        uuid semester_id FK
-        decimal total_amount
-        date due_date
-        enum status
-        timestamptz created_at
-        timestamptz updated_at
-    }
-
-    invoice_item {
-        uuid id PK
-        uuid invoice_id FK
-        uuid enrollment_id FK
-        varchar(255) description
-        decimal amount
-    }
-
-    payment {
-        uuid id PK
-        uuid invoice_id FK
-        decimal amount
-        enum method
-        enum status
-        varchar(50) provider
-        varchar(255) provider_transaction_id
-        timestamptz created_at
-        timestamptz paid_at
-    }
-
-    notification {
-        uuid id PK
-        uuid sender_account_id FK
-        uuid course_class_id FK
-        enum type
-        varchar(255) title
+    NOTIFICATION {
+        bigint id PK
+        bigint sender_id FK
+        bigint course_class_id FK
+        varchar type
+        varchar title
         text content
-        timestamptz created_at
-        timestamptz updated_at
+        varchar status
+        datetime created_at
+        datetime updated_at
     }
 
-    notification_recipient {
-        uuid notification_id PK,FK
-        uuid account_id PK,FK
-        timestamptz read_at
+    NOTIFICATION_RECIPIENT {
+        bigint notification_id PK, FK
+        bigint user_id PK, FK
+        datetime read_at
     }
 
 
-    account ||--o| student : has
-    account ||--o| lecturer : has
+    USER ||--o{ USER_ROLE : has
+    ROLE ||--o{ USER_ROLE : assigned
 
-    course ||--o{ course_class : opens
-    semester ||--o{ course_class : contains
+    USER ||--o{ PASSWORD_RESET_TOKEN : requests
 
-    course ||--o{ course_prerequisite : course
-    course ||--o{ course_prerequisite : prerequisite
+    USER ||--o| STUDENT : has
+    USER ||--o| LECTURER : has
 
-    course_class ||--o{ teaching_assignment : has
-    lecturer ||--o{ teaching_assignment : assigned
+    CURRICULUM ||--o{ STUDENT : assigned_to
 
-    student ||--o{ enrollment : registers
-    course_class ||--o{ enrollment : contains
+    CURRICULUM ||--o{ CURRICULUM_COURSE : contains
+    COURSE ||--o{ CURRICULUM_COURSE : included_in
 
-    course_class ||--o{ class_schedule : schedules
-    room ||--o{ class_schedule : hosts
+    COURSE ||--o{ COURSE_PREREQUISITE : requires
+    COURSE ||--o{ COURSE_PREREQUISITE : prerequisite_for
 
-    course_class ||--o{ exam_schedule : has
-    room ||--o{ exam_schedule : hosts
+    SEMESTER ||--o{ COURSE_CLASS : contains
+    COURSE ||--o{ COURSE_CLASS : opened_as
 
-    course_class ||--o{ grade_component : defines
-    enrollment ||--o{ grade : receives
-    grade_component ||--o{ grade : evaluates
+    COURSE_CLASS ||--o{ TEACHING_ASSIGNMENT : assigned
+    LECTURER ||--o{ TEACHING_ASSIGNMENT : teaches
 
-    student ||--o{ invoice : receives
-    semester ||--o{ invoice : generates
-    invoice ||--|{ invoice_item : contains
-    enrollment ||--o| invoice_item : charges
-    invoice ||--o{ payment : payments
+    ROOM ||--o{ CLASS_SCHEDULE : used_by
+    COURSE_CLASS ||--o{ CLASS_SCHEDULE : scheduled
 
-    account ||--o{ notification : sends
-    course_class o|--o{ notification : targets
+    ROOM ||--o{ EXAM_SCHEDULE : used_by
+    COURSE_CLASS ||--o{ EXAM_SCHEDULE : has
 
-    notification ||--o{ notification_recipient : delivered
-    account ||--o{ notification_recipient : receives
+    SEMESTER ||--o{ REGISTRATION_PERIOD : has
+
+    STUDENT ||--o{ ENROLLMENT : registers
+    COURSE_CLASS ||--o{ ENROLLMENT : has
+    REGISTRATION_PERIOD ||--o{ ENROLLMENT : creates
+
+    COURSE_CLASS ||--o{ CLASS_SESSION : has
+    CLASS_SCHEDULE ||--o{ CLASS_SESSION : generates
+
+    CLASS_SESSION ||--o{ ATTENDANCE : records
+    ENROLLMENT ||--o{ ATTENDANCE : receives
+
+    COURSE_CLASS ||--o{ GRADE_COMPONENT : defines
+    ENROLLMENT ||--o{ GRADE : receives
+    GRADE_COMPONENT ||--o{ GRADE : contains
+
+    USER ||--o{ NOTIFICATION : sends
+    COURSE_CLASS o|--o{ NOTIFICATION : scopes
+
+    NOTIFICATION ||--o{ NOTIFICATION_RECIPIENT : delivered_to
+    USER ||--o{ NOTIFICATION_RECIPIENT : receives
