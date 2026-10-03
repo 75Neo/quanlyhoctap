@@ -1,4 +1,5 @@
 erDiagram
+
     ROLE {
         uuid id PK
         varchar(32) code UK
@@ -13,7 +14,7 @@ erDiagram
         varchar(254) email UK
         varchar(255) password_hash
         varchar(150) full_name
-        user_status status
+        user_status status "ACTIVE | LOCKED | DISABLED"
         timestamptz created_at
         timestamptz updated_at
     }
@@ -23,14 +24,14 @@ erDiagram
         uuid curriculum_id FK
         varchar(20) student_code UK
         date enrollment_date
-        student_status status
+        student_status status "ACTIVE | SUSPENDED | GRADUATED | DROPPED"
     }
 
     LECTURER {
         uuid user_id PK, FK
         varchar(20) lecturer_code UK
         varchar(100) academic_title
-        lecturer_status status
+        lecturer_status status "ACTIVE | INACTIVE"
     }
 
 
@@ -41,7 +42,7 @@ erDiagram
         smallint end_year
         date start_date
         date end_date
-        academic_year_status status
+        academic_year_status status "PLANNED | ACTIVE | CLOSED"
     }
 
     SEMESTER {
@@ -51,7 +52,7 @@ erDiagram
         varchar(50) name
         date start_date
         date end_date
-        semester_status status
+        semester_status status "PLANNED | ACTIVE | CLOSED"
     }
 
 
@@ -61,7 +62,7 @@ erDiagram
         varchar(150) name
         smallint version_no
         smallint total_credits
-        curriculum_status status
+        curriculum_status status "DRAFT | ACTIVE | ARCHIVED"
         timestamptz created_at
         timestamptz updated_at
     }
@@ -72,7 +73,7 @@ erDiagram
         varchar(150) name
         smallint credits
         text description
-        course_status status
+        course_status status "ACTIVE | INACTIVE"
         timestamptz created_at
         timestamptz updated_at
     }
@@ -98,7 +99,7 @@ erDiagram
         uuid semester_id FK
         varchar(30) class_code UK
         smallint capacity
-        course_class_status status
+        course_class_status status "DRAFT | OPEN | CLOSED | CANCELLED"
         timestamptz created_at
         timestamptz updated_at
     }
@@ -122,7 +123,7 @@ erDiagram
         varchar(20) code UK
         varchar(100) building
         smallint capacity
-        room_status status
+        room_status status "AVAILABLE | UNAVAILABLE"
     }
 
     CLASS_SCHEDULE {
@@ -146,7 +147,7 @@ erDiagram
         smallint end_period_no FK
         date session_date
         varchar(255) topic
-        class_session_status status
+        class_session_status status "SCHEDULED | COMPLETED | CANCELLED"
     }
 
     EXAM_SCHEDULE {
@@ -155,9 +156,9 @@ erDiagram
         uuid room_id FK
         smallint start_period_no FK
         smallint end_period_no FK
-        exam_type type
+        exam_type type "MIDTERM | FINAL | OTHER"
         date exam_date
-        exam_schedule_status status
+        exam_schedule_status status "SCHEDULED | COMPLETED | CANCELLED"
     }
 
 
@@ -169,7 +170,7 @@ erDiagram
         timestamptz end_at
         timestamptz cancel_until
         smallint max_credits
-        registration_period_status status
+        registration_period_status status "SCHEDULED | OPEN | CLOSED"
     }
 
     ENROLLMENT {
@@ -177,12 +178,12 @@ erDiagram
         uuid student_id FK
         uuid course_class_id FK
         uuid registration_period_id FK
-        enrollment_status status
+        enrollment_status status "REGISTERED | CANCELLED | COMPLETED"
         timestamptz registered_at
         timestamptz cancelled_at
         numeric(5,2) final_score
         varchar(2) letter_grade
-        course_result result
+        course_result result "PASS | FAIL | INCOMPLETE"
         timestamptz finalized_at
     }
 
@@ -190,7 +191,7 @@ erDiagram
     ATTENDANCE {
         uuid class_session_id PK, FK
         uuid enrollment_id PK, FK
-        attendance_status status
+        attendance_status status "PRESENT | ABSENT | LATE | EXCUSED"
         varchar(255) note
         timestamptz marked_at
     }
@@ -217,10 +218,10 @@ erDiagram
         uuid id PK
         uuid sender_id FK
         uuid course_class_id FK
-        notification_type type
+        notification_type type "CLASS | ACADEMIC"
         varchar(200) title
         text content
-        notification_status status
+        notification_status status "DRAFT | PUBLISHED | ARCHIVED"
         timestamptz created_at
         timestamptz updated_at
     }

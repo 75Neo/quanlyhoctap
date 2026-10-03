@@ -3,6 +3,10 @@ config:
   layout: elk
   look: classic
   theme: neutral
+  usecase:
+    nodeSpacing: 30
+    rankSpacing: 45
+    diagramPadding: 10
 ---
 usecase-beta
 direction LR
@@ -53,6 +57,7 @@ systemBoundary Training["Học phần & Lớp học phần"]@{ type: package }::
   AssignLecturer("Phân công giảng viên")
 
   ManageRoom("Quản lý phòng học")
+
   ManageClassSchedule("Quản lý lịch học")
   ManageExamSchedule("Quản lý lịch thi")
 
