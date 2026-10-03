@@ -1,232 +1,250 @@
----
-config:
-  layout: elk
----
 erDiagram
-    USER {
-        bigint id PK
-        varchar username UK
-        varchar email UK
-        varchar password_hash
-        varchar full_name
-        varchar status
-        datetime created_at
-        datetime updated_at
-    }
-
     ROLE {
-        bigint id PK
-        varchar code UK
-        varchar name
+        uuid id PK
+        varchar(32) code UK
+        varchar(100) name
+        varchar(255) description
     }
 
-    USER_ROLE {
-        bigint user_id PK, FK
-        bigint role_id PK, FK
-        datetime assigned_at
-    }
-
-    PASSWORD_RESET_TOKEN {
-        bigint id PK
-        bigint user_id FK
-        varchar token_hash
-        datetime expires_at
-        datetime used_at
-        datetime created_at
+    USER {
+        uuid id PK
+        uuid role_id FK
+        varchar(50) username UK
+        varchar(254) email UK
+        varchar(255) password_hash
+        varchar(150) full_name
+        user_status status
+        timestamptz created_at
+        timestamptz updated_at
     }
 
     STUDENT {
-        bigint user_id PK, FK
-        varchar student_code UK
-        bigint curriculum_id FK
+        uuid user_id PK, FK
+        uuid curriculum_id FK
+        varchar(20) student_code UK
         date enrollment_date
-        varchar status
+        student_status status
     }
 
     LECTURER {
-        bigint user_id PK, FK
-        varchar lecturer_code UK
-        varchar academic_title
-        varchar status
+        uuid user_id PK, FK
+        varchar(20) lecturer_code UK
+        varchar(100) academic_title
+        lecturer_status status
     }
 
-    CURRICULUM {
-        bigint id PK
-        varchar code UK
-        varchar name
-        varchar version
-        int total_credits
-        varchar status
-        datetime created_at
-        datetime updated_at
-    }
 
-    COURSE {
-        bigint id PK
-        varchar code UK
-        varchar name
-        int credits
-        text description
-        varchar status
-    }
-
-    CURRICULUM_COURSE {
-        bigint curriculum_id PK, FK
-        bigint course_id PK, FK
-        int recommended_semester
-        boolean is_required
-        varchar course_group
-    }
-
-    COURSE_PREREQUISITE {
-        bigint course_id PK, FK
-        bigint prerequisite_course_id PK, FK
-        varchar minimum_grade
+    ACADEMIC_YEAR {
+        uuid id PK
+        varchar(9) code UK
+        smallint start_year
+        smallint end_year
+        date start_date
+        date end_date
+        academic_year_status status
     }
 
     SEMESTER {
-        bigint id PK
-        varchar name
-        varchar academic_year
+        uuid id PK
+        uuid academic_year_id FK
+        smallint semester_no
+        varchar(50) name
         date start_date
         date end_date
-        varchar status
+        semester_status status
     }
 
+
+    CURRICULUM {
+        uuid id PK
+        varchar(30) code UK
+        varchar(150) name
+        smallint version_no
+        smallint total_credits
+        curriculum_status status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    COURSE {
+        uuid id PK
+        varchar(20) code UK
+        varchar(150) name
+        smallint credits
+        text description
+        course_status status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    CURRICULUM_COURSE {
+        uuid curriculum_id PK, FK
+        uuid course_id PK, FK
+        smallint recommended_semester
+        boolean is_required
+        varchar(50) course_group
+    }
+
+    COURSE_PREREQUISITE {
+        uuid course_id PK, FK
+        uuid prerequisite_course_id PK, FK
+        varchar(2) minimum_grade
+    }
+
+
     COURSE_CLASS {
-        bigint id PK
-        bigint course_id FK
-        bigint semester_id FK
-        varchar class_code UK
-        int capacity
-        varchar status
-        datetime created_at
+        uuid id PK
+        uuid course_id FK
+        uuid semester_id FK
+        varchar(30) class_code UK
+        smallint capacity
+        course_class_status status
+        timestamptz created_at
+        timestamptz updated_at
     }
 
     TEACHING_ASSIGNMENT {
-        bigint course_class_id PK, FK
-        bigint lecturer_id PK, FK
-        varchar assignment_role
-        datetime assigned_at
+        uuid course_class_id PK, FK
+        uuid lecturer_id PK, FK
+        timestamptz assigned_at
+    }
+
+
+    LESSON_PERIOD {
+        smallint period_no PK
+        varchar(30) name
+        time start_time
+        time end_time
     }
 
     ROOM {
-        bigint id PK
-        varchar code UK
-        varchar building
-        int capacity
-        varchar status
+        uuid id PK
+        varchar(20) code UK
+        varchar(100) building
+        smallint capacity
+        room_status status
     }
 
     CLASS_SCHEDULE {
-        bigint id PK
-        bigint course_class_id FK
-        bigint room_id FK
-        int day_of_week
-        time start_time
-        time end_time
+        uuid id PK
+        uuid course_class_id FK
+        uuid room_id FK
+        smallint day_of_week
+        smallint start_period_no FK
+        smallint end_period_no FK
         date start_date
         date end_date
     }
 
-    EXAM_SCHEDULE {
-        bigint id PK
-        bigint course_class_id FK
-        bigint room_id FK
-        varchar exam_type
-        date exam_date
-        time start_time
-        time end_time
+    CLASS_SESSION {
+        uuid id PK
+        uuid course_class_id FK
+        uuid class_schedule_id FK
+        uuid lecturer_id FK
+        uuid room_id FK
+        smallint start_period_no FK
+        smallint end_period_no FK
+        date session_date
+        varchar(255) topic
+        class_session_status status
     }
 
+    EXAM_SCHEDULE {
+        uuid id PK
+        uuid course_class_id FK
+        uuid room_id FK
+        smallint start_period_no FK
+        smallint end_period_no FK
+        exam_type type
+        date exam_date
+        exam_schedule_status status
+    }
+
+
     REGISTRATION_PERIOD {
-        bigint id PK
-        bigint semester_id FK
-        varchar name
-        datetime start_at
-        datetime end_at
-        datetime cancel_until
-        int max_credits
-        varchar status
+        uuid id PK
+        uuid semester_id FK
+        varchar(100) name
+        timestamptz start_at
+        timestamptz end_at
+        timestamptz cancel_until
+        smallint max_credits
+        registration_period_status status
     }
 
     ENROLLMENT {
-        bigint id PK
-        bigint student_id FK
-        bigint course_class_id FK
-        bigint registration_period_id FK
-        varchar status
-        datetime registered_at
-        datetime cancelled_at
-        decimal final_score
-        varchar letter_grade
-        varchar result
-        datetime finalized_at
+        uuid id PK
+        uuid student_id FK
+        uuid course_class_id FK
+        uuid registration_period_id FK
+        enrollment_status status
+        timestamptz registered_at
+        timestamptz cancelled_at
+        numeric(5,2) final_score
+        varchar(2) letter_grade
+        course_result result
+        timestamptz finalized_at
     }
 
-    CLASS_SESSION {
-        bigint id PK
-        bigint course_class_id FK
-        bigint class_schedule_id FK
-        date session_date
-        time start_time
-        time end_time
-        varchar topic
-        varchar status
-    }
 
     ATTENDANCE {
-        bigint class_session_id PK, FK
-        bigint enrollment_id PK, FK
-        varchar status
-        varchar note
-        datetime marked_at
+        uuid class_session_id PK, FK
+        uuid enrollment_id PK, FK
+        attendance_status status
+        varchar(255) note
+        timestamptz marked_at
     }
 
+
     GRADE_COMPONENT {
-        bigint id PK
-        bigint course_class_id FK
-        varchar name
-        decimal weight
-        decimal max_score
-        int display_order
+        uuid id PK
+        uuid course_class_id FK
+        varchar(100) name
+        numeric(5,2) weight
+        numeric(5,2) max_score
+        smallint display_order
     }
 
     GRADE {
-        bigint enrollment_id PK, FK
-        bigint grade_component_id PK, FK
-        decimal score
-        datetime updated_at
+        uuid enrollment_id PK, FK
+        uuid grade_component_id PK, FK
+        numeric(5,2) score
+        timestamptz updated_at
     }
 
+
     NOTIFICATION {
-        bigint id PK
-        bigint sender_id FK
-        bigint course_class_id FK
-        varchar type
-        varchar title
+        uuid id PK
+        uuid sender_id FK
+        uuid course_class_id FK
+        notification_type type
+        varchar(200) title
         text content
-        varchar status
-        datetime created_at
-        datetime updated_at
+        notification_status status
+        timestamptz created_at
+        timestamptz updated_at
     }
 
     NOTIFICATION_RECIPIENT {
-        bigint notification_id PK, FK
-        bigint user_id PK, FK
-        datetime read_at
+        uuid notification_id PK, FK
+        uuid user_id PK, FK
+        timestamptz read_at
     }
 
 
-    USER ||--o{ USER_ROLE : has
-    ROLE ||--o{ USER_ROLE : assigned
+    ROLE ||--o{ USER : assigned_to
 
-    USER ||--o{ PASSWORD_RESET_TOKEN : requests
-
-    USER ||--o| STUDENT : has
-    USER ||--o| LECTURER : has
+    USER ||--o| STUDENT : has_student_profile
+    USER ||--o| LECTURER : has_lecturer_profile
 
     CURRICULUM ||--o{ STUDENT : assigned_to
+
+
+    ACADEMIC_YEAR ||--o{ SEMESTER : contains
+
+    SEMESTER ||--o{ COURSE_CLASS : contains
+    SEMESTER ||--o{ REGISTRATION_PERIOD : has
+
 
     CURRICULUM ||--o{ CURRICULUM_COURSE : contains
     COURSE ||--o{ CURRICULUM_COURSE : included_in
@@ -234,33 +252,49 @@ erDiagram
     COURSE ||--o{ COURSE_PREREQUISITE : requires
     COURSE ||--o{ COURSE_PREREQUISITE : prerequisite_for
 
-    SEMESTER ||--o{ COURSE_CLASS : contains
+
     COURSE ||--o{ COURSE_CLASS : opened_as
 
-    COURSE_CLASS ||--o{ TEACHING_ASSIGNMENT : assigned
-    LECTURER ||--o{ TEACHING_ASSIGNMENT : teaches
+    COURSE_CLASS ||--o{ TEACHING_ASSIGNMENT : has
+    LECTURER ||--o{ TEACHING_ASSIGNMENT : assigned_to
 
-    ROOM ||--o{ CLASS_SCHEDULE : used_by
-    COURSE_CLASS ||--o{ CLASS_SCHEDULE : scheduled
 
-    ROOM ||--o{ EXAM_SCHEDULE : used_by
+    COURSE_CLASS ||--o{ CLASS_SCHEDULE : has
+    ROOM ||--o{ CLASS_SCHEDULE : scheduled_in
+
+    LESSON_PERIOD ||--o{ CLASS_SCHEDULE : starts_at
+    LESSON_PERIOD ||--o{ CLASS_SCHEDULE : ends_at
+
+
+    CLASS_SCHEDULE ||--o{ CLASS_SESSION : generates
+    COURSE_CLASS ||--o{ CLASS_SESSION : contains
+    LECTURER ||--o{ CLASS_SESSION : teaches
+    ROOM ||--o{ CLASS_SESSION : held_in
+
+    LESSON_PERIOD ||--o{ CLASS_SESSION : starts_at
+    LESSON_PERIOD ||--o{ CLASS_SESSION : ends_at
+
+
     COURSE_CLASS ||--o{ EXAM_SCHEDULE : has
+    ROOM ||--o{ EXAM_SCHEDULE : held_in
 
-    SEMESTER ||--o{ REGISTRATION_PERIOD : has
+    LESSON_PERIOD ||--o{ EXAM_SCHEDULE : starts_at
+    LESSON_PERIOD ||--o{ EXAM_SCHEDULE : ends_at
+
 
     STUDENT ||--o{ ENROLLMENT : registers
-    COURSE_CLASS ||--o{ ENROLLMENT : has
-    REGISTRATION_PERIOD ||--o{ ENROLLMENT : creates
+    COURSE_CLASS ||--o{ ENROLLMENT : contains
+    REGISTRATION_PERIOD ||--o{ ENROLLMENT : records
 
-    COURSE_CLASS ||--o{ CLASS_SESSION : has
-    CLASS_SCHEDULE ||--o{ CLASS_SESSION : generates
 
     CLASS_SESSION ||--o{ ATTENDANCE : records
     ENROLLMENT ||--o{ ATTENDANCE : receives
 
+
     COURSE_CLASS ||--o{ GRADE_COMPONENT : defines
     ENROLLMENT ||--o{ GRADE : receives
     GRADE_COMPONENT ||--o{ GRADE : contains
+
 
     USER ||--o{ NOTIFICATION : sends
     COURSE_CLASS o|--o{ NOTIFICATION : scopes
