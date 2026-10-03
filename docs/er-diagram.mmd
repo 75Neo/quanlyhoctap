@@ -1,15 +1,7 @@
 erDiagram
-
-    ROLE {
-        uuid id PK
-        varchar(32) code UK
-        varchar(100) name
-        varchar(255) description
-    }
-
     USER {
         uuid id PK
-        uuid role_id FK
+        role role "ADMIN | STUDENT | LECTURER | ACADEMIC_AFFAIRS"
         varchar(50) username UK
         varchar(254) email UK
         varchar(255) password_hash
@@ -231,9 +223,6 @@ erDiagram
         uuid user_id PK, FK
         timestamptz read_at
     }
-
-
-    ROLE ||--o{ USER : assigned_to
 
     USER ||--o| STUDENT : has_student_profile
     USER ||--o| LECTURER : has_lecturer_profile
