@@ -37,7 +37,6 @@ SinhVien --|> NguoiDung
 GiangVien --|> NguoiDung
 GiaoVu --|> NguoiDung
 
-
 systemBoundary Auth["Xác thực"]@{ type: package }
   Login("Đăng nhập")
   ForgotPassword("Khôi phục mật khẩu")
@@ -45,11 +44,10 @@ systemBoundary Auth["Xác thực"]@{ type: package }
   Logout("Đăng xuất")
 end
 
-NguoiDung --> Login
-NguoiDung --> ForgotPassword
-NguoiDung --> ChangePassword
-NguoiDung --> Logout
-
+NguoiDung -- Login
+NguoiDung -- ForgotPassword
+NguoiDung -- ChangePassword
+NguoiDung -- Logout
 
 systemBoundary AccountInfo["Thông tin tài khoản"]@{ type: package }
   SearchAccount("Tra cứu tài khoản")
@@ -57,10 +55,9 @@ systemBoundary AccountInfo["Thông tin tài khoản"]@{ type: package }
   UpdateAccount("Cập nhật tài khoản")
 end
 
-Admin --> SearchAccount
-Admin --> CreateAccount
-Admin --> UpdateAccount
-
+Admin -- SearchAccount
+Admin -- CreateAccount
+Admin -- UpdateAccount
 
 systemBoundary AccountAccess["Kiểm soát tài khoản & Phân quyền"]@{ type: package }
   LockAccount("Khóa tài khoản")
@@ -69,11 +66,10 @@ systemBoundary AccountAccess["Kiểm soát tài khoản & Phân quyền"]@{ type
   AssignRole("Gán vai trò")
 end
 
-Admin --> LockAccount
-Admin --> UnlockAccount
-Admin --> ResetPassword
-Admin --> AssignRole
-
+Admin -- LockAccount
+Admin -- UnlockAccount
+Admin -- ResetPassword
+Admin -- AssignRole
 
 systemBoundary CourseRegistration["Đăng ký học phần"]@{ type: package }
   SearchCourseClass("Tra cứu lớp học phần")
@@ -81,28 +77,25 @@ systemBoundary CourseRegistration["Đăng ký học phần"]@{ type: package }
   CancelCourseRegistration("Hủy đăng ký lớp học phần")
 end
 
-SinhVien --> SearchCourseClass
-SinhVien --> RegisterCourseClass
-SinhVien --> CancelCourseRegistration
-
+SinhVien -- SearchCourseClass
+SinhVien -- RegisterCourseClass
+SinhVien -- CancelCourseRegistration
 
 systemBoundary StudentSchedule["Lịch học & Lịch thi sinh viên"]@{ type: package }
   ViewClassSchedule("Xem lịch học")
   ViewExamSchedule("Xem lịch thi")
 end
 
-SinhVien --> ViewClassSchedule
-SinhVien --> ViewExamSchedule
-
+SinhVien -- ViewClassSchedule
+SinhVien -- ViewExamSchedule
 
 systemBoundary LearningResult["Kết quả & Tiến độ học tập"]@{ type: package }
   ViewResult("Xem kết quả học tập")
   ViewProgress("Xem tiến độ học tập")
 end
 
-SinhVien --> ViewResult
-SinhVien --> ViewProgress
-
+SinhVien -- ViewResult
+SinhVien -- ViewProgress
 
 systemBoundary TeachingInfo["Thông tin giảng dạy"]@{ type: package }
   ViewTeachingSchedule("Xem lịch giảng dạy")
@@ -110,22 +103,20 @@ systemBoundary TeachingInfo["Thông tin giảng dạy"]@{ type: package }
   ExportStudentList("Xuất danh sách sinh viên")
 end
 
-GiangVien --> ViewTeachingSchedule
-GiangVien --> ViewClassList
+GiangVien -- ViewTeachingSchedule
+GiangVien -- ViewClassList
 
 ExportStudentList ..> : extend ViewClassList
 
-
 systemBoundary Attendance["Điểm danh"]@{ type: package }
-  ViewAttendance("Xem điểm danh")
+  ViewAttendance("Xem trạng thái điểm danh")
   TakeAttendance("Điểm danh sinh viên")
   UpdateAttendance("Cập nhật trạng thái điểm danh")
 end
 
-GiangVien --> ViewAttendance
-GiangVien --> TakeAttendance
-GiangVien --> UpdateAttendance
-
+GiangVien -- ViewAttendance
+GiangVien -- TakeAttendance
+GiangVien -- UpdateAttendance
 
 systemBoundary Grade["Điểm học phần"]@{ type: package }
   EnterGrade("Nhập điểm")
@@ -134,82 +125,71 @@ systemBoundary Grade["Điểm học phần"]@{ type: package }
   FinalizeGrade("Chốt điểm")
 end
 
-GiangVien --> EnterGrade
-GiangVien --> UpdateGrade
-GiangVien --> FinalizeGrade
+GiangVien -- EnterGrade
+GiangVien -- UpdateGrade
+GiangVien -- FinalizeGrade
 
 ImportGrade ..> : extend EnterGrade
 
-
 systemBoundary Notification["Thông báo nội bộ"]@{ type: package }
+  ViewNotification("Xem thông báo")
+  ViewSentNotification("Xem thông báo đã gửi")
   NotifyClass("Gửi thông báo cho lớp học")
   NotifyAcademic("Gửi thông báo học vụ")
-
-  ViewSentNotification("Xem thông báo đã gửi")
+  NotifyGeneral("Gửi thông báo chung")
   DeleteNotification("Xóa thông báo")
-  ViewNotification("Xem thông báo")
 end
 
-GiangVien --> NotifyClass
-GiangVien --> ViewSentNotification
-GiangVien --> DeleteNotification
+NguoiDung -- ViewNotification
 
-GiaoVu --> NotifyAcademic
-GiaoVu --> ViewSentNotification
-GiaoVu --> DeleteNotification
+GiangVien -- NotifyClass
+GiangVien -- ViewSentNotification
+GiangVien -- DeleteNotification
 
-NguoiDung --> ViewNotification
+GiaoVu -- NotifyAcademic
+GiaoVu -- NotifyGeneral
+GiaoVu -- ViewSentNotification
+GiaoVu -- DeleteNotification
 
+Admin -- NotifyGeneral
+Admin -- ViewSentNotification
+Admin -- DeleteNotification
 
 systemBoundary Curriculum["Chương trình học"]@{ type: package }
   ViewCurriculum("Xem chương trình học")
-
   CreateCurriculum("Tạo chương trình học")
   UpdateCurriculum("Cập nhật chương trình học")
   DeleteCurriculum("Xóa chương trình học")
-
   AddCourseToCurriculum("Thêm học phần vào chương trình")
   RemoveCourseFromCurriculum("Loại học phần khỏi chương trình")
 end
 
-SinhVien --> ViewCurriculum
-GiangVien --> ViewCurriculum
+SinhVien -- ViewCurriculum
+GiangVien -- ViewCurriculum
+GiaoVu -- ViewCurriculum
 
-GiaoVu --> ViewCurriculum
-GiaoVu --> CreateCurriculum
-GiaoVu --> UpdateCurriculum
-GiaoVu --> DeleteCurriculum
-GiaoVu --> AddCourseToCurriculum
-GiaoVu --> RemoveCourseFromCurriculum
-
-
-systemBoundary Reporting["Báo cáo & Thống kê"]@{ type: package }
-  LearningStatistics("Xem thống kê học tập")
-  TeachingStatistics("Xem thống kê giảng dạy")
-end
-
-GiaoVu --> LearningStatistics
-GiaoVu --> TeachingStatistics
-
+GiaoVu -- CreateCurriculum
+GiaoVu -- UpdateCurriculum
+GiaoVu -- DeleteCurriculum
+GiaoVu -- AddCourseToCurriculum
+GiaoVu -- RemoveCourseFromCurriculum
 
 systemBoundary SemesterCourse["Học kỳ & Học phần"]@{ type: package }
   CreateSemester("Tạo học kỳ")
   UpdateSemester("Cập nhật học kỳ")
   DeleteSemester("Xóa học kỳ")
-
   CreateCourse("Tạo học phần")
   UpdateCourse("Cập nhật học phần")
   DeleteCourse("Xóa học phần")
 end
 
-GiaoVu --> CreateSemester
-GiaoVu --> UpdateSemester
-GiaoVu --> DeleteSemester
+GiaoVu -- CreateSemester
+GiaoVu -- UpdateSemester
+GiaoVu -- DeleteSemester
 
-GiaoVu --> CreateCourse
-GiaoVu --> UpdateCourse
-GiaoVu --> DeleteCourse
-
+GiaoVu -- CreateCourse
+GiaoVu -- UpdateCourse
+GiaoVu -- DeleteCourse
 
 systemBoundary RoomManagement["Phòng học"]@{ type: package }
   CreateRoom("Thêm phòng học")
@@ -217,21 +197,17 @@ systemBoundary RoomManagement["Phòng học"]@{ type: package }
   DeleteRoom("Xóa phòng học")
 end
 
-GiaoVu --> CreateRoom
-GiaoVu --> UpdateRoom
-GiaoVu --> DeleteRoom
-
+GiaoVu -- CreateRoom
+GiaoVu -- UpdateRoom
+GiaoVu -- DeleteRoom
 
 systemBoundary ClassScheduleManagement["Lịch học"]@{ type: package }
-  CreateClassSchedule("Tạo lịch học")
-  UpdateClassSchedule("Cập nhật lịch học")
-  DeleteClassSchedule("Xóa lịch học")
+  CreateClassSchedule("Thiết lập lịch học")
+  UpdateClassSchedule("Điều chỉnh lịch học")
 end
 
-GiaoVu --> CreateClassSchedule
-GiaoVu --> UpdateClassSchedule
-GiaoVu --> DeleteClassSchedule
-
+GiaoVu -- CreateClassSchedule
+GiaoVu -- UpdateClassSchedule
 
 systemBoundary ExamScheduleManagement["Lịch thi"]@{ type: package }
   CreateExamSchedule("Tạo lịch thi")
@@ -239,29 +215,26 @@ systemBoundary ExamScheduleManagement["Lịch thi"]@{ type: package }
   DeleteExamSchedule("Xóa lịch thi")
 end
 
-GiaoVu --> CreateExamSchedule
-GiaoVu --> UpdateExamSchedule
-GiaoVu --> DeleteExamSchedule
-
+GiaoVu -- CreateExamSchedule
+GiaoVu -- UpdateExamSchedule
+GiaoVu -- DeleteExamSchedule
 
 systemBoundary CourseClass["Lớp học phần & Phân công"]@{ type: package }
   CreateCourseClass("Mở lớp học phần")
   UpdateCourseClass("Cập nhật lớp học phần")
   CancelCourseClass("Hủy lớp học phần")
-
   AssignLecturer("Phân công giảng viên")
   ChangeLecturer("Thay đổi giảng viên")
   RemoveLecturer("Hủy phân công giảng viên")
 end
 
-GiaoVu --> CreateCourseClass
-GiaoVu --> UpdateCourseClass
-GiaoVu --> CancelCourseClass
+GiaoVu -- CreateCourseClass
+GiaoVu -- UpdateCourseClass
+GiaoVu -- CancelCourseClass
 
-GiaoVu --> AssignLecturer
-GiaoVu --> ChangeLecturer
-GiaoVu --> RemoveLecturer
-
+GiaoVu -- AssignLecturer
+GiaoVu -- ChangeLecturer
+GiaoVu -- RemoveLecturer
 
 systemBoundary RegistrationPeriod["Đợt đăng ký học phần"]@{ type: package }
   CreateRegistrationPeriod("Tạo đợt đăng ký")
@@ -271,8 +244,8 @@ systemBoundary RegistrationPeriod["Đợt đăng ký học phần"]@{ type: pack
   DeleteRegistrationPeriod("Xóa đợt đăng ký")
 end
 
-GiaoVu --> CreateRegistrationPeriod
-GiaoVu --> UpdateRegistrationPeriod
-GiaoVu --> OpenRegistrationPeriod
-GiaoVu --> CloseRegistrationPeriod
-GiaoVu --> DeleteRegistrationPeriod
+GiaoVu -- CreateRegistrationPeriod
+GiaoVu -- UpdateRegistrationPeriod
+GiaoVu -- OpenRegistrationPeriod
+GiaoVu -- CloseRegistrationPeriod
+GiaoVu -- DeleteRegistrationPeriod
