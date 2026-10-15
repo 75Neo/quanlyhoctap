@@ -1,4 +1,5 @@
 erDiagram
+
     USER {
         uuid id PK
         role role "ADMIN | STUDENT | LECTURER | ACADEMIC_AFFAIRS"
@@ -10,6 +11,7 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
     }
+
 
     STUDENT {
         uuid user_id PK, FK
@@ -92,6 +94,9 @@ erDiagram
         varchar(30) class_code UK
         smallint capacity
         course_class_status status "DRAFT | OPEN | CLOSED | CANCELLED"
+        grading_status grading_status "DRAFT | FINALIZED"
+        uuid finalized_by FK "NULL before finalization; LECTURER.user_id"
+        timestamptz finalized_at "NULL before finalization"
         timestamptz created_at
         timestamptz updated_at
     }
@@ -173,10 +178,9 @@ erDiagram
         enrollment_status status "REGISTERED | CANCELLED | COMPLETED"
         timestamptz registered_at
         timestamptz cancelled_at
-        numeric(5,2) final_score
-        varchar(2) letter_grade
-        course_result result "PASS | FAIL | INCOMPLETE"
-        timestamptz finalized_at
+        numeric(5,2) final_score "NULL before finalization"
+        varchar(2) letter_grade "NULL before finalization"
+        course_result result "NULL before finalization; PASS | FAIL | INCOMPLETE"
     }
 
 
@@ -185,7 +189,9 @@ erDiagram
         uuid enrollment_id PK, FK
         attendance_status status "PRESENT | ABSENT | LATE | EXCUSED"
         varchar(255) note
+        uuid marked_by FK "LECTURER.user_id; latest marker"
         timestamptz marked_at
+        timestamptz updated_at
     }
 
 
@@ -202,6 +208,7 @@ erDiagram
         uuid enrollment_id PK, FK
         uuid grade_component_id PK, FK
         numeric(5,2) score
+        uuid updated_by FK "LECTURER.user_id"
         timestamptz updated_at
     }
 
@@ -209,11 +216,12 @@ erDiagram
     NOTIFICATION {
         uuid id PK
         uuid sender_id FK
-        uuid course_class_id FK
-        notification_type type "CLASS | ACADEMIC"
+        uuid course_class_id FK "NULL for non-class notifications"
+        notification_type type "CLASS | ACADEMIC | GENERAL"
         varchar(200) title
         text content
         notification_status status "DRAFT | PUBLISHED | ARCHIVED"
+        timestamptz published_at "NULL while draft"
         timestamptz created_at
         timestamptz updated_at
     }
@@ -221,7 +229,7 @@ erDiagram
     NOTIFICATION_RECIPIENT {
         uuid notification_id PK, FK
         uuid user_id PK, FK
-        timestamptz read_at
+        timestamptz read_at "NULL until read"
     }
 
     USER ||--o| STUDENT : has_student_profile
@@ -247,6 +255,7 @@ erDiagram
 
     COURSE_CLASS ||--o{ TEACHING_ASSIGNMENT : has
     LECTURER ||--o{ TEACHING_ASSIGNMENT : assigned_to
+    LECTURER o|--o{ COURSE_CLASS : finalizes_grades
 
 
     COURSE_CLASS ||--o{ CLASS_SCHEDULE : has
@@ -279,11 +288,13 @@ erDiagram
 
     CLASS_SESSION ||--o{ ATTENDANCE : records
     ENROLLMENT ||--o{ ATTENDANCE : receives
+    LECTURER ||--o{ ATTENDANCE : last_marks
 
 
     COURSE_CLASS ||--o{ GRADE_COMPONENT : defines
     ENROLLMENT ||--o{ GRADE : receives
     GRADE_COMPONENT ||--o{ GRADE : contains
+    LECTURER ||--o{ GRADE : last_updates
 
 
     USER ||--o{ NOTIFICATION : sends
