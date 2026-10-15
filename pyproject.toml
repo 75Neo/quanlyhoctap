@@ -8,7 +8,4 @@ dependencies = []
 members = ["backend"]
 
 [dependency-groups]
-dev = [
-    "ruff>=0.16.10",
-    "ty>=0.0.84",
-]
+dev = ["ruff>=0.16.10", "ty>=0.0.84"]
