@@ -1,0 +1,7 @@
+[learning_management]
+type = "postgres"
+host = "localhost"
+port = 5432
+database = "{{ env 'POSTGRES_DB' }}"
+user = "{{ env 'POSTGRES_USER' }}"
+password = "{{ env 'POSTGRES_PASSWORD' }}"
