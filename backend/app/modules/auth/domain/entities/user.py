@@ -8,7 +8,6 @@ from app.modules.auth.domain.enums import Role, UserStatus
 class User:
     id: str
     role: Role
-    username: str
     email: str
     password_hash: str
     full_name: str

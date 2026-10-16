@@ -4,23 +4,61 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from sqlmodel import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.core.config import AppConfig, app_config
 from app.core.database import create_database_engine
+from app.core.redis import create_redis_client
+from app.modules.auth.application.use_cases import (
+    AuthenticateUseCase,
+    ChangePasswordUseCase,
+    LoginUseCase,
+    LogoutUseCase,
+)
+from app.modules.auth.infrastructure.persistence.repositories import (
+    SqlModelUserRepository,
+)
+from app.modules.auth.infrastructure.security import Argon2PasswordService
+from app.modules.auth.infrastructure.sessions import RedisSessionStore
 from app.modules.auth.presentation.http import auth_router
+from app.resources import AppResources, AuthUseCases, LifespanState
 
 
 def create_app(config: AppConfig | None = None) -> FastAPI:
     settings = config if config is not None else app_config
 
     @asynccontextmanager
-    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(application: FastAPI) -> AsyncIterator[LifespanState]:
         engine = create_database_engine(str(settings.database_url))
-        application.state.database_engine = engine
+        redis_client = create_redis_client(str(settings.redis_url))
         try:
-            yield
+            passwords = await run_in_threadpool(Argon2PasswordService)
+            sessions = RedisSessionStore(redis_client)
+
+            def build_auth_use_cases(session: Session) -> AuthUseCases:
+                users = SqlModelUserRepository(session)
+                return AuthUseCases(
+                    login=LoginUseCase(
+                        users, sessions, passwords, settings.auth_session_ttl_seconds
+                    ),
+                    authenticate=AuthenticateUseCase(users, sessions),
+                    change_password=ChangePasswordUseCase(users, sessions, passwords),
+                    logout=LogoutUseCase(sessions),
+                )
+
+            yield {
+                "resources": AppResources(
+                    config=settings,
+                    database_engine=engine,
+                    auth_use_cases=build_auth_use_cases,
+                )
+            }
         finally:
-            engine.dispose()
+            try:
+                await run_in_threadpool(redis_client.close)
+            finally:
+                engine.dispose()
 
     application = FastAPI(lifespan=lifespan)
     application.include_router(auth_router)

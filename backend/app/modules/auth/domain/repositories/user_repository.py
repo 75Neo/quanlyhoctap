@@ -23,3 +23,11 @@ class UserRepository(ABC):
     @abstractmethod
     def get_user(self, user_id: str) -> User:
         pass
+
+    @abstractmethod
+    def get_user_by_email(self, email: str) -> User | None:
+        pass
+
+    @abstractmethod
+    def replace_password(self, user_id: str, expected_hash: str, new_hash: str) -> bool:
+        """Change an active user's password only if the old hash still matches."""
