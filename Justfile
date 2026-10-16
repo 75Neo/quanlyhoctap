@@ -11,3 +11,6 @@ fix-python:
 
 format-python:
   uv run ruff format
+
+clean-pycache:
+  find backend -type d -name __pycache__ -prune -exec rm -rf -- {} +
