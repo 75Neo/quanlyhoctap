@@ -1,8 +1,7 @@
 <script setup lang="ts">
-// `vue-router/auto` no longer re-exports `definePage` at runtime in vue-router 5;
-// the macro lives in `vue-router/experimental`. See SPEC-frontend-foundation.md.
-import { definePage } from "vue-router/experimental";
-
+// `definePage` is a compile-time macro: vue-router reads the literal argument at
+// build time and strips the call. Importing it from `vue-router/auto` fails
+// because that entry has no such runtime export. See SPEC-frontend-foundation.md.
 definePage({
   redirect: "/login",
   meta: {
