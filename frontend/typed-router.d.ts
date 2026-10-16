@@ -45,9 +45,23 @@ declare module 'vue-router/auto-routes' {
       { path: ParamValue<false> },
       | never
     >,
+    '/change-password': RouteRecordInfo<
+      '/change-password',
+      '/change-password',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/dasboard': RouteRecordInfo<
       '/dasboard',
       '/dasboard',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/forgot-password': RouteRecordInfo<
+      '/forgot-password',
+      '/forgot-password',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -88,9 +102,25 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | 'path'
     }
+    'src/pages/change-password.vue': {
+      routes:
+        | '/change-password'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/dasboard.vue': {
       routes:
         | '/dasboard'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/forgot-password.vue': {
+      routes:
+        | '/forgot-password'
       views:
         | never
       pathParamNames:
