@@ -29,14 +29,19 @@ class ChangePasswordUseCase:
     ) -> Result[None, InvalidCredentials | AuthenticationUnavailable]:
         if not self.passwords.verify(request.current_password, user.password_hash):
             return Err(InvalidCredentials())
-        new_hash = self.passwords.hash(request.new_password)
-        if isinstance(new_hash, Err):
-            return Err(new_hash.error)
-        if not self.users.replace_password(user.id, user.password_hash, new_hash.value):
-            return Err(InvalidCredentials())
-        # A failure here still leaves old sessions invalid: authentication compares
-        # their credential fingerprint with the freshly loaded database password.
-        revoked = self.sessions.revoke_all(user.id)
-        if isinstance(revoked, Err):
-            logger.warning("Session cleanup failed after a committed password change")
-        return Ok(None)
+
+        def replace_password(
+            new_hash: str,
+        ) -> Result[None, InvalidCredentials | AuthenticationUnavailable]:
+            if not self.users.replace_password(user.id, user.password_hash, new_hash):
+                return Err(InvalidCredentials())
+            # A failure here still leaves old sessions invalid: authentication compares
+            # their credential fingerprint with the freshly loaded database password.
+            revoked = self.sessions.revoke_all(user.id)
+            if revoked.is_err():
+                logger.warning(
+                    "Session cleanup failed after a committed password change"
+                )
+            return Ok(None)
+
+        return self.passwords.hash(request.new_password).and_then(replace_password)

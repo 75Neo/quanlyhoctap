@@ -1,3 +1,5 @@
+from typing import NoReturn
+
 from fastapi import HTTPException
 
 from app.modules.auth.application.errors import (
@@ -7,14 +9,16 @@ from app.modules.auth.application.errors import (
     InvalidSession,
     PermissionDenied,
 )
-from app.shared.result import Ok, Result
+from app.shared.result import Result
 
 
 def unwrap_result[T, E: AuthError](result: Result[T, E]) -> T:
     """Translate application error values into HTTP failures only at this boundary."""
-    if isinstance(result, Ok):
-        return result.value
-    match result.error:
+    return result.match(ok=lambda value: value, err=_raise_http_error)
+
+
+def _raise_http_error(error: AuthError) -> NoReturn:
+    match error:
         case InvalidCredentials():
             raise HTTPException(
                 status_code=401,
