@@ -1,3 +1,7 @@
+<script setup lang="ts">
+definePage({ meta: { layout: "auth" } });
+</script>
+
 <template>
     <div class="min-h-screen bg-gradient-to-br from-blue-50 via-slate-50 to-blue-100 flex flex-col justify-center items-center p-4 sm:p-6 lg:p-8 selection:bg-blue-600 selection:text-white">
         <div class="w-full max-w-md">
