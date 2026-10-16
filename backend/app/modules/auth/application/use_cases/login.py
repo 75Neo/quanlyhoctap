@@ -42,19 +42,30 @@ class LoginUseCase:
             return Err(InvalidCredentials())
         if user is None or user.status != UserStatus.ACTIVE:
             return Err(InvalidCredentials())
-        version = self.sessions.get_version(user.id)
-        if isinstance(version, Err):
-            return Err(version.error)
-        token = generate_session_token()
-        hashed_token = token_hash(token)
-        if isinstance(hashed_token, Err):
-            return Err(hashed_token.error)
-        session = AuthSession(
-            user.id, credential_fingerprint(user.password_hash), version.value
-        )
-        created = self.sessions.create(hashed_token.value, session, self.ttl_seconds)
-        if isinstance(created, Err):
-            return Err(created.error)
-        if not created.value:
-            return Err(InvalidCredentials())
-        return Ok(LoginResult(access_token=token, expires_in=self.ttl_seconds))
+
+        def create_session(
+            version: int,
+        ) -> Result[
+            LoginResult, InvalidSession | InvalidCredentials | AuthenticationUnavailable
+        ]:
+            token = generate_session_token()
+            session = AuthSession(
+                user.id, credential_fingerprint(user.password_hash), version
+            )
+            return (
+                token_hash(token)
+                .and_then(
+                    lambda hashed_token: self.sessions.create(
+                        hashed_token, session, self.ttl_seconds
+                    )
+                )
+                .and_then(
+                    lambda created: (
+                        Ok(LoginResult(access_token=token, expires_in=self.ttl_seconds))
+                        if created
+                        else Err(InvalidCredentials())
+                    )
+                )
+            )
+
+        return self.sessions.get_version(user.id).and_then(create_session)
