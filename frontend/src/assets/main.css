@@ -1,20 +1,35 @@
-@import "tailwindcss";
+/*
+ * Cascade layer order is declared up front so it does not depend on how the bundler
+ * happens to order style tags: Vuetify's layers first, Tailwind's utilities last,
+ * which lets a utility class override a Vuetify component style when both apply.
+ */
+@layer vuetify-core, vuetify-components, vuetify-overrides, vuetify-utilities, vuetify-final, theme,
+  base,
+  components,
+  utilities;
+
+/*
+ * Preflight is intentionally not imported. It resets margin, padding and border on
+ * every element and would fight Vuetify's own reset (Vuetify already ships one in
+ * `vuetify-core.reset`).
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@import "./theme/tokens.css";
 
 @layer base {
+  :root {
+    /* Vuetify renders `html { font-family: var(--v-font-body, "Roboto", sans-serif) }`. */
+    --v-font-body: var(--font-sans);
+  }
+
+  html {
+    font-family: var(--font-sans);
+  }
+
   body {
-    font-family:
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      Roboto,
-      Oxygen,
-      Ubuntu,
-      Cantarell,
-      "Open Sans",
-      "Helvetica Neue",
-      sans-serif;
-    color: #1e293b;
-    background-color: #f8fafc;
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
   }
 }
