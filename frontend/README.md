@@ -20,12 +20,15 @@ responses come from the generated schema:
 const { data, error } = await api.GET("/auth/me");
 ```
 
-The client requests `/api/*` on the frontend origin, so browser session cookies
-are sent with requests. In development, Vite forwards `/api/*` to the backend at
-`http://localhost:8080` and removes the `/api` prefix. Run the backend on that
-port and set `AUTH_COOKIE_SECURE=false` for local HTTP development. In production,
-configure the web server to forward `/api/*` to the backend with the same prefix
-removal and original `Host` header.
+Set `VITE_API_URL` in `frontend/.env` (see `.env.example`) before starting Vite
+or building the app. It defaults to `/api`. Vite embeds the value in the browser
+bundle at build time, so it must not contain secrets.
+
+For the default same-origin `/api` URL, configure a web server to forward
+`/api/*` to the backend, remove the `/api` prefix, and preserve the original
+`Host` header. Vite's development server does not proxy API requests. An
+absolute URL on another origin also requires backend CORS, trusted-origin, and
+cookie settings.
 
 ## Resources
 
