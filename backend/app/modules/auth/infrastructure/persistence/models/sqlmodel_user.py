@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 import sqlalchemy as sa
 from sqlmodel import Enum, Field, SQLModel
 
-from app.modules.auth.domain import Role, UserStatus
+from app.modules.auth.domain.enums import Role, UserStatus
 
 
 class SqlModelUser(SQLModel, table=True):

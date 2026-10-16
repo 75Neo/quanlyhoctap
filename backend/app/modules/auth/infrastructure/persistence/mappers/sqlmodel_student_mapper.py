@@ -1,8 +1,14 @@
-from app.modules.auth.domain import Student
-from app.modules.auth.infrastructure.entities import SqlModelStudent
+from uuid import UUID
+
+from app.modules.auth.domain.entities import Student
+from app.modules.auth.infrastructure.persistence.models import SqlModelStudent
 
 
 class SqlModelStudentMapper:
+    @staticmethod
+    def to_persistence_id(user_id: str) -> UUID:
+        return UUID(user_id)
+
     @staticmethod
     def to_model(student: Student) -> SqlModelStudent:
         return SqlModelStudent.model_validate(

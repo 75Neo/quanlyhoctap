@@ -1,12 +1,12 @@
 from logging.config import fileConfig
 
 from alembic import context
-from app.modules.auth.infrastructure.entities import (
+from app.core.config import app_config
+from app.modules.auth.infrastructure.persistence.models import (
     SqlModelLecturer,
     SqlModelStudent,
     SqlModelUser,
 )
-from core.config.settings import app_config
 from sqlalchemy import MetaData, create_engine, pool
 from sqlalchemy.engine import make_url
 from sqlmodel import SQLModel
