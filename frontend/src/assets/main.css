@@ -33,3 +33,28 @@
     background-color: var(--color-canvas);
   }
 }
+
+@layer components {
+  /*
+   * "Skip to content" link for the app shell. It stays off screen until focused,
+   * then sits above Vuetify's layers (dialogs use 2400) so it is never covered.
+   */
+  .skip-link {
+    position: fixed;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 3000;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-card);
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 10px 15px -3px rgb(15 23 42 / 0.1);
+    translate: 0 -200%;
+  }
+
+  .skip-link:focus {
+    translate: 0 0;
+  }
+}
