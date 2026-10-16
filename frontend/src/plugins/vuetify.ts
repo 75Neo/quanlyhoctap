@@ -4,6 +4,10 @@ import { createVuetify } from "vuetify";
 // package. Two entries are registered: `mdi-svg` for plain icon values and
 // `svg` because every alias in that set is written as `svg:<path>`.
 import { aliases as mdiSvgAliases, mdi as mdiSvgSet } from "vuetify/iconsets/mdi-svg";
+// Vuetify ships its own strings (table "no results", pagination, the accessible
+// labels of the built-in field icons). The UI is Vietnamese, so it must not be
+// left on the English default.
+import { vi } from "vuetify/locale";
 
 /**
  * Palette — the single source of truth for every brand colour.
@@ -28,6 +32,11 @@ export const brandColors = {
 } as const;
 
 export const vuetify = createVuetify({
+  locale: {
+    locale: "vi",
+    // `en` stays the fallback for any key Vuetify adds before `vi` catches up.
+    messages: { vi },
+  },
   theme: {
     defaultTheme: "light",
     themes: {
