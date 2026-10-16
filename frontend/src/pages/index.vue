@@ -1,13 +1,10 @@
-<script setup lang="ts">
-import { definePage } from 'vue-router/auto'
-
-definePage({
-  redirect: '/login',
-  meta: {
-    requiresGuest: true
+<route lang="json">
+{
+  "meta": {
+    "requiresGuest": true
   }
-})
-</script>
+}
+</route>
 
 <template>
 
