@@ -9,8 +9,9 @@ class AppConfig(BaseSettings):
     auth_session_ttl_seconds: int = Field(default=86400, ge=60, le=2592000)
     auth_cookie_secure: bool = True
     auth_trusted_origins: list[str] = Field(default_factory=list)
-
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
 
 
 app_config = AppConfig()
