@@ -2,6 +2,9 @@ deps:
   pnpm install
   uv sync --all-packages
 
+generate-api-types:
+  pnpm --filter frontend generate:api-types
+
 check-python:
   uv run ruff check
   uv run ty check

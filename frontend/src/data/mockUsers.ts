@@ -1,4 +1,13 @@
-import type { User } from '@/types/auth';
+interface User {
+  id: string;
+  username: string;
+  name: string;
+  email: string;
+  role: string;
+  roleName: string;
+  code: string;
+  department: string;
+}
 
 export interface MockAccount {
   username: string;
