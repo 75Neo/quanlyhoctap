@@ -1,11 +1,10 @@
-from uuid import UUID
-
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, col, select
 
-from app.modules.auth.domain import Lecturer, LecturerRepository
-from app.modules.auth.infrastructure.entities import SqlModelLecturer
-from app.modules.auth.infrastructure.mappers import SqlModelLecturerMapper
+from app.modules.auth.domain.entities import Lecturer
+from app.modules.auth.domain.repositories import LecturerRepository
+from app.modules.auth.infrastructure.persistence.mappers import SqlModelLecturerMapper
+from app.modules.auth.infrastructure.persistence.models import SqlModelLecturer
 
 
 class SqlModelLecturerRepository(LecturerRepository):
@@ -58,7 +57,9 @@ class SqlModelLecturerRepository(LecturerRepository):
         return SqlModelLecturerMapper.to_domain(record)
 
     def _get_record(self, user_id: str) -> SqlModelLecturer:
-        record = self.session.get(SqlModelLecturer, UUID(user_id))
+        record = self.session.get(
+            SqlModelLecturer, SqlModelLecturerMapper.to_persistence_id(user_id)
+        )
         if record is None:
             raise LookupError(f"Lecturer {user_id} not found")
         return record

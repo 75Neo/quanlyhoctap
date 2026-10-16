@@ -3,7 +3,7 @@ from uuid import UUID
 import sqlalchemy as sa
 from sqlmodel import Enum, Field, SQLModel
 
-from app.modules.auth.domain import LecturerStatus
+from app.modules.auth.domain.enums import LecturerStatus
 
 
 class SqlModelLecturer(SQLModel, table=True):

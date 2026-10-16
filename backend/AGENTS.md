@@ -10,10 +10,10 @@
 
 ## Module boundaries
 
-- Preserve the modular-monolith / clean-architecture design: domain dataclasses and repository interfaces stay separate from SQLModel entities, repositories, and data mappers in infrastructure.
+- Preserve the modular-monolith / clean-architecture design: domain dataclasses and repository interfaces stay separate from SQLModel models, repositories, and data mappers in `infrastructure/persistence/`. Domain and application code stay framework-independent; `app/main.py` composes concrete dependencies. Package initializers export only layer-local types, without importing presentation from module roots.
 - Cross-module references intentionally use IDs without database foreign keys (e.g. `student.curriculum_id`); validate through the owning module's public interface. Foreign keys within a module are allowed.
 - Auth sessions, revocation, and password-reset state belong in Redis by design; do not introduce PostgreSQL tables for them.
-- Domain IDs are strings; persistence IDs are UUIDs. Keep conversion and field-name differences in `infrastructure/mappers/`, not repositories.
+- Domain IDs are strings; persistence IDs are UUIDs. Keep conversion and field-name differences in `infrastructure/persistence/mappers/`, not repositories.
 - Existing repositories take an injected `Session`, commit writes and roll back failures; pagination is 1-based and missing records raise `LookupError`. Account/profile operations are therefore not automatically one transaction.
 - Expose reusable classes through package `__init__.py` and `__all__`. Within domain entities/repository interfaces, import the leaf enum/entity packages rather than the aggregate domain package to avoid circular imports.
 

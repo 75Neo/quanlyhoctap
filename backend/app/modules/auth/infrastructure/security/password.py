@@ -3,7 +3,7 @@
 from argon2 import PasswordHasher, Type
 from argon2.exceptions import HashingError, InvalidHashError, VerificationError
 
-from core.result import Err, Ok, Result
+from app.shared.result import Err, Ok, Result
 
 _password_hasher = PasswordHasher(type=Type.ID)
 

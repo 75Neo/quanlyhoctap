@@ -1,17 +1,10 @@
-"""Entrypoint for the FastAPI server.
-
-This module is the entrypoint for the FastAPI app.
-It read configurations from environment variables, mount routers of all modules and start the uvicorn server.
-"""
+"""Compatibility entrypoint for running the FastAPI server from backend/."""
 
 import uvicorn
-from app import auth_router
-from core.config import app_config
-from fastapi import FastAPI
+from app.core.config import app_config
+from app.main import app
 
-app = FastAPI()
-
-app.include_router(auth_router)
+__all__ = ["app"]
 
 if __name__ == "__main__":
     uvicorn.run("main:app", port=app_config.uvicorn_port)

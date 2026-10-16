@@ -1,8 +1,14 @@
-from app.modules.auth.domain import Lecturer
-from app.modules.auth.infrastructure.entities import SqlModelLecturer
+from uuid import UUID
+
+from app.modules.auth.domain.entities import Lecturer
+from app.modules.auth.infrastructure.persistence.models import SqlModelLecturer
 
 
 class SqlModelLecturerMapper:
+    @staticmethod
+    def to_persistence_id(user_id: str) -> UUID:
+        return UUID(user_id)
+
     @staticmethod
     def to_model(lecturer: Lecturer) -> SqlModelLecturer:
         return SqlModelLecturer.model_validate(
