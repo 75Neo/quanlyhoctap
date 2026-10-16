@@ -1,7 +1,8 @@
 from sqlalchemy.exc import SQLAlchemyError
-from sqlmodel import Session, col, select
+from sqlmodel import Session, col, func, select, update
 
 from app.modules.auth.domain.entities import User
+from app.modules.auth.domain.enums import UserStatus
 from app.modules.auth.domain.repositories import UserRepository
 from app.modules.auth.infrastructure.persistence.mappers import SqlModelUserMapper
 from app.modules.auth.infrastructure.persistence.models import SqlModelUser
@@ -44,12 +45,36 @@ class SqlModelUserRepository(UserRepository):
     def get_user(self, user_id: str) -> User:
         return SqlModelUserMapper.to_domain(self._get_record(user_id))
 
+    def get_user_by_email(self, email: str) -> User | None:
+        record = self.session.exec(
+            select(SqlModelUser).where(func.lower(SqlModelUser.email) == email.lower())
+        ).first()
+        return SqlModelUserMapper.to_domain(record) if record is not None else None
+
+    def replace_password(self, user_id: str, expected_hash: str, new_hash: str) -> bool:
+        statement = (
+            update(SqlModelUser)
+            .where(
+                col(SqlModelUser.id) == SqlModelUserMapper.to_persistence_id(user_id),
+                col(SqlModelUser.password_hash) == expected_hash,
+                col(SqlModelUser.status) == UserStatus.ACTIVE,
+            )
+            .values(password_hash=new_hash)
+            .returning(col(SqlModelUser.id))
+        )
+        try:
+            changed = self.session.exec(statement).scalar_one_or_none() is not None
+            self.session.commit()
+            return changed
+        except SQLAlchemyError:
+            self.session.rollback()
+            raise
+
     def update_user(self, user: User) -> User:
         record = self._get_record(user.id)
         updated = SqlModelUserMapper.to_model(user)
         for field in (
             "role",
-            "username",
             "email",
             "password_hash",
             "full_name",

@@ -1,10 +1,14 @@
-from pydantic import PostgresDsn
+from pydantic import Field, PostgresDsn, RedisDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class AppConfig(BaseSettings):
     database_url: PostgresDsn = PostgresDsn("postgres://foo:bar@localhost:5432/dbName")
     uvicorn_port: int = 8080
+    redis_url: RedisDsn = RedisDsn("redis://localhost:6379/0")
+    auth_session_ttl_seconds: int = Field(default=86400, ge=60, le=2592000)
+    auth_cookie_secure: bool = True
+    auth_trusted_origins: list[str] = Field(default_factory=list)
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 

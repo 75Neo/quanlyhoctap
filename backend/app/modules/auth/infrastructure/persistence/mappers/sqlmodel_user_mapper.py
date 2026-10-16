@@ -18,7 +18,6 @@ class SqlModelUserMapper:
         return User(
             id=str(user.id),
             role=user.role,
-            username=user.username,
             email=user.email,
             password_hash=user.password_hash,
             full_name=user.full_name,
