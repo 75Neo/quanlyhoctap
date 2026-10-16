@@ -1,27 +1,82 @@
 <script setup lang="ts">
+import { LogIn, Mail } from "@lucide/vue";
+import { ref } from "vue";
+import PasswordField from "@/components/PasswordField.vue";
+
 definePage({ meta: { layout: "auth" } });
+
+const email = ref("");
+const password = ref("");
+
+/**
+ * The backend auth router is still empty, so there is nothing to post to. Once
+ * `POST /api/auth/login` exists, this handler becomes the request and pushes
+ * `HOME_ROUTE` on success; the validation above it stays as is.
+ */
+const backendMissing = ref(false);
+
+const emailRules = [
+  (value: string) => Boolean(value) || "Vui lòng nhập email.",
+  (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || "Email không hợp lệ.",
+];
+
+const passwordRules = [(value: string) => Boolean(value) || "Vui lòng nhập mật khẩu."];
+
+function onSubmit() {
+  backendMissing.value = true;
+}
 </script>
 
 <template>
-    <div class="min-h-screen bg-gradient-to-br from-blue-50 via-slate-50 to-blue-100 flex flex-col justify-center items-center p-4 sm:p-6 lg:p-8 selection:bg-blue-600 selection:text-white">
-        <div class="w-full max-w-md">
-            <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-xl shadow-blue-900/10 border border-blue-100 p-6 sm:p-8 transition-all duration-300">
-                <!-- Header Branding -->
-                <div class="text-center mb-8">
-                    <div
-                        class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-700 to-blue-500 text-white shadow-lg shadow-blue-500/30 mb-4 ring-4 ring-blue-50">
-                        <GraduationCap class="w-8 h-8" />
-                    </div>
-                    <h1 class="text-2xl font-extrabold tracking-tight text-slate-800">
-                        Hệ thống quản lý học tập 
-                    </h1>
-                    <p class="text-xs font-semibold text-blue-600 tracking-wider mt-1">
-                        Cổng thông tin Đào Tạo & Quản Lý
-                    </p>
-                    <div class="h-1 w-12 bg-blue-600 rounded-full mx-auto mt-3"></div>
-                </div>
-            </div>
-        </div>
-    </div>
+  <div>
+    <h1 class="text-xl font-bold tracking-tight text-ink">Đăng nhập</h1>
+    <p class="mt-1 text-sm text-ink-soft">
+      Dùng email nội bộ do nhà trường cấp để vào hệ thống.
+    </p>
 
+    <v-alert
+      class="mt-4"
+      density="comfortable"
+      :type="backendMissing ? 'warning' : 'info'"
+      variant="tonal"
+    >
+      <template v-if="backendMissing">
+        Chưa có API <code>POST /api/auth/login</code> để gọi, nên chưa thể đăng nhập.
+      </template>
+      <template v-else>
+        Cổng đăng nhập chưa nối backend. Biểu mẫu hiện chỉ kiểm tra dữ liệu nhập.
+      </template>
+    </v-alert>
+
+    <form class="mt-6 flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
+      <v-text-field
+        v-model="email"
+        autocomplete="username"
+        label="Email"
+        :prepend-inner-icon="Mail"
+        :rules="emailRules"
+        type="email"
+      />
+
+      <PasswordField
+        v-model="password"
+        autocomplete="current-password"
+        label="Mật khẩu"
+        :rules="passwordRules"
+      />
+
+      <div class="flex justify-end">
+        <RouterLink
+          class="rounded text-sm font-semibold text-brand hover:underline"
+          to="/forgot-password"
+        >
+          Quên mật khẩu?
+        </RouterLink>
+      </div>
+
+      <v-btn block color="primary" :prepend-icon="LogIn" size="large" type="submit" variant="flat">
+        Đăng nhập
+      </v-btn>
+    </form>
+  </div>
 </template>
