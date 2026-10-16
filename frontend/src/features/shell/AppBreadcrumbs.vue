@@ -22,7 +22,8 @@ const crumbs = computed<Crumb[]>(() => {
     if (!item) continue;
 
     const trail: Crumb[] = [];
-    if (group.title) trail.push({ title: group.title });
+    // Group titles repeat the item title for one-item groups such as "Thông báo".
+    if (group.title && group.title !== item.title) trail.push({ title: group.title });
     trail.push({ title: item.title, to: item.to });
     return trail;
   }
@@ -40,5 +41,6 @@ const items = computed(() =>
 </script>
 
 <template>
-  <v-breadcrumbs v-if="crumbs.length" :items="items" class="mb-2 px-0" />
+  <!-- A lone crumb only repeats the page heading, so it is not worth the noise. -->
+  <v-breadcrumbs v-if="items.length > 1" :items="items" class="mb-2 px-0" />
 </template>
