@@ -30,6 +30,12 @@ For the default same-origin `/api` URL, configure a web server to forward
 absolute URL on another origin also requires backend CORS, trusted-origin, and
 cookie settings.
 
+For local development with Vite at `http://localhost:5173`, set
+`CORS_ORIGINS=["http://localhost:5173"]` and
+`AUTH_TRUSTED_ORIGINS=["http://localhost:5173"]` in `backend/.env`.
+Set `AUTH_COOKIE_SECURE=false` for local HTTP only. Use `localhost` for both
+frontend and API URLs so the session cookie works with `SameSite=Lax`.
+
 ## Resources
 
 - Vue.js: [https://vuejs.org/](https://vuejs.org/)

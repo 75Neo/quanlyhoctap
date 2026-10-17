@@ -3,7 +3,7 @@
 ## Commands and environment
 
 - From repository root: `just check-python` runs Ruff then ty; `just format-python` formats. Focused checks: `uv run ruff check <paths>` and `uv run ty check <paths>`.
-- From `backend/`: `uv run --package backend python main.py` starts FastAPI on the configured `UVICORN_PORT` (default 8080). The auth router is currently empty; repositories are not yet wired into HTTP endpoints.
+- From `backend/`: run `uv run uvicorn app.main:app --reload --port 8000` for development. Set server host/port via CLI options. The `uv run --package backend python main.py` compatibility entrypoint uses Uvicorn defaults.
 - Settings load `.env` relative to the working directory. Run backend/Alembic commands from `backend/` to load `backend/.env`, not the root Compose environment.
 - For local Compose services, `DATABASE_URL` must match the root Compose credentials. Database verification targets PostgreSQL, not SQLite; Alembic uses `postgresql+psycopg`.
 - `mise.toml` selects Python 3.14; Python manifests allow >=3.13.
