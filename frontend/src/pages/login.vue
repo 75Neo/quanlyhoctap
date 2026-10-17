@@ -3,7 +3,7 @@ import { LogIn, Mail } from "@lucide/vue";
 import { ref } from "vue";
 import PasswordField from "@/components/PasswordField.vue";
 
-definePage({ meta: { layout: "auth" } });
+definePage({ meta: { layout: "auth", title: "Đăng nhập" } });
 
 const email = ref("");
 const password = ref("");

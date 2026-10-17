@@ -4,6 +4,8 @@ import { ref } from "vue";
 import PageHeader from "@/components/PageHeader.vue";
 import PasswordField from "@/components/PasswordField.vue";
 
+definePage({ meta: { title: "Đổi mật khẩu" } });
+
 const currentPassword = ref("");
 const newPassword = ref("");
 const confirmPassword = ref("");

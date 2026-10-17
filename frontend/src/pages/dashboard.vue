@@ -6,6 +6,8 @@ import PageHeader from "@/components/PageHeader.vue";
 import { useSessionStore } from "@/stores/session";
 import { ROLE_LABELS } from "@/types/role";
 
+definePage({ meta: { title: "Tổng quan" } });
+
 const session = useSessionStore();
 
 const description = computed(

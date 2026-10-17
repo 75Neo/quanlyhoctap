@@ -5,6 +5,8 @@ import EmptyState from "@/components/EmptyState.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import { HOME_ROUTE } from "@/types/role";
 
+definePage({ meta: { title: "Trang chưa dựng" } });
+
 const route = useRoute();
 </script>
 
