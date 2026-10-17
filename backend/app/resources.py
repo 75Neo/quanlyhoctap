@@ -1,6 +1,6 @@
 """Typed application resources shared through FastAPI's lifespan."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Annotated, TypedDict
 
@@ -20,6 +20,7 @@ from app.modules.auth.application.use_cases import (
     ResetUserPasswordUseCase,
     UpdateUserUseCase,
 )
+from app.modules.curriculum.application.use_cases import CreateCurriculumUseCase
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,10 +37,16 @@ class AuthUseCases:
 
 
 @dataclass(frozen=True, slots=True)
+class CurriculumUseCases:
+    create_curriculum: CreateCurriculumUseCase
+
+
+@dataclass(frozen=True, slots=True)
 class AppResources:
     config: AppConfig
     database_engine: Engine
     auth_use_cases: Callable[[Session], AuthUseCases]
+    curriculum_use_cases: Callable[[Session], CurriculumUseCases]
 
 
 class LifespanState(TypedDict):
@@ -56,3 +63,8 @@ def get_resources(request: Request) -> AppResources:
 
 
 ResourcesDependency = Annotated[AppResources, Depends(get_resources)]
+
+
+def get_session(resources: ResourcesDependency) -> Iterator[Session]:
+    with Session(resources.database_engine) as session:
+        yield session

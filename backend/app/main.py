@@ -27,7 +27,12 @@ from app.modules.auth.infrastructure.persistence.repositories import (
 from app.modules.auth.infrastructure.security import Argon2PasswordService
 from app.modules.auth.infrastructure.sessions import RedisSessionStore
 from app.modules.auth.presentation.http import auth_router
-from app.resources import AppResources, AuthUseCases, LifespanState
+from app.modules.curriculum.application.use_cases import CreateCurriculumUseCase
+from app.modules.curriculum.infrastructure.persistence.repositories import (
+    SqlModelCurriculumRepository,
+)
+from app.modules.curriculum.presentation.http import curriculum_router
+from app.resources import AppResources, AuthUseCases, CurriculumUseCases, LifespanState
 
 
 def create_app(config: AppConfig | None = None) -> FastAPI:
@@ -59,11 +64,18 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                     update_user=UpdateUserUseCase(users),
                 )
 
+            def build_curriculum_use_cases(session: Session) -> CurriculumUseCases:
+                curriculums = SqlModelCurriculumRepository(session)
+                return CurriculumUseCases(
+                    create_curriculum=CreateCurriculumUseCase(curriculums),
+                )
+
             yield {
                 "resources": AppResources(
                     config=settings,
                     database_engine=engine,
                     auth_use_cases=build_auth_use_cases,
+                    curriculum_use_cases=build_curriculum_use_cases,
                 )
             }
         finally:
@@ -74,6 +86,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
 
     application = FastAPI(lifespan=lifespan)
     application.include_router(auth_router)
+    application.include_router(curriculum_router)
     return application
 
 
