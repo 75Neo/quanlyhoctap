@@ -17,6 +17,7 @@ from .session import (
     get_session_token,
     verify_request_origin,
 )
+from .update_user import UpdateUserDependency, get_update_user_use_case
 from .use_cases import AuthUseCasesDependency, get_auth_use_cases
 
 __all__ = [
@@ -30,6 +31,7 @@ __all__ = [
     "LogoutDependency",
     "OptionalSessionToken",
     "SessionToken",
+    "UpdateUserDependency",
     "get_auth_use_cases",
     "get_authenticate_use_case",
     "get_change_password_use_case",
@@ -39,6 +41,7 @@ __all__ = [
     "get_logout_use_case",
     "get_session",
     "get_session_token",
+    "get_update_user_use_case",
     "require_roles",
     "verify_request_origin",
 ]

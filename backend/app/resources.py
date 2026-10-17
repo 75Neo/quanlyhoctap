@@ -15,6 +15,7 @@ from app.modules.auth.application.use_cases import (
     CreateUserUseCase,
     LoginUseCase,
     LogoutUseCase,
+    UpdateUserUseCase,
 )
 
 
@@ -25,6 +26,7 @@ class AuthUseCases:
     change_password: ChangePasswordUseCase
     create_user: CreateUserUseCase
     logout: LogoutUseCase
+    update_user: UpdateUserUseCase
 
 
 @dataclass(frozen=True, slots=True)

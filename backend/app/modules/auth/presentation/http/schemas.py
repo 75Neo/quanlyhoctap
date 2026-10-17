@@ -1,6 +1,14 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    SecretStr,
+    field_validator,
+    model_validator,
+)
 
 from app.modules.auth.domain.enums import Role, UserStatus
 
@@ -27,6 +35,29 @@ class CreateUserBody(BaseModel):
         if role is Role.ADMIN:
             raise ValueError("Admin accounts cannot be created through this endpoint")
         return role
+
+
+class UpdateUserBody(BaseModel):
+    full_name: str | None = Field(default=None, min_length=1, max_length=150)
+    email: EmailStr | None = Field(default=None, max_length=254)
+    role: Role | None = None
+    status: UserStatus | None = None
+
+    @field_validator("role")
+    @classmethod
+    def _reject_admin_role(cls, role: Role | None) -> Role | None:
+        if role is Role.ADMIN:
+            raise ValueError("Admin accounts cannot be assigned through this endpoint")
+        return role
+
+    @model_validator(mode="after")
+    def _require_a_field(self) -> "UpdateUserBody":
+        if all(
+            value is None
+            for value in (self.full_name, self.email, self.role, self.status)
+        ):
+            raise ValueError("At least one field must be provided")
+        return self
 
 
 class LoginResponse(BaseModel):

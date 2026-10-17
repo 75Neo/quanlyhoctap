@@ -21,7 +21,7 @@ class UserRepository(ABC):
         pass
 
     @abstractmethod
-    def get_user(self, user_id: str) -> User:
+    def get_user_by_id(self, user_id: str) -> User | None:
         pass
 
     @abstractmethod

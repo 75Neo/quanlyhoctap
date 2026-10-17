@@ -15,7 +15,7 @@ def test_generate_session_token() -> None:
     token = generate_session_token()
 
     assert re.fullmatch(r"[A-Za-z0-9_-]{43}", token)
-    assert isinstance(token_hash(token), Ok)
+    assert token_hash(token).is_ok()
 
 
 def test_credential_fingerprint() -> None:

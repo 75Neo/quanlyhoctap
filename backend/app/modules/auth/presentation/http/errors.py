@@ -9,6 +9,8 @@ from app.modules.auth.application.errors import (
     InvalidCredentials,
     InvalidSession,
     PermissionDenied,
+    SelfUpdateForbidden,
+    UserNotFound,
 )
 from app.shared.result import Result
 
@@ -36,6 +38,13 @@ def _raise_http_error(error: AuthError) -> NoReturn:
             raise HTTPException(status_code=403, detail="Insufficient permissions")
         case EmailAlreadyExists():
             raise HTTPException(status_code=409, detail="Email already registered")
+        case UserNotFound():
+            raise HTTPException(status_code=404, detail="User not found")
+        case SelfUpdateForbidden():
+            raise HTTPException(
+                status_code=403,
+                detail="Administrators cannot change their own role or status",
+            )
         case AuthenticationUnavailable():
             raise HTTPException(
                 status_code=503,

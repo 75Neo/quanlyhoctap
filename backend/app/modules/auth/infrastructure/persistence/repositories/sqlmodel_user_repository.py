@@ -42,8 +42,11 @@ class SqlModelUserRepository(UserRepository):
         self._commit()
         return removed
 
-    def get_user(self, user_id: str) -> User:
-        return SqlModelUserMapper.to_domain(self._get_record(user_id))
+    def get_user_by_id(self, user_id: str) -> User | None:
+        record = self.session.get(
+            SqlModelUser, SqlModelUserMapper.to_persistence_id(user_id)
+        )
+        return SqlModelUserMapper.to_domain(record) if record is not None else None
 
     def get_user_by_email(self, email: str) -> User | None:
         record = self.session.exec(

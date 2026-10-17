@@ -4,6 +4,7 @@ from .change_password import ChangePasswordUseCase
 from .create_user import CreateUserUseCase
 from .login import LoginUseCase
 from .logout import LogoutUseCase
+from .update_user import UpdateUserUseCase
 
 __all__ = [
     "AuthenticateUseCase",
@@ -12,4 +13,5 @@ __all__ = [
     "CreateUserUseCase",
     "LoginUseCase",
     "LogoutUseCase",
+    "UpdateUserUseCase",
 ]

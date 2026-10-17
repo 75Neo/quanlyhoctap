@@ -20,10 +20,22 @@ class EmailAlreadyExists:
     pass
 
 
+@dataclass(frozen=True, slots=True)
+class UserNotFound:
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class SelfUpdateForbidden:
+    pass
+
+
 type AuthError = (
     InvalidCredentials
     | InvalidSession
     | AuthenticationUnavailable
     | PermissionDenied
     | EmailAlreadyExists
+    | UserNotFound
+    | SelfUpdateForbidden
 )

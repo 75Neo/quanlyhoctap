@@ -25,9 +25,8 @@ class AuthenticateUseCase:
         ) -> Result[User, InvalidSession]:
             if session is None:
                 return Err(InvalidSession())
-            try:
-                user = self.users.get_user(session.user_id)
-            except LookupError:
+            user = self.users.get_user_by_id(session.user_id)
+            if user is None:
                 return Err(InvalidSession())
             if user.status != UserStatus.ACTIVE or not secrets.compare_digest(
                 session.credential_fingerprint,

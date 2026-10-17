@@ -16,6 +16,7 @@ from app.modules.auth.application.use_cases import (
     CreateUserUseCase,
     LoginUseCase,
     LogoutUseCase,
+    UpdateUserUseCase,
 )
 from app.modules.auth.infrastructure.persistence.repositories import (
     SqlModelUserRepository,
@@ -47,6 +48,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                     change_password=ChangePasswordUseCase(users, sessions, passwords),
                     create_user=CreateUserUseCase(users, passwords),
                     logout=LogoutUseCase(sessions),
+                    update_user=UpdateUserUseCase(users),
                 )
 
             yield {

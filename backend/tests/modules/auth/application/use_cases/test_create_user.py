@@ -11,6 +11,7 @@ from app.modules.auth.domain.entities import User
 from app.modules.auth.domain.enums import Role, UserStatus
 from app.modules.auth.domain.repositories import UserRepository
 from app.shared.result import Err, Ok, Result
+from tests.helpers import expect_err, expect_ok
 
 
 class _StubUserRepository(UserRepository):
@@ -36,7 +37,7 @@ class _StubUserRepository(UserRepository):
     def update_user(self, user: User) -> User:
         raise NotImplementedError
 
-    def get_user(self, user_id: str) -> User:
+    def get_user_by_id(self, user_id: str) -> User | None:
         raise NotImplementedError
 
     def replace_password(self, user_id: str, expected_hash: str, new_hash: str) -> bool:
@@ -84,8 +85,7 @@ def test_creates_active_user_with_hashed_password() -> None:
 
     result = CreateUserUseCase(users, passwords).execute(_request())
 
-    assert isinstance(result, Ok)
-    created = result.value
+    created = expect_ok(result)
     assert created.role is Role.STUDENT
     assert created.email == "sv@husc.edu.vn"
     assert created.full_name == "Nguyen Van A"
@@ -104,8 +104,8 @@ def test_rejects_duplicate_email_before_hashing() -> None:
 
     result = CreateUserUseCase(users, passwords).execute(_request(role=Role.LECTURER))
 
-    assert isinstance(result, Err)
-    assert isinstance(result.error, EmailAlreadyExists)
+    error = expect_err(result)
+    assert isinstance(error, EmailAlreadyExists)
     assert users.users == [existing]
     assert passwords.hash_calls == 0
 
@@ -116,6 +116,6 @@ def test_propagates_hashing_failure_without_creating() -> None:
 
     result = CreateUserUseCase(users, passwords).execute(_request())
 
-    assert isinstance(result, Err)
-    assert isinstance(result.error, AuthenticationUnavailable)
+    error = expect_err(result)
+    assert isinstance(error, AuthenticationUnavailable)
     assert users.users == []

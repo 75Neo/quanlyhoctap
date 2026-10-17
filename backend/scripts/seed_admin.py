@@ -16,7 +16,6 @@ from app.modules.auth.infrastructure.persistence.repositories import (
     SqlModelUserRepository,
 )
 from app.modules.auth.infrastructure.security.password import hash_password
-from app.shared.result import Err
 from pydantic import EmailStr, SecretStr, TypeAdapter, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.exc import SQLAlchemyError
@@ -60,8 +59,11 @@ def main() -> int:
                 print("Admin already exists; no changes made.")
                 return 0
 
-            result = hash_password(password)
-            if isinstance(result, Err):
+            password_hash = hash_password(password).match(
+                ok=lambda value: value,
+                err=lambda _: None,
+            )
+            if password_hash is None:
                 print("Could not hash admin password.", file=sys.stderr)
                 return 1
 
@@ -71,7 +73,7 @@ def main() -> int:
                     id=str(uuid4()),
                     role=Role.ADMIN,
                     email=email,
-                    password_hash=result.value,
+                    password_hash=password_hash,
                     full_name="Administrator",
                     status=UserStatus.ACTIVE,
                     created_at=now,

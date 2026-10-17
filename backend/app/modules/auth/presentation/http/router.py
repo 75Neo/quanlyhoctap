@@ -1,9 +1,12 @@
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, Response, status
 
 from app.modules.auth.application.dto import (
     ChangePasswordRequest,
     CreateUserRequest,
     LoginRequest,
+    UpdateUserRequest,
 )
 from app.modules.auth.domain.enums import Role
 from app.resources import ResourcesDependency
@@ -16,6 +19,7 @@ from .dependencies import (
     LoginDependency,
     LogoutDependency,
     OptionalSessionToken,
+    UpdateUserDependency,
     require_roles,
     verify_request_origin,
 )
@@ -25,6 +29,7 @@ from .schemas import (
     CreateUserBody,
     LoginBody,
     LoginResponse,
+    UpdateUserBody,
     UserResponse,
 )
 
@@ -79,6 +84,32 @@ def create_user(body: CreateUserBody, use_case: CreateUserDependency) -> UserRes
                 full_name=body.full_name,
                 role=body.role,
             )
+        )
+    )
+    return UserResponse.model_validate(user)
+
+
+@auth_router.patch(
+    "/users/{user_id}",
+    response_model=UserResponse,
+    dependencies=[Depends(require_roles(Role.ADMIN))],
+)
+def update_user(
+    user_id: UUID,
+    body: UpdateUserBody,
+    use_case: UpdateUserDependency,
+    admin: CurrentUser,
+) -> UserResponse:
+    user = unwrap_result(
+        use_case.execute(
+            admin,
+            UpdateUserRequest(
+                user_id=str(user_id),
+                full_name=body.full_name,
+                email=body.email,
+                role=body.role,
+                status=body.status,
+            ),
         )
     )
     return UserResponse.model_validate(user)
