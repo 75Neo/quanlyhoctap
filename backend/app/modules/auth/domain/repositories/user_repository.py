@@ -35,3 +35,7 @@ class UserRepository(ABC):
     @abstractmethod
     def replace_password(self, user_id: str, expected_hash: str, new_hash: str) -> bool:
         """Change an active user's password only if the old hash still matches."""
+
+    @abstractmethod
+    def reset_password(self, user_id: str, expected_hash: str, new_hash: str) -> bool:
+        """Reset a user's password regardless of account status, if the hash matches."""

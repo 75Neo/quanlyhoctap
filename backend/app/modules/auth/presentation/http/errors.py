@@ -8,6 +8,7 @@ from app.modules.auth.application.errors import (
     EmailAlreadyExists,
     InvalidCredentials,
     InvalidSession,
+    PasswordUpdateConflict,
     PermissionDenied,
     SelfUpdateForbidden,
     UserNotFound,
@@ -40,6 +41,8 @@ def _raise_http_error(error: AuthError) -> NoReturn:
             raise HTTPException(status_code=409, detail="Email already registered")
         case UserNotFound():
             raise HTTPException(status_code=404, detail="User not found")
+        case PasswordUpdateConflict():
+            raise HTTPException(status_code=409, detail="Password could not be updated")
         case SelfUpdateForbidden():
             raise HTTPException(
                 status_code=403,

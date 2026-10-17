@@ -26,6 +26,11 @@ class UserNotFound:
 
 
 @dataclass(frozen=True, slots=True)
+class PasswordUpdateConflict:
+    pass
+
+
+@dataclass(frozen=True, slots=True)
 class SelfUpdateForbidden:
     pass
 
@@ -37,5 +42,6 @@ type AuthError = (
     | PermissionDenied
     | EmailAlreadyExists
     | UserNotFound
+    | PasswordUpdateConflict
     | SelfUpdateForbidden
 )

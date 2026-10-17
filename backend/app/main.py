@@ -18,6 +18,7 @@ from app.modules.auth.application.use_cases import (
     ListUsersUseCase,
     LoginUseCase,
     LogoutUseCase,
+    ResetUserPasswordUseCase,
     UpdateUserUseCase,
 )
 from app.modules.auth.infrastructure.persistence.repositories import (
@@ -52,6 +53,9 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                     get_user=GetUserUseCase(users),
                     list_users=ListUsersUseCase(users),
                     logout=LogoutUseCase(sessions),
+                    reset_user_password=ResetUserPasswordUseCase(
+                        users, sessions, passwords
+                    ),
                     update_user=UpdateUserUseCase(users),
                 )
 

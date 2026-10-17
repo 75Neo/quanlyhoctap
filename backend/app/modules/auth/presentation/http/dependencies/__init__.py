@@ -12,6 +12,10 @@ from .get_user import GetUserDependency, get_get_user_use_case
 from .list_users import ListUsersDependency, get_list_users_use_case
 from .login import LoginDependency, get_login_use_case
 from .logout import LogoutDependency, get_logout_use_case
+from .reset_user_password import (
+    ResetUserPasswordDependency,
+    get_reset_user_password_use_case,
+)
 from .session import (
     SESSION_COOKIE_NAME,
     OptionalSessionToken,
@@ -34,6 +38,7 @@ __all__ = [
     "LoginDependency",
     "LogoutDependency",
     "OptionalSessionToken",
+    "ResetUserPasswordDependency",
     "SessionToken",
     "UpdateUserDependency",
     "get_auth_use_cases",
@@ -45,6 +50,7 @@ __all__ = [
     "get_list_users_use_case",
     "get_login_use_case",
     "get_logout_use_case",
+    "get_reset_user_password_use_case",
     "get_session",
     "get_session_token",
     "get_update_user_use_case",

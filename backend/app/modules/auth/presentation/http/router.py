@@ -6,6 +6,7 @@ from app.modules.auth.application.dto import (
     ChangePasswordRequest,
     CreateUserRequest,
     LoginRequest,
+    ResetUserPasswordRequest,
     UpdateUserRequest,
 )
 from app.modules.auth.domain.enums import Role
@@ -21,6 +22,7 @@ from .dependencies import (
     LoginDependency,
     LogoutDependency,
     OptionalSessionToken,
+    ResetUserPasswordDependency,
     UpdateUserDependency,
     require_roles,
     verify_request_origin,
@@ -31,6 +33,7 @@ from .schemas import (
     CreateUserBody,
     LoginBody,
     LoginResponse,
+    ResetUserPasswordBody,
     UpdateUserBody,
     UserListResponse,
     UserResponse,
@@ -149,6 +152,29 @@ def update_user(
         )
     )
     return UserResponse.model_validate(user)
+
+
+@auth_router.put(
+    "/users/{user_id}/password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_roles(Role.ADMIN))],
+)
+def reset_user_password(
+    user_id: UUID,
+    body: ResetUserPasswordBody,
+    use_case: ResetUserPasswordDependency,
+    admin: CurrentUser,
+) -> Response:
+    unwrap_result(
+        use_case.execute(
+            admin,
+            ResetUserPasswordRequest(
+                user_id=str(user_id),
+                new_password=body.new_password.get_secret_value(),
+            ),
+        )
+    )
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
 
 @auth_router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

@@ -6,6 +6,7 @@ from .get_user import GetUserUseCase
 from .list_users import ListUsersUseCase
 from .login import LoginUseCase
 from .logout import LogoutUseCase
+from .reset_user_password import ResetUserPasswordUseCase
 from .update_user import UpdateUserUseCase
 
 __all__ = [
@@ -17,5 +18,6 @@ __all__ = [
     "ListUsersUseCase",
     "LoginUseCase",
     "LogoutUseCase",
+    "ResetUserPasswordUseCase",
     "UpdateUserUseCase",
 ]

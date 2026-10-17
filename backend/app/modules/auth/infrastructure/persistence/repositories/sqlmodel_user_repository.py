@@ -59,15 +59,22 @@ class SqlModelUserRepository(UserRepository):
         return SqlModelUserMapper.to_domain(record) if record is not None else None
 
     def replace_password(self, user_id: str, expected_hash: str, new_hash: str) -> bool:
-        statement = (
-            update(SqlModelUser)
-            .where(
-                col(SqlModelUser.id) == SqlModelUserMapper.to_persistence_id(user_id),
-                col(SqlModelUser.password_hash) == expected_hash,
-                col(SqlModelUser.status) == UserStatus.ACTIVE,
-            )
-            .values(password_hash=new_hash)
-            .returning(col(SqlModelUser.id))
+        return self._set_password(user_id, expected_hash, new_hash, active_only=True)
+
+    def reset_password(self, user_id: str, expected_hash: str, new_hash: str) -> bool:
+        return self._set_password(user_id, expected_hash, new_hash, active_only=False)
+
+    def _set_password(
+        self, user_id: str, expected_hash: str, new_hash: str, *, active_only: bool
+    ) -> bool:
+        statement = update(SqlModelUser).where(
+            col(SqlModelUser.id) == SqlModelUserMapper.to_persistence_id(user_id),
+            col(SqlModelUser.password_hash) == expected_hash,
+        )
+        if active_only:
+            statement = statement.where(col(SqlModelUser.status) == UserStatus.ACTIVE)
+        statement = statement.values(password_hash=new_hash).returning(
+            col(SqlModelUser.id)
         )
         try:
             changed = self.session.exec(statement).scalar_one_or_none() is not None
