@@ -19,7 +19,7 @@ const currentRules = [(value: string) => Boolean(value) || "Vui lòng nhập m�
 
 const newRules = [
   (value: string) => Boolean(value) || "Vui lòng nhập mật khẩu mới.",
-  (value: string) => value.length >= 8 || "Mật khẩu phải có ít nhất 8 ký tự.",
+  (value: string) => value.length >= 12 || "Mật khẩu phải có ít nhất 12 ký tự.",
   (value: string) => value !== currentPassword.value || "Mật khẩu mới phải khác mật khẩu hiện tại.",
 ];
 
@@ -67,7 +67,7 @@ function onSubmit() {
           :rules="confirmRules"
         />
 
-        <p class="text-xs text-ink-soft">Mật khẩu mới cần tối thiểu 8 ký tự.</p>
+        <p class="text-xs text-ink-soft">Mật khẩu mới cần tối thiểu 12 ký tự.</p>
 
         <div class="flex justify-end">
           <v-btn color="primary" :prepend-icon="KeyRound" type="submit" variant="flat">
