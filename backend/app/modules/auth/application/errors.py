@@ -15,6 +15,15 @@ class PermissionDenied:
     pass
 
 
+@dataclass(frozen=True, slots=True)
+class EmailAlreadyExists:
+    pass
+
+
 type AuthError = (
-    InvalidCredentials | InvalidSession | AuthenticationUnavailable | PermissionDenied
+    InvalidCredentials
+    | InvalidSession
+    | AuthenticationUnavailable
+    | PermissionDenied
+    | EmailAlreadyExists
 )

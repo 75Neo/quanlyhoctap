@@ -5,6 +5,7 @@ from fastapi import HTTPException
 from app.modules.auth.application.errors import (
     AuthenticationUnavailable,
     AuthError,
+    EmailAlreadyExists,
     InvalidCredentials,
     InvalidSession,
     PermissionDenied,
@@ -33,6 +34,8 @@ def _raise_http_error(error: AuthError) -> NoReturn:
             )
         case PermissionDenied():
             raise HTTPException(status_code=403, detail="Insufficient permissions")
+        case EmailAlreadyExists():
+            raise HTTPException(status_code=409, detail="Email already registered")
         case AuthenticationUnavailable():
             raise HTTPException(
                 status_code=503,

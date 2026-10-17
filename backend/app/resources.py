@@ -12,6 +12,7 @@ from app.core.config import AppConfig
 from app.modules.auth.application.use_cases import (
     AuthenticateUseCase,
     ChangePasswordUseCase,
+    CreateUserUseCase,
     LoginUseCase,
     LogoutUseCase,
 )
@@ -22,6 +23,7 @@ class AuthUseCases:
     login: LoginUseCase
     authenticate: AuthenticateUseCase
     change_password: ChangePasswordUseCase
+    create_user: CreateUserUseCase
     logout: LogoutUseCase
 
 

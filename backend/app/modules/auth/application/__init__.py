@@ -1,7 +1,8 @@
-from .dto import ChangePasswordRequest, LoginRequest, LoginResult
+from .dto import ChangePasswordRequest, CreateUserRequest, LoginRequest, LoginResult
 from .errors import (
     AuthenticationUnavailable,
     AuthError,
+    EmailAlreadyExists,
     InvalidCredentials,
     InvalidSession,
     PermissionDenied,
@@ -12,6 +13,8 @@ __all__ = [
     "AuthError",
     "AuthenticationUnavailable",
     "ChangePasswordRequest",
+    "CreateUserRequest",
+    "EmailAlreadyExists",
     "InvalidCredentials",
     "InvalidSession",
     "LoginRequest",

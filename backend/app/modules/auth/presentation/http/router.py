@@ -1,19 +1,32 @@
 from fastapi import APIRouter, Depends, Response, status
 
-from app.modules.auth.application.dto import ChangePasswordRequest, LoginRequest
+from app.modules.auth.application.dto import (
+    ChangePasswordRequest,
+    CreateUserRequest,
+    LoginRequest,
+)
+from app.modules.auth.domain.enums import Role
 from app.resources import ResourcesDependency
 
 from .dependencies import (
     SESSION_COOKIE_NAME,
     ChangePasswordDependency,
+    CreateUserDependency,
     CurrentUser,
     LoginDependency,
     LogoutDependency,
     OptionalSessionToken,
+    require_roles,
     verify_request_origin,
 )
 from .errors import unwrap_result
-from .schemas import ChangePasswordBody, LoginBody, LoginResponse, UserResponse
+from .schemas import (
+    ChangePasswordBody,
+    CreateUserBody,
+    LoginBody,
+    LoginResponse,
+    UserResponse,
+)
 
 auth_router = APIRouter(
     prefix="/auth",
@@ -48,6 +61,26 @@ def login(
 @auth_router.get("/me", response_model=UserResponse)
 def me(user: CurrentUser, response: Response) -> UserResponse:
     response.headers["Cache-Control"] = "no-store"
+    return UserResponse.model_validate(user)
+
+
+@auth_router.post(
+    "/users",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_roles(Role.ADMIN))],
+)
+def create_user(body: CreateUserBody, use_case: CreateUserDependency) -> UserResponse:
+    user = unwrap_result(
+        use_case.execute(
+            CreateUserRequest(
+                email=body.email,
+                password=body.password.get_secret_value(),
+                full_name=body.full_name,
+                role=body.role,
+            )
+        )
+    )
     return UserResponse.model_validate(user)
 
 
