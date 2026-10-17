@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from app.modules.semester.domain.entities import Semester
+from app.modules.academic_calendar.domain.entities import Semester
 
 
 class SemesterRepository(ABC):

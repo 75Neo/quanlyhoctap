@@ -46,6 +46,9 @@ class _StubUserRepository(UserRepository):
     def replace_password(self, user_id: str, expected_hash: str, new_hash: str) -> bool:
         raise NotImplementedError
 
+    def reset_password(self, user_id: str, expected_hash: str, new_hash: str) -> bool:
+        raise NotImplementedError
+
 
 class _StubPasswordService:
     def __init__(

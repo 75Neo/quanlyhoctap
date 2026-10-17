@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import date
 
-from app.modules.semester.domain.enums import SemesterStatus
+from app.modules.academic_calendar.domain.enums import SemesterStatus
 
 
 @dataclass
