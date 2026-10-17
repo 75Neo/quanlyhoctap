@@ -14,6 +14,8 @@ from app.modules.auth.application.use_cases import (
     AuthenticateUseCase,
     ChangePasswordUseCase,
     CreateUserUseCase,
+    GetUserUseCase,
+    ListUsersUseCase,
     LoginUseCase,
     LogoutUseCase,
     UpdateUserUseCase,
@@ -47,6 +49,8 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                     authenticate=AuthenticateUseCase(users, sessions),
                     change_password=ChangePasswordUseCase(users, sessions, passwords),
                     create_user=CreateUserUseCase(users, passwords),
+                    get_user=GetUserUseCase(users),
+                    list_users=ListUsersUseCase(users),
                     logout=LogoutUseCase(sessions),
                     update_user=UpdateUserUseCase(users),
                 )

@@ -74,3 +74,10 @@ class UserResponse(BaseModel):
     status: UserStatus
     created_at: datetime
     updated_at: datetime
+
+
+class UserListResponse(BaseModel):
+    items: list[UserResponse]
+    page: int
+    limit: int
+    total: int

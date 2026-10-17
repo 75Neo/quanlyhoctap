@@ -9,6 +9,10 @@ class UserRepository(ABC):
         pass
 
     @abstractmethod
+    def count_users(self) -> int:
+        pass
+
+    @abstractmethod
     def add_user(self, user: User) -> User:
         pass
 

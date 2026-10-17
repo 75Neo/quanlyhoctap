@@ -31,6 +31,9 @@ class _StubUserRepository(UserRepository):
     def get_users(self, page: int, limit: int) -> list[User]:
         raise NotImplementedError
 
+    def count_users(self) -> int:
+        raise NotImplementedError
+
     def remove_user(self, user: User) -> User:
         raise NotImplementedError
 

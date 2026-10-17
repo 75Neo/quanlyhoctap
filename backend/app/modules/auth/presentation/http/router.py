@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.modules.auth.application.dto import (
     ChangePasswordRequest,
@@ -16,6 +16,8 @@ from .dependencies import (
     ChangePasswordDependency,
     CreateUserDependency,
     CurrentUser,
+    GetUserDependency,
+    ListUsersDependency,
     LoginDependency,
     LogoutDependency,
     OptionalSessionToken,
@@ -30,6 +32,7 @@ from .schemas import (
     LoginBody,
     LoginResponse,
     UpdateUserBody,
+    UserListResponse,
     UserResponse,
 )
 
@@ -87,6 +90,39 @@ def create_user(body: CreateUserBody, use_case: CreateUserDependency) -> UserRes
         )
     )
     return UserResponse.model_validate(user)
+
+
+@auth_router.get(
+    "/users",
+    response_model=UserListResponse,
+    dependencies=[Depends(require_roles(Role.ADMIN))],
+)
+def list_users(
+    use_case: ListUsersDependency,
+    response: Response,
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=20, ge=1, le=100),
+) -> UserListResponse:
+    result = unwrap_result(use_case.execute(page, limit))
+    response.headers["Cache-Control"] = "no-store"
+    return UserListResponse(
+        items=[UserResponse.model_validate(user) for user in result.users],
+        page=page,
+        limit=limit,
+        total=result.total,
+    )
+
+
+@auth_router.get(
+    "/users/{user_id}",
+    response_model=UserResponse,
+    dependencies=[Depends(require_roles(Role.ADMIN))],
+)
+def get_user(
+    user_id: UUID, use_case: GetUserDependency, response: Response
+) -> UserResponse:
+    response.headers["Cache-Control"] = "no-store"
+    return UserResponse.model_validate(unwrap_result(use_case.execute(str(user_id))))
 
 
 @auth_router.patch(

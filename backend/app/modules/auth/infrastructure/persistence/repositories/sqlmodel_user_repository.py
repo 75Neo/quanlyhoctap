@@ -28,6 +28,10 @@ class SqlModelUserRepository(UserRepository):
             SqlModelUserMapper.to_domain(user) for user in self.session.exec(statement)
         ]
 
+    def count_users(self) -> int:
+        statement = select(func.count()).select_from(SqlModelUser)
+        return self.session.exec(statement).one()
+
     def add_user(self, user: User) -> User:
         record = SqlModelUserMapper.to_model(user)
         self.session.add(record)

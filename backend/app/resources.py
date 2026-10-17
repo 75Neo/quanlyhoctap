@@ -13,6 +13,8 @@ from app.modules.auth.application.use_cases import (
     AuthenticateUseCase,
     ChangePasswordUseCase,
     CreateUserUseCase,
+    GetUserUseCase,
+    ListUsersUseCase,
     LoginUseCase,
     LogoutUseCase,
     UpdateUserUseCase,
@@ -25,6 +27,8 @@ class AuthUseCases:
     authenticate: AuthenticateUseCase
     change_password: ChangePasswordUseCase
     create_user: CreateUserUseCase
+    get_user: GetUserUseCase
+    list_users: ListUsersUseCase
     logout: LogoutUseCase
     update_user: UpdateUserUseCase
 
