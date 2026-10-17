@@ -1,0 +1,1 @@
+"""Semester bounded context."""
