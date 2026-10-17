@@ -6,10 +6,7 @@ import AuthLayout from "@/layouts/AuthLayout.vue";
 
 const route = useRoute();
 
-/**
- * A page opts into a different shell with `definePage({ meta: { layout: "auth" } })`.
- * Anything that does not ask for a layout gets the signed-in app shell.
- */
+// A page opts into `AuthLayout` with `definePage({ meta: { layout: "auth" } })`.
 const layout = computed(() => (route.meta.layout === "auth" ? AuthLayout : AppLayout));
 </script>
 

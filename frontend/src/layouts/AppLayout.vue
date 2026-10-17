@@ -7,7 +7,6 @@ import NavigationDrawer from "@/features/shell/NavigationDrawer.vue";
 
 const { mdAndUp } = useDisplay();
 
-/** Open on desktop, closed on mobile; kept in sync when the breakpoint changes. */
 const drawer = ref(mdAndUp.value);
 watch(mdAndUp, (isDesktop) => {
   drawer.value = isDesktop;
@@ -20,7 +19,6 @@ watch(mdAndUp, (isDesktop) => {
   <NavigationDrawer v-model="drawer" />
   <AppBar v-model:drawer="drawer" />
 
-  <!-- `v-main` renders the single <main> of the page; the skip link focuses it. -->
   <v-main id="main-content" tabindex="-1">
     <v-container class="py-6">
       <AppBreadcrumbs />

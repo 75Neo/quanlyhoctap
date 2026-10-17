@@ -1,18 +1,10 @@
-/*
- * Cascade layer order is declared up front so it does not depend on how the bundler
- * happens to order style tags: Vuetify's layers first, Tailwind's utilities last,
- * which lets a utility class override a Vuetify component style when both apply.
- */
+/* Vuetify's layers first, Tailwind's utilities last, so utilities win ties. */
 @layer vuetify-core, vuetify-components, vuetify-overrides, vuetify-utilities, vuetify-final, theme,
   base,
   components,
   utilities;
 
-/*
- * Preflight is intentionally not imported. It resets margin, padding and border on
- * every element and would fight Vuetify's own reset (Vuetify already ships one in
- * `vuetify-core.reset`).
- */
+/* Preflight is skipped on purpose: it would fight Vuetify's own reset. */
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
@@ -20,7 +12,6 @@
 
 @layer base {
   :root {
-    /* Vuetify renders `html { font-family: var(--v-font-body, "Roboto", sans-serif) }`. */
     --v-font-body: var(--font-sans);
   }
 
@@ -35,10 +26,7 @@
 }
 
 @layer components {
-  /*
-   * "Skip to content" link for the app shell. It stays off screen until focused,
-   * then sits above Vuetify's layers (dialogs use 2400) so it is never covered.
-   */
+  /* Off screen until focused, and above Vuetify's dialogs (z-index 2400). */
   .skip-link {
     position: fixed;
     inset-block-start: 0.5rem;

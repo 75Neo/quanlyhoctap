@@ -11,11 +11,7 @@ const { mdAndUp } = useDisplay();
 
 <template>
   <v-app-bar border color="surface" flat>
-    <!--
-      The drawer is permanent from `md` up, so the toggle only exists below that
-      breakpoint. `$menu` / `$close` resolve through the `mdi-svg` iconset
-      configured in `plugins/vuetify.ts`.
-    -->
+    <!-- $menu / $close resolve through the mdi-svg iconset; the toggle is below md only. -->
     <v-btn
       v-if="!mdAndUp"
       aria-controls="app-navigation"

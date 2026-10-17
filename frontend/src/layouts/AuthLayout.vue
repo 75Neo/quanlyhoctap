@@ -3,11 +3,6 @@ import AppLogo from "@/components/AppLogo.vue";
 </script>
 
 <template>
-  <!--
-    Centred, single column shell for the pages a signed-out visitor can reach.
-    The card itself is intentionally plain: the auth pages own their headings and
-    form markup.
-  -->
   <div class="flex min-h-screen flex-1 flex-col items-center justify-center px-4 py-10 sm:px-6">
     <AppLogo class="mb-6" />
 

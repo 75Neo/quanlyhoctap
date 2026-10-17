@@ -20,12 +20,8 @@ import {
 import type { Role } from "@/types/role";
 
 /**
- * Navigation for the four roles in `docs/usecase-diagram.mmd`.
- *
- * Every entry only declares *where a module will live*; the page files are added
- * by the module that implements it. Until then an unknown path falls through to
- * `src/pages/[...path].vue`, which states plainly that the module is waiting on
- * the backend. Adding a module therefore means: create the page, nothing else.
+ * Menu for the four roles in `docs/usecase-diagram.mmd`. Each entry only says where a
+ * module will live; a path with no page yet falls through to `src/pages/[...path].vue`.
  */
 export interface NavItem {
   title: string;
@@ -34,7 +30,7 @@ export interface NavItem {
 }
 
 export interface NavGroup {
-  /** Omitted for the first group so it renders without a subheader. */
+  /** Omitted for the first group, which renders without a subheader. */
   title?: string;
   items: NavItem[];
 }
@@ -43,10 +39,7 @@ const dashboard: NavItem = { title: "Tổng quan", to: "/dashboard", icon: Layou
 const viewNotifications: NavItem = { title: "Thông báo", to: "/notifications", icon: Bell };
 const sentNotifications: NavItem = { title: "Đã gửi", to: "/notifications/sent", icon: Send };
 
-/**
- * `sendTitle` is omitted for roles that cannot send anything
- * (`STUDENT` only reads notifications in the use-case diagram).
- */
+/** `sendTitle` is omitted for roles that cannot send anything (STUDENT). */
 function notificationGroup(sendTitle?: string): NavGroup {
   const items = [viewNotifications];
 

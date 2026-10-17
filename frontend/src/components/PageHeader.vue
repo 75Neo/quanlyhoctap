@@ -1,7 +1,4 @@
 <script setup lang="ts">
-/**
- * The single `<h1>` of a page. Only one instance may render per route.
- */
 defineProps<{ title: string; description?: string }>();
 </script>
 

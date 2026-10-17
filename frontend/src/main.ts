@@ -1,8 +1,7 @@
 import { createPinia } from "pinia";
 import { PiniaColada } from "@pinia/colada";
 import { createApp } from "vue";
-// Vuetify's stylesheet is imported first so its cascade layers are declared
-// before Tailwind's (see `src/assets/main.css`).
+// Imported before main.css so Vuetify's cascade layers are declared first.
 import "vuetify/styles";
 import App from "./App.vue";
 import { vuetify } from "./plugins/vuetify";

@@ -3,11 +3,7 @@ import { GraduationCap } from "@lucide/vue";
 </script>
 
 <template>
-  <!--
-    The wordmark is hidden below `sm` but `aria-hidden`, and the brand name is
-    always exposed through the visually hidden span: that gives the surrounding
-    link one stable accessible name that matches the visible text.
-  -->
+  <!-- The wordmark is aria-hidden, so the sr-only span is the only accessible name. -->
   <span class="inline-flex items-center gap-3">
     <span
       aria-hidden="true"
