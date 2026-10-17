@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlmodel import Session
 from starlette.concurrency import run_in_threadpool
+from starlette.middleware.cors import CORSMiddleware
 
 from app.core.config import AppConfig, app_config
 from app.core.database import create_database_engine
@@ -128,6 +129,13 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                 engine.dispose()
 
     application = FastAPI(lifespan=lifespan)
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     application.include_router(auth_router)
     application.include_router(curriculum_router)
     application.include_router(academic_year_router)
