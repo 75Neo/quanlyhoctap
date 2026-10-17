@@ -2,6 +2,12 @@ deps:
   pnpm install
   uv sync --all-packages
 
+docker-up:
+  docker compose --env-file .env up -d
+
+docker-down:
+  docker compose down -v
+
 generate-api-types:
   pnpm --filter frontend generate:api-types
 
