@@ -38,7 +38,7 @@ const role = computed({
       <v-list-item
         :prepend-icon="LogOut"
         disabled
-        subtitle="Chờ backend"
+        subtitle="Chưa nối API"
         title="Đăng xuất"
       />
 

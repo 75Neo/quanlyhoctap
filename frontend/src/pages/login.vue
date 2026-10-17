@@ -7,13 +7,7 @@ definePage({ meta: { layout: "auth" } });
 
 const email = ref("");
 const password = ref("");
-
-/**
- * The backend auth router is still empty, so there is nothing to post to. Once
- * `POST /api/auth/login` exists, this handler becomes the request and pushes
- * `HOME_ROUTE` on success; the validation above it stays as is.
- */
-const backendMissing = ref(false);
+const notWired = ref(false);
 
 const emailRules = [
   (value: string) => Boolean(value) || "Vui lòng nhập email.",
@@ -23,7 +17,7 @@ const emailRules = [
 const passwordRules = [(value: string) => Boolean(value) || "Vui lòng nhập mật khẩu."];
 
 function onSubmit() {
-  backendMissing.value = true;
+  notWired.value = true;
 }
 </script>
 
@@ -37,14 +31,15 @@ function onSubmit() {
     <v-alert
       class="mt-4"
       density="comfortable"
-      :type="backendMissing ? 'warning' : 'info'"
+      :type="notWired ? 'warning' : 'info'"
       variant="tonal"
     >
-      <template v-if="backendMissing">
-        Chưa có API <code>POST /api/auth/login</code> để gọi, nên chưa thể đăng nhập.
+      <template v-if="notWired">
+        Biểu mẫu chưa nối API nên chưa có yêu cầu nào được gửi tới
+        <code>POST /auth/login</code>.
       </template>
       <template v-else>
-        Cổng đăng nhập chưa nối backend. Biểu mẫu hiện chỉ kiểm tra dữ liệu nhập.
+        Biểu mẫu chưa nối API đăng nhập, hiện chỉ kiểm tra dữ liệu nhập.
       </template>
     </v-alert>
 

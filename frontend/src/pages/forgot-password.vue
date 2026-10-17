@@ -6,12 +6,7 @@ definePage({ meta: { layout: "auth" } });
 
 const email = ref("");
 
-/**
- * No API to call: the backend auth router is still empty. When
- * `POST /api/auth/forgot-password` exists, this becomes the request and the
- * confirmation below should only show after it resolves.
- */
-const backendMissing = ref(false);
+const notWired = ref(false);
 
 const emailRules = [
   (value: string) => Boolean(value) || "Vui lòng nhập email.",
@@ -19,7 +14,7 @@ const emailRules = [
 ];
 
 function onSubmit() {
-  backendMissing.value = true;
+  notWired.value = true;
 }
 </script>
 
@@ -31,7 +26,7 @@ function onSubmit() {
     </p>
 
     <v-alert class="mt-4" density="comfortable" type="info" variant="tonal">
-      Chưa có API <code>POST /api/auth/forgot-password</code> để gửi yêu cầu.
+      Backend chưa có endpoint <code>POST /auth/forgot-password</code>.
     </v-alert>
 
     <form class="mt-6 flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
@@ -49,8 +44,8 @@ function onSubmit() {
       </v-btn>
     </form>
 
-    <p v-if="backendMissing" class="mt-4 text-center text-sm text-ink-soft" role="status">
-      Yêu cầu chưa được gửi đi vì backend chưa sẵn sàng.
+    <p v-if="notWired" class="mt-4 text-center text-sm text-ink-soft" role="status">
+      Yêu cầu chưa được gửi đi vì backend chưa có endpoint này.
     </p>
 
     <div class="mt-6 text-center">

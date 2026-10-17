@@ -8,12 +8,7 @@ const currentPassword = ref("");
 const newPassword = ref("");
 const confirmPassword = ref("");
 
-/**
- * No API to call: the backend auth router is still empty. When
- * `POST /api/auth/change-password` exists, this becomes the request and the
- * confirmation below should only show after it resolves.
- */
-const backendMissing = ref(false);
+const notWired = ref(false);
 
 const currentRules = [(value: string) => Boolean(value) || "Vui lòng nhập mật khẩu hiện tại."];
 
@@ -29,7 +24,7 @@ const confirmRules = [
 ];
 
 function onSubmit() {
-  backendMissing.value = true;
+  notWired.value = true;
 }
 </script>
 
@@ -42,7 +37,7 @@ function onSubmit() {
 
     <v-card class="max-w-xl p-6">
       <v-alert class="mb-4" density="comfortable" type="info" variant="tonal">
-        Chưa có API <code>POST /api/auth/change-password</code> để gửi yêu cầu.
+        Biểu mẫu chưa nối API đổi mật khẩu.
       </v-alert>
 
       <form class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
@@ -76,8 +71,8 @@ function onSubmit() {
         </div>
       </form>
 
-      <p v-if="backendMissing" class="mt-4 text-sm text-ink-soft" role="status">
-        Yêu cầu chưa được gửi đi vì backend chưa sẵn sàng.
+      <p v-if="notWired" class="mt-4 text-sm text-ink-soft" role="status">
+        Yêu cầu chưa được gửi đi vì biểu mẫu chưa nối API.
       </p>
     </v-card>
   </div>
