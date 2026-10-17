@@ -6,11 +6,6 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach((to) => {
-  if (to.path === "/") return "/login";
-});
-
-// This will update routes at runtime without reloading the page
 if (import.meta.hot) handleHotUpdate(router);
 
 export default router;
