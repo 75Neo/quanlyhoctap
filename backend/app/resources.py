@@ -9,6 +9,18 @@ from sqlalchemy.engine import Engine
 from sqlmodel import Session
 
 from app.core.config import AppConfig
+from app.modules.academic_calendar.application.use_cases import (
+    CreateAcademicYearUseCase,
+    CreateSemesterUseCase,
+    DeleteAcademicYearUseCase,
+    DeleteSemesterUseCase,
+    GetAcademicYearUseCase,
+    GetSemesterUseCase,
+    ListAcademicYearsUseCase,
+    ListSemestersUseCase,
+    UpdateAcademicYearUseCase,
+    UpdateSemesterUseCase,
+)
 from app.modules.auth.application.use_cases import (
     AuthenticateUseCase,
     ChangePasswordUseCase,
@@ -42,11 +54,26 @@ class CurriculumUseCases:
 
 
 @dataclass(frozen=True, slots=True)
+class AcademicCalendarUseCases:
+    create_academic_year: CreateAcademicYearUseCase
+    get_academic_year: GetAcademicYearUseCase
+    list_academic_years: ListAcademicYearsUseCase
+    update_academic_year: UpdateAcademicYearUseCase
+    delete_academic_year: DeleteAcademicYearUseCase
+    create_semester: CreateSemesterUseCase
+    get_semester: GetSemesterUseCase
+    list_semesters: ListSemestersUseCase
+    update_semester: UpdateSemesterUseCase
+    delete_semester: DeleteSemesterUseCase
+
+
+@dataclass(frozen=True, slots=True)
 class AppResources:
     config: AppConfig
     database_engine: Engine
     auth_use_cases: Callable[[Session], AuthUseCases]
     curriculum_use_cases: Callable[[Session], CurriculumUseCases]
+    calendar_use_cases: Callable[[Session], AcademicCalendarUseCases]
 
 
 class LifespanState(TypedDict):

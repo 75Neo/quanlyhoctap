@@ -10,6 +10,26 @@ from starlette.concurrency import run_in_threadpool
 from app.core.config import AppConfig, app_config
 from app.core.database import create_database_engine
 from app.core.redis import create_redis_client
+from app.modules.academic_calendar.application.use_cases import (
+    CreateAcademicYearUseCase,
+    CreateSemesterUseCase,
+    DeleteAcademicYearUseCase,
+    DeleteSemesterUseCase,
+    GetAcademicYearUseCase,
+    GetSemesterUseCase,
+    ListAcademicYearsUseCase,
+    ListSemestersUseCase,
+    UpdateAcademicYearUseCase,
+    UpdateSemesterUseCase,
+)
+from app.modules.academic_calendar.infrastructure.persistence.repositories import (
+    SqlModelAcademicYearRepository,
+    SqlModelSemesterRepository,
+)
+from app.modules.academic_calendar.presentation.http import (
+    academic_year_router,
+    semester_router,
+)
 from app.modules.auth.application.use_cases import (
     AuthenticateUseCase,
     ChangePasswordUseCase,
@@ -32,7 +52,13 @@ from app.modules.curriculum.infrastructure.persistence.repositories import (
     SqlModelCurriculumRepository,
 )
 from app.modules.curriculum.presentation.http import curriculum_router
-from app.resources import AppResources, AuthUseCases, CurriculumUseCases, LifespanState
+from app.resources import (
+    AcademicCalendarUseCases,
+    AppResources,
+    AuthUseCases,
+    CurriculumUseCases,
+    LifespanState,
+)
 
 
 def create_app(config: AppConfig | None = None) -> FastAPI:
@@ -70,12 +96,29 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                     create_curriculum=CreateCurriculumUseCase(curriculums),
                 )
 
+            def build_calendar_use_cases(session: Session) -> AcademicCalendarUseCases:
+                years = SqlModelAcademicYearRepository(session)
+                semesters = SqlModelSemesterRepository(session)
+                return AcademicCalendarUseCases(
+                    create_academic_year=CreateAcademicYearUseCase(years),
+                    get_academic_year=GetAcademicYearUseCase(years),
+                    list_academic_years=ListAcademicYearsUseCase(years),
+                    update_academic_year=UpdateAcademicYearUseCase(years, semesters),
+                    delete_academic_year=DeleteAcademicYearUseCase(years, semesters),
+                    create_semester=CreateSemesterUseCase(semesters, years),
+                    get_semester=GetSemesterUseCase(semesters),
+                    list_semesters=ListSemestersUseCase(semesters),
+                    update_semester=UpdateSemesterUseCase(semesters, years),
+                    delete_semester=DeleteSemesterUseCase(semesters),
+                )
+
             yield {
                 "resources": AppResources(
                     config=settings,
                     database_engine=engine,
                     auth_use_cases=build_auth_use_cases,
                     curriculum_use_cases=build_curriculum_use_cases,
+                    calendar_use_cases=build_calendar_use_cases,
                 )
             }
         finally:
@@ -87,6 +130,8 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     application = FastAPI(lifespan=lifespan)
     application.include_router(auth_router)
     application.include_router(curriculum_router)
+    application.include_router(academic_year_router)
+    application.include_router(semester_router)
     return application
 
 

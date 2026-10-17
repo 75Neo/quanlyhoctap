@@ -5,6 +5,16 @@ from app.modules.academic_calendar.domain.entities import AcademicYear
 
 class AcademicYearRepository(ABC):
     @abstractmethod
+    def list_page(
+        self, page: int, limit: int, status: str | None = None
+    ) -> list[AcademicYear]:
+        pass
+
+    @abstractmethod
+    def count(self, status: str | None = None) -> int:
+        pass
+
+    @abstractmethod
     def get_by_id(self, academic_year_id: str) -> AcademicYear | None:
         pass
 
