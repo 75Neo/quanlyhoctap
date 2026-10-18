@@ -127,11 +127,67 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List Curriculums */
+        get: operations["list_curriculums_curriculums_get"];
         put?: never;
         /** Create Curriculum */
         post: operations["create_curriculum_curriculums_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/curriculums/{curriculum_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Curriculum */
+        get: operations["get_curriculum_curriculums__curriculum_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Curriculum */
+        delete: operations["delete_curriculum_curriculums__curriculum_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Curriculum */
+        patch: operations["update_curriculum_curriculums__curriculum_id__patch"];
+        trace?: never;
+    };
+    "/curriculums/{curriculum_id}/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Curriculum Courses */
+        get: operations["list_curriculum_courses_curriculums__curriculum_id__courses_get"];
+        put?: never;
+        /** Add Curriculum Course */
+        post: operations["add_curriculum_course_curriculums__curriculum_id__courses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/curriculums/{curriculum_id}/courses/{course_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Curriculum Course */
+        put: operations["update_curriculum_course_curriculums__curriculum_id__courses__course_id__put"];
+        post?: never;
+        /** Remove Curriculum Course */
+        delete: operations["remove_curriculum_course_curriculums__curriculum_id__courses__course_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -211,6 +267,79 @@ export interface paths {
         patch: operations["update_semester_semesters__semester_id__patch"];
         trace?: never;
     };
+    "/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Courses */
+        get: operations["list_courses_courses_get"];
+        put?: never;
+        /** Create Course */
+        post: operations["create_course_courses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{course_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Course */
+        get: operations["get_course_courses__course_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Course */
+        delete: operations["delete_course_courses__course_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Course */
+        patch: operations["update_course_courses__course_id__patch"];
+        trace?: never;
+    };
+    "/courses/{course_id}/prerequisites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Course Prerequisites */
+        get: operations["list_course_prerequisites_courses__course_id__prerequisites_get"];
+        put?: never;
+        /** Add Course Prerequisite */
+        post: operations["add_course_prerequisite_courses__course_id__prerequisites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/courses/{course_id}/prerequisites/{prerequisite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Course Prerequisite */
+        delete: operations["remove_course_prerequisite_courses__course_id__prerequisites__prerequisite_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Course Prerequisite */
+        patch: operations["update_course_prerequisite_courses__course_id__prerequisites__prerequisite_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -253,6 +382,33 @@ export interface components {
          * @enum {string}
          */
         AcademicYearStatus: "PLANNED" | "ACTIVE" | "CLOSED";
+        /** AddCoursePrerequisiteBody */
+        AddCoursePrerequisiteBody: {
+            /**
+             * Prerequisite Course Id
+             * Format: uuid
+             */
+            prerequisite_course_id: string;
+            /** Minimum Grade */
+            minimum_grade: string;
+        };
+        /** AddCurriculumCourseBody */
+        AddCurriculumCourseBody: {
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Recommended Semester */
+            recommended_semester: number;
+            /** Is Required */
+            is_required: boolean;
+            /**
+             * Course Group
+             * @default
+             */
+            course_group: string;
+        };
         /** ChangePasswordBody */
         ChangePasswordBody: {
             /**
@@ -266,6 +422,55 @@ export interface components {
              */
             new_password: string;
         };
+        /** CourseListResponse */
+        CourseListResponse: {
+            /** Items */
+            items: components["schemas"]["CourseResponse"][];
+            /** Page */
+            page: number;
+            /** Limit */
+            limit: number;
+            /** Total */
+            total: number;
+        };
+        /** CoursePrerequisiteResponse */
+        CoursePrerequisiteResponse: {
+            /** Course Id */
+            course_id: string;
+            /** Prerequisite Course Id */
+            prerequisite_course_id: string;
+            /** Minimum Grade */
+            minimum_grade: string;
+        };
+        /** CourseResponse */
+        CourseResponse: {
+            /** Id */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Credits */
+            credits: number;
+            /** Description */
+            description: string;
+            status: components["schemas"]["CourseStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * CourseStatus
+         * @enum {string}
+         */
+        CourseStatus: "ACTIVE" | "INACTIVE";
         /** CreateAcademicYearBody */
         CreateAcademicYearBody: {
             /** Code */
@@ -284,6 +489,20 @@ export interface components {
              * Format: date
              */
             end_date: string;
+        };
+        /** CreateCourseBody */
+        CreateCourseBody: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Credits */
+            credits: number;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
         };
         /** CreateCurriculumBody */
         CreateCurriculumBody: {
@@ -329,6 +548,30 @@ export interface components {
             /** Full Name */
             full_name: string;
             role: components["schemas"]["Role"];
+        };
+        /** CurriculumCourseResponse */
+        CurriculumCourseResponse: {
+            /** Curriculum Id */
+            curriculum_id: string;
+            /** Course Id */
+            course_id: string;
+            /** Recommended Semester */
+            recommended_semester: number;
+            /** Is Required */
+            is_required: boolean;
+            /** Course Group */
+            course_group: string;
+        };
+        /** CurriculumListResponse */
+        CurriculumListResponse: {
+            /** Items */
+            items: components["schemas"]["CurriculumResponse"][];
+            /** Page */
+            page: number;
+            /** Limit */
+            limit: number;
+            /** Total */
+            total: number;
         };
         /** CurriculumResponse */
         CurriculumResponse: {
@@ -446,6 +689,43 @@ export interface components {
             /** End Date */
             end_date?: string | null;
             status?: components["schemas"]["AcademicYearStatus"] | null;
+        };
+        /** UpdateCourseBody */
+        UpdateCourseBody: {
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Credits */
+            credits?: number | null;
+            /** Description */
+            description?: string | null;
+            status?: components["schemas"]["CourseStatus"] | null;
+        };
+        /** UpdateCoursePrerequisiteBody */
+        UpdateCoursePrerequisiteBody: {
+            /** Minimum Grade */
+            minimum_grade: string;
+        };
+        /** UpdateCurriculumBody */
+        UpdateCurriculumBody: {
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: string | null;
+            status?: components["schemas"]["CurriculumStatus"] | null;
+        };
+        /** UpdateCurriculumCourseBody */
+        UpdateCurriculumCourseBody: {
+            /** Recommended Semester */
+            recommended_semester: number;
+            /** Is Required */
+            is_required: boolean;
+            /**
+             * Course Group
+             * @default
+             */
+            course_group: string;
         };
         /** UpdateSemesterBody */
         UpdateSemesterBody: {
@@ -793,6 +1073,39 @@ export interface operations {
             };
         };
     };
+    list_curriculums_curriculums_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: components["schemas"]["CurriculumStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_curriculum_curriculums_post: {
         parameters: {
             query?: never;
@@ -814,6 +1127,233 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CurriculumResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_curriculum_curriculums__curriculum_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_curriculum_curriculums__curriculum_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_curriculum_curriculums__curriculum_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_curriculum_courses_curriculums__curriculum_id__courses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumCourseResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_curriculum_course_curriculums__curriculum_id__courses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCurriculumCourseBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumCourseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_curriculum_course_curriculums__curriculum_id__courses__course_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCurriculumCourseBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurriculumCourseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_curriculum_course_curriculums__curriculum_id__courses__course_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                curriculum_id: string;
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -1136,6 +1676,299 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SemesterResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_courses_courses_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: components["schemas"]["CourseStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_course_courses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCourseBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_course_courses__course_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_course_courses__course_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_course_courses__course_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCourseBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_course_prerequisites_courses__course_id__prerequisites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoursePrerequisiteResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_course_prerequisite_courses__course_id__prerequisites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCoursePrerequisiteBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoursePrerequisiteResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_course_prerequisite_courses__course_id__prerequisites__prerequisite_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+                prerequisite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_course_prerequisite_courses__course_id__prerequisites__prerequisite_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                course_id: string;
+                prerequisite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCoursePrerequisiteBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoursePrerequisiteResponse"];
                 };
             };
             /** @description Validation Error */
