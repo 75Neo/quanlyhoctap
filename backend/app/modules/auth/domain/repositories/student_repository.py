@@ -5,6 +5,10 @@ from app.modules.auth.domain.entities import Student
 
 class StudentRepository(ABC):
     @abstractmethod
+    def has_students_in_curriculum(self, curriculum_id: str) -> bool:
+        pass
+
+    @abstractmethod
     def get_students(self, page: int, limit: int) -> list[Student]:
         pass
 

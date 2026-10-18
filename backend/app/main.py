@@ -43,6 +43,7 @@ from app.modules.auth.application.use_cases import (
     UpdateUserUseCase,
 )
 from app.modules.auth.infrastructure.persistence.repositories import (
+    SqlModelStudentRepository,
     SqlModelUserRepository,
 )
 from app.modules.auth.infrastructure.security import Argon2PasswordService
@@ -63,7 +64,17 @@ from app.modules.course.infrastructure.persistence.repositories import (
     SqlModelCourseRepository,
 )
 from app.modules.course.presentation.http import course_router
-from app.modules.curriculum.application.use_cases import CreateCurriculumUseCase
+from app.modules.curriculum.application.use_cases import (
+    AddCurriculumCourseUseCase,
+    CreateCurriculumUseCase,
+    DeleteCurriculumUseCase,
+    GetCurriculumUseCase,
+    ListCurriculumCoursesUseCase,
+    ListCurriculumsUseCase,
+    RemoveCurriculumCourseUseCase,
+    UpdateCurriculumCourseUseCase,
+    UpdateCurriculumUseCase,
+)
 from app.modules.curriculum.infrastructure.persistence.repositories import (
     SqlModelCurriculumRepository,
 )
@@ -109,18 +120,30 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
 
             def build_curriculum_use_cases(session: Session) -> CurriculumUseCases:
                 curriculums = SqlModelCurriculumRepository(session)
+                courses = SqlModelCourseRepository(session)
                 return CurriculumUseCases(
                     create_curriculum=CreateCurriculumUseCase(curriculums),
+                    get_curriculum=GetCurriculumUseCase(curriculums),
+                    list_curriculums=ListCurriculumsUseCase(curriculums),
+                    update_curriculum=UpdateCurriculumUseCase(curriculums, courses),
+                    delete_curriculum=DeleteCurriculumUseCase(
+                        curriculums, SqlModelStudentRepository(session)
+                    ),
+                    list_courses=ListCurriculumCoursesUseCase(curriculums),
+                    add_course=AddCurriculumCourseUseCase(curriculums, courses),
+                    update_course=UpdateCurriculumCourseUseCase(curriculums, courses),
+                    remove_course=RemoveCurriculumCourseUseCase(curriculums, courses),
                 )
 
             def build_course_use_cases(session: Session) -> CourseUseCases:
                 courses = SqlModelCourseRepository(session)
+                usage = SqlModelCurriculumRepository(session)
                 return CourseUseCases(
                     create_course=CreateCourseUseCase(courses),
                     get_course=GetCourseUseCase(courses),
                     list_courses=ListCoursesUseCase(courses),
-                    update_course=UpdateCourseUseCase(courses),
-                    delete_course=DeleteCourseUseCase(courses),
+                    update_course=UpdateCourseUseCase(courses, usage),
+                    delete_course=DeleteCourseUseCase(courses, usage),
                     add_prerequisite=AddCoursePrerequisiteUseCase(courses),
                     list_prerequisites=ListCoursePrerequisitesUseCase(courses),
                     remove_prerequisite=RemoveCoursePrerequisiteUseCase(courses),

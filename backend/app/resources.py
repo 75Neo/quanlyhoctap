@@ -43,7 +43,17 @@ from app.modules.course.application.use_cases import (
     UpdateCoursePrerequisiteUseCase,
     UpdateCourseUseCase,
 )
-from app.modules.curriculum.application.use_cases import CreateCurriculumUseCase
+from app.modules.curriculum.application.use_cases import (
+    AddCurriculumCourseUseCase,
+    CreateCurriculumUseCase,
+    DeleteCurriculumUseCase,
+    GetCurriculumUseCase,
+    ListCurriculumCoursesUseCase,
+    ListCurriculumsUseCase,
+    RemoveCurriculumCourseUseCase,
+    UpdateCurriculumCourseUseCase,
+    UpdateCurriculumUseCase,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +72,14 @@ class AuthUseCases:
 @dataclass(frozen=True, slots=True)
 class CurriculumUseCases:
     create_curriculum: CreateCurriculumUseCase
+    get_curriculum: GetCurriculumUseCase
+    list_curriculums: ListCurriculumsUseCase
+    update_curriculum: UpdateCurriculumUseCase
+    delete_curriculum: DeleteCurriculumUseCase
+    list_courses: ListCurriculumCoursesUseCase
+    add_course: AddCurriculumCourseUseCase
+    update_course: UpdateCurriculumCourseUseCase
+    remove_course: RemoveCurriculumCourseUseCase
 
 
 @dataclass(frozen=True, slots=True)

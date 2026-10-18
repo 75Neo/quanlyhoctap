@@ -1,7 +1,10 @@
-from dataclasses import dataclass
-from datetime import datetime
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 
 from app.modules.curriculum.domain.enums import CurriculumStatus
+from app.modules.curriculum.domain.errors import CurriculumRuleViolation
 
 
 @dataclass
@@ -14,3 +17,63 @@ class Curriculum:
     status: CurriculumStatus
     created_at: datetime
     updated_at: datetime
+
+    def __post_init__(self) -> None:
+        self.code = self.code.strip()
+        self.name = self.name.strip()
+        if not 1 <= len(self.code) <= 30:
+            raise CurriculumRuleViolation(
+                "Curriculum code must contain 1 to 30 characters"
+            )
+        if not 1 <= len(self.name) <= 150:
+            raise CurriculumRuleViolation(
+                "Curriculum name must contain 1 to 150 characters"
+            )
+        if not 1 <= self.version_no <= 32767:
+            raise CurriculumRuleViolation("Invalid curriculum version")
+        if not 0 <= self.total_credits <= 32767:
+            raise CurriculumRuleViolation("Curriculum credits exceed the allowed range")
+
+    def ensure_draft(self) -> None:
+        if self.status is not CurriculumStatus.DRAFT:
+            raise CurriculumRuleViolation("Only draft curriculums can be modified")
+
+    def revise(
+        self,
+        *,
+        code: str | None = None,
+        name: str | None = None,
+        status: CurriculumStatus | None = None,
+        total_credits: int | None = None,
+        courses_changed: bool = False,
+    ) -> Curriculum:
+        if (
+            code is not None
+            or name is not None
+            or total_credits is not None
+            or courses_changed
+        ):
+            self.ensure_draft()
+        if status is not None and status is not self.status:
+            allowed = {
+                CurriculumStatus.DRAFT: CurriculumStatus.ACTIVE,
+                CurriculumStatus.ACTIVE: CurriculumStatus.ARCHIVED,
+            }
+            if allowed.get(self.status) is not status:
+                raise CurriculumRuleViolation("Invalid curriculum status transition")
+            effective_credits = (
+                self.total_credits if total_credits is None else total_credits
+            )
+            if status is CurriculumStatus.ACTIVE and not effective_credits:
+                raise CurriculumRuleViolation("Cannot activate an empty curriculum")
+        return replace(
+            self,
+            code=self.code if code is None else code,
+            name=self.name if name is None else name,
+            status=self.status if status is None else status,
+            total_credits=self.total_credits
+            if total_credits is None
+            else total_credits,
+            version_no=self.version_no + 1,
+            updated_at=datetime.now(UTC),
+        )

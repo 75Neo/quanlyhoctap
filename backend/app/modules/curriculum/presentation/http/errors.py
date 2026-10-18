@@ -2,7 +2,12 @@ from typing import NoReturn
 
 from fastapi import HTTPException
 
-from app.modules.curriculum.application.errors import CurriculumError
+from app.modules.curriculum.application.errors import (
+    CurriculumCodeAlreadyExists,
+    CurriculumConflict,
+    CurriculumError,
+    CurriculumNotFound,
+)
 from app.shared.result import Result
 
 
@@ -11,4 +16,12 @@ def unwrap_result[T, E: CurriculumError](result: Result[T, E]) -> T:
 
 
 def _raise_http_error(error: CurriculumError) -> NoReturn:
-    raise HTTPException(status_code=409, detail="Curriculum code already exists")
+    match error:
+        case CurriculumNotFound(resource=resource):
+            raise HTTPException(status_code=404, detail=f"{resource} not found")
+        case CurriculumCodeAlreadyExists():
+            raise HTTPException(
+                status_code=409, detail="Curriculum code already exists"
+            )
+        case CurriculumConflict(message=message):
+            raise HTTPException(status_code=409, detail=message)

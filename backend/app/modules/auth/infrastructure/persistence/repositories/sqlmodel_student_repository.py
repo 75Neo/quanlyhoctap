@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, col, select
 
@@ -12,6 +14,16 @@ class SqlModelStudentRepository(StudentRepository):
 
     def __init__(self, session: Session):
         self.session = session
+
+    def has_students_in_curriculum(self, curriculum_id: str) -> bool:
+        return (
+            self.session.exec(
+                select(SqlModelStudent)
+                .where(col(SqlModelStudent.curriculum_id) == UUID(curriculum_id))
+                .limit(1)
+            ).first()
+            is not None
+        )
 
     def get_students(self, page: int, limit: int) -> list[Student]:
         if page < 1 or limit < 1:

@@ -9,13 +9,15 @@ from app.modules.course.domain.errors import CourseRuleViolation
 from app.modules.course.domain.repositories import (
     CourseRepository,
     CourseStorageConflict,
+    CourseUsageReader,
 )
 from app.shared.result import Err, Ok, Result
 
 
 class UpdateCourseUseCase:
-    def __init__(self, courses: CourseRepository) -> None:
+    def __init__(self, courses: CourseRepository, usage: CourseUsageReader) -> None:
         self.courses = courses
+        self.usage = usage
 
     def execute(self, request: UpdateCourseRequest) -> Result[Course, CourseError]:
         existing = self.courses.get_by_id(request.id)
@@ -31,6 +33,14 @@ class UpdateCourseUseCase:
             )
         except CourseRuleViolation as error:
             return Err(CourseConflict(str(error)))
+        if (
+            updated.credits != existing.credits or updated.status != existing.status
+        ) and self.usage.uses_course(existing.id):
+            return Err(
+                CourseConflict(
+                    "Cannot change credits or status of a course used by a curriculum"
+                )
+            )
         if updated.code != existing.code and self.courses.get_by_code(updated.code):
             return Err(CourseConflict("Course code already exists"))
         try:

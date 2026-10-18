@@ -6,4 +6,16 @@ class CurriculumCodeAlreadyExists:
     pass
 
 
-type CurriculumError = CurriculumCodeAlreadyExists
+@dataclass(frozen=True, slots=True)
+class CurriculumNotFound:
+    resource: str = "Curriculum"
+
+
+@dataclass(frozen=True, slots=True)
+class CurriculumConflict:
+    message: str
+
+
+type CurriculumError = (
+    CurriculumCodeAlreadyExists | CurriculumNotFound | CurriculumConflict
+)

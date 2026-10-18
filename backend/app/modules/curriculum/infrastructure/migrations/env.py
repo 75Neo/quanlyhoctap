@@ -2,7 +2,10 @@ from logging.config import fileConfig
 
 from alembic import context
 from app.core.config import app_config
-from app.modules.curriculum.infrastructure.persistence.models import SqlModelCurriculum
+from app.modules.curriculum.infrastructure.persistence.models import (
+    SqlModelCurriculum,
+    SqlModelCurriculumCourse,
+)
 from sqlalchemy import MetaData, create_engine, pool
 from sqlalchemy.engine import make_url
 from sqlmodel import SQLModel
@@ -12,7 +15,8 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = MetaData()
-SQLModel.metadata.tables[SqlModelCurriculum.__tablename__].to_metadata(target_metadata)
+for model in (SqlModelCurriculum, SqlModelCurriculumCourse):
+    SQLModel.metadata.tables[model.__tablename__].to_metadata(target_metadata)
 
 version_table = config.get_main_option("version_table", "alembic_version_curriculum")
 database_url = make_url(str(app_config.database_url)).set(
