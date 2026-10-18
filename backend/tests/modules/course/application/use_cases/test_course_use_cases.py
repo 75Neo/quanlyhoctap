@@ -43,6 +43,14 @@ def usage() -> Mock:
     return reader
 
 
+def _update_course(courses: Mock, usage: Mock) -> UpdateCourseUseCase:
+    return UpdateCourseUseCase(courses, usage, is_referenced=lambda _id: False)
+
+
+def _delete_course(courses: Mock, usage: Mock) -> DeleteCourseUseCase:
+    return DeleteCourseUseCase(courses, usage, is_referenced=lambda _id: False)
+
+
 def test_create_course_saves_valid_data(courses: Mock) -> None:
     created = expect_ok(
         CreateCourseUseCase(courses).execute(
@@ -95,7 +103,7 @@ def test_update_course_requires_existing_course(courses: Mock, usage: Mock) -> N
     courses.get_by_id.return_value = None
     assert (
         expect_err(
-            UpdateCourseUseCase(courses, usage).execute(
+            _update_course(courses, usage).execute(
                 UpdateCourseRequest(id=COURSE_ID, name="New")
             )
         )
@@ -105,7 +113,7 @@ def test_update_course_requires_existing_course(courses: Mock, usage: Mock) -> N
 
 def test_update_course_rejects_invalid_credits(courses: Mock, usage: Mock) -> None:
     error = expect_err(
-        UpdateCourseUseCase(courses, usage).execute(
+        _update_course(courses, usage).execute(
             UpdateCourseRequest(id=COURSE_ID, credits=-1)
         )
     )
@@ -124,15 +132,15 @@ def test_update_course_blocks_credit_or_status_changes_when_used(
     courses: Mock, usage: Mock, course_request: UpdateCourseRequest
 ) -> None:
     usage.uses_course.return_value = True
-    error = expect_err(UpdateCourseUseCase(courses, usage).execute(course_request))
-    assert "used by a curriculum" in error.message
+    error = expect_err(_update_course(courses, usage).execute(course_request))
+    assert "referenced by curricula" in error.message
     courses.update.assert_not_called()
 
 
 def test_update_course_allows_name_change_when_used(courses: Mock, usage: Mock) -> None:
     usage.uses_course.return_value = True
     updated = expect_ok(
-        UpdateCourseUseCase(courses, usage).execute(
+        _update_course(courses, usage).execute(
             UpdateCourseRequest(id=COURSE_ID, name="Calculus II")
         )
     )
@@ -143,7 +151,7 @@ def test_update_course_allows_name_change_when_used(courses: Mock, usage: Mock) 
 def test_update_course_rejects_duplicate_new_code(courses: Mock, usage: Mock) -> None:
     courses.get_by_code.return_value = make_course()
     error = expect_err(
-        UpdateCourseUseCase(courses, usage).execute(
+        _update_course(courses, usage).execute(
             UpdateCourseRequest(id=COURSE_ID, code="OTHER101")
         )
     )
@@ -216,11 +224,9 @@ def test_add_prerequisite_rejects_transitive_cycle(courses: Mock) -> None:
 
 def test_add_prerequisite_saves_normalized_grade(courses: Mock) -> None:
     added = expect_ok(
-        AddCoursePrerequisiteUseCase(courses).execute(
-            COURSE_ID, OTHER_COURSE_ID, " b+ "
-        )
+        AddCoursePrerequisiteUseCase(courses).execute(COURSE_ID, OTHER_COURSE_ID, " b ")
     )
-    assert added.minimum_grade == "B+"
+    assert added.minimum_grade == "B"
     courses.add_prerequisite.assert_called_once_with(added)
 
 
@@ -284,8 +290,8 @@ def test_remove_prerequisite_existing(courses: Mock) -> None:
 def test_delete_course_blocks_curriculum_usage(courses: Mock, usage: Mock) -> None:
     usage.uses_course.return_value = True
     assert (
-        "curriculum"
-        in expect_err(DeleteCourseUseCase(courses, usage).execute(COURSE_ID)).message
+        "curricula"
+        in expect_err(_delete_course(courses, usage).execute(COURSE_ID)).message
     )
     courses.remove.assert_not_called()
 
@@ -294,5 +300,5 @@ def test_delete_course_maps_storage_conflict(courses: Mock, usage: Mock) -> None
     courses.remove.side_effect = CourseStorageConflict()
     assert (
         "referenced"
-        in expect_err(DeleteCourseUseCase(courses, usage).execute(COURSE_ID)).message
+        in expect_err(_delete_course(courses, usage).execute(COURSE_ID)).message
     )

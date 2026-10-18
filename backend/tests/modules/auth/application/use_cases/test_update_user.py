@@ -73,12 +73,16 @@ def _user(
     )
 
 
+def _update_user(users: UserRepository) -> UpdateUserUseCase:
+    return UpdateUserUseCase(users, can_change_role=lambda _id, _role: True)
+
+
 def test_updates_only_provided_fields() -> None:
     target = _user()
     admin = _user(user_id="1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c8d", role=Role.ADMIN)
     users = _StubUserRepository([target, admin])
 
-    result = UpdateUserUseCase(users).execute(
+    result = _update_user(users).execute(
         admin, UpdateUserRequest(user_id=target.id, full_name="Tran Thi B")
     )
 
@@ -94,7 +98,7 @@ def test_updates_role_and_status_for_another_user() -> None:
     admin = _user(user_id="1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c8d", role=Role.ADMIN)
     users = _StubUserRepository([target, admin])
 
-    result = UpdateUserUseCase(users).execute(
+    result = _update_user(users).execute(
         admin,
         UpdateUserRequest(
             user_id=target.id, role=Role.LECTURER, status=UserStatus.LOCKED
@@ -114,7 +118,7 @@ def test_rejects_email_taken_by_another_user() -> None:
     admin = _user(user_id="2b3c4d5e-6f7a-4b2c-9d3e-4f5a6b7c8d9e", role=Role.ADMIN)
     users = _StubUserRepository([target, other, admin])
 
-    result = UpdateUserUseCase(users).execute(
+    result = _update_user(users).execute(
         admin, UpdateUserRequest(user_id=target.id, email="gv@husc.edu.vn")
     )
 
@@ -129,7 +133,7 @@ def test_allows_unchanged_email_regardless_of_case() -> None:
     admin = _user(user_id="1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c8d", role=Role.ADMIN)
     users = _StubUserRepository([target, admin])
 
-    result = UpdateUserUseCase(users).execute(
+    result = _update_user(users).execute(
         admin, UpdateUserRequest(user_id=target.id, email="SV@HUSC.EDU.VN")
     )
 
@@ -141,7 +145,7 @@ def test_returns_not_found_for_unknown_user() -> None:
     admin = _user(user_id="1a2b3c4d-5e6f-4a1b-8c2d-3e4f5a6b7c8d", role=Role.ADMIN)
     users = _StubUserRepository([admin])
 
-    result = UpdateUserUseCase(users).execute(
+    result = _update_user(users).execute(
         admin,
         UpdateUserRequest(
             user_id="99999999-9999-4999-8999-999999999999", full_name="Someone"
@@ -160,7 +164,7 @@ def test_blocks_self_role_change() -> None:
     )
     users = _StubUserRepository([admin])
 
-    result = UpdateUserUseCase(users).execute(
+    result = _update_user(users).execute(
         admin, UpdateUserRequest(user_id=admin.id, role=Role.STUDENT)
     )
 
@@ -177,7 +181,7 @@ def test_blocks_self_status_change() -> None:
     )
     users = _StubUserRepository([admin])
 
-    result = UpdateUserUseCase(users).execute(
+    result = _update_user(users).execute(
         admin, UpdateUserRequest(user_id=admin.id, status=UserStatus.LOCKED)
     )
 
@@ -194,7 +198,7 @@ def test_allows_self_profile_update() -> None:
     )
     users = _StubUserRepository([admin])
 
-    result = UpdateUserUseCase(users).execute(
+    result = _update_user(users).execute(
         admin, UpdateUserRequest(user_id=admin.id, full_name="Quản trị viên")
     )
 

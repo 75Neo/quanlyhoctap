@@ -40,17 +40,18 @@ def test_course_revise_invalid_credits_returns_error() -> None:
 
 
 def test_prerequisite_normalizes_grade() -> None:
-    prerequisite = CoursePrerequisite(COURSE_ID, OTHER_COURSE_ID, " b+ ")
+    prerequisite = CoursePrerequisite(COURSE_ID, OTHER_COURSE_ID, " b ")
 
-    assert expect_ok(prerequisite.validate()).minimum_grade == "B+"
+    assert expect_ok(prerequisite.validate()).minimum_grade == "B"
 
 
 @pytest.mark.parametrize(
     ("course_id", "required_id", "grade", "message"),
     [
         (COURSE_ID, COURSE_ID, "A", "cannot require itself"),
-        (COURSE_ID, OTHER_COURSE_ID, " ", "1 to 2"),
-        (COURSE_ID, OTHER_COURSE_ID, "ABC", "1 to 2"),
+        (COURSE_ID, OTHER_COURSE_ID, " ", "A, B, C, D or F"),
+        (COURSE_ID, OTHER_COURSE_ID, "ABC", "A, B, C, D or F"),
+        (COURSE_ID, OTHER_COURSE_ID, "B+", "A, B, C, D or F"),
     ],
 )
 def test_prerequisite_rejects_invalid_link(

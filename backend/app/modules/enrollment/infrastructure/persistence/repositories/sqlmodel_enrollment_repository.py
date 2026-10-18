@@ -1,0 +1,87 @@
+from uuid import UUID
+
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlmodel import Session, col, func, select
+
+from app.modules.enrollment.domain.entities.enrollment import Enrollment
+from app.modules.enrollment.domain.repositories.enrollment_repository import (
+    EnrollmentRepository,
+)
+from app.modules.enrollment.infrastructure.persistence.mappers.sqlmodel_enrollment_mapper import (
+    SqlModelEnrollmentMapper,
+)
+from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_enrollment import (
+    SqlModelEnrollment,
+)
+from app.shared.resource_errors import StorageConflict
+
+
+class SqlModelEnrollmentRepository(EnrollmentRepository):
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def get_by_id(self, id: str) -> Enrollment | None:
+        row = self.session.get(SqlModelEnrollment, UUID(id))
+        return SqlModelEnrollmentMapper.to_domain(row) if row is not None else None
+
+    def get_by_student_and_class(
+        self, student_id: str, course_class_id: str
+    ) -> Enrollment | None:
+        row = self.session.exec(
+            select(SqlModelEnrollment).where(
+                SqlModelEnrollment.student_id == UUID(student_id),
+                SqlModelEnrollment.course_class_id == UUID(course_class_id),
+            )
+        ).first()
+        return SqlModelEnrollmentMapper.to_domain(row) if row is not None else None
+
+    def list_page(self, page: int, limit: int) -> list[Enrollment]:
+        statement = select(SqlModelEnrollment)
+        statement = statement.order_by(col(SqlModelEnrollment.id))
+        statement = statement.offset((page - 1) * limit).limit(limit)
+        return [
+            SqlModelEnrollmentMapper.to_domain(row)
+            for row in self.session.exec(statement)
+        ]
+
+    def count(self) -> int:
+        return self.session.exec(
+            select(func.count()).select_from(SqlModelEnrollment)
+        ).one()
+
+    def add(self, entity: Enrollment) -> Enrollment:
+        row = SqlModelEnrollmentMapper.to_model(entity)
+        self.session.add(row)
+        self._commit()
+        self.session.refresh(row)
+        return SqlModelEnrollmentMapper.to_domain(row)
+
+    def update(self, entity: Enrollment) -> Enrollment:
+        source = SqlModelEnrollmentMapper.to_model(entity)
+        row = self.session.get(SqlModelEnrollment, source.id)
+        if row is None:
+            raise LookupError("Enrollment disappeared during update")
+        for field in type(source).model_fields:
+            if field not in ("id",):
+                setattr(row, field, getattr(source, field))
+        self._commit()
+        self.session.refresh(row)
+        return SqlModelEnrollmentMapper.to_domain(row)
+
+    def remove(self, entity: Enrollment) -> None:
+        source = SqlModelEnrollmentMapper.to_model(entity)
+        row = self.session.get(SqlModelEnrollment, source.id)
+        if row is None:
+            raise LookupError("Enrollment disappeared during deletion")
+        self.session.delete(row)
+        self._commit()
+
+    def _commit(self) -> None:
+        try:
+            self.session.commit()
+        except IntegrityError as error:
+            self.session.rollback()
+            raise StorageConflict() from error
+        except SQLAlchemyError:
+            self.session.rollback()
+            raise

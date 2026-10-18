@@ -18,10 +18,8 @@ class CoursePrerequisite:
 
     def validate(self) -> Result[CoursePrerequisite, CourseRuleViolation]:
         grade = self.minimum_grade
-        if not grade or len(grade) > 2:
-            return Err(
-                CourseRuleViolation("Minimum grade must contain 1 to 2 characters")
-            )
+        if grade not in {"A", "B", "C", "D", "F"}:
+            return Err(CourseRuleViolation("Minimum grade must be A, B, C, D or F"))
         if self.course_id == self.prerequisite_course_id:
             return Err(CourseRuleViolation("A course cannot require itself"))
         return Ok(self)

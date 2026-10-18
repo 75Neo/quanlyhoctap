@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 from app.modules.course.application.dto import UpdateCourseRequest
 from app.modules.course.application.errors import (
     CourseConflict,
@@ -14,9 +16,15 @@ from app.shared.result import Err, Ok, Result
 
 
 class UpdateCourseUseCase:
-    def __init__(self, courses: CourseRepository, usage: CourseUsageReader) -> None:
+    def __init__(
+        self,
+        courses: CourseRepository,
+        usage: CourseUsageReader,
+        is_referenced: Callable[[str], bool],
+    ) -> None:
         self.courses = courses
         self.usage = usage
+        self.is_referenced = is_referenced
 
     def execute(self, request: UpdateCourseRequest) -> Result[Course, CourseError]:
         existing = self.courses.get_by_id(request.id)
@@ -36,10 +44,10 @@ class UpdateCourseUseCase:
     def _save(self, updated: Course, existing: Course) -> Result[Course, CourseError]:
         if (
             updated.credits != existing.credits or updated.status != existing.status
-        ) and self.usage.uses_course(existing.id):
+        ) and (self.usage.uses_course(existing.id) or self.is_referenced(existing.id)):
             return Err(
                 CourseConflict(
-                    "Cannot change credits or status of a course used by a curriculum"
+                    "Cannot change credits or status of a course referenced by curricula, classes or prerequisites"
                 )
             )
         if updated.code != existing.code and self.courses.get_by_code(updated.code):

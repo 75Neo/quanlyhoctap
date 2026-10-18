@@ -10,6 +10,7 @@ from app.modules.auth.application.errors import (
     InvalidSession,
     PasswordUpdateConflict,
     PermissionDenied,
+    ProfileRoleConflict,
     SelfUpdateForbidden,
     UserNotFound,
 )
@@ -47,6 +48,11 @@ def _raise_http_error(error: AuthError) -> NoReturn:
             raise HTTPException(
                 status_code=403,
                 detail="Administrators cannot change their own role or status",
+            )
+        case ProfileRoleConflict():
+            raise HTTPException(
+                status_code=409,
+                detail="Remove the existing student or lecturer profile before changing role",
             )
         case AuthenticationUnavailable():
             raise HTTPException(
