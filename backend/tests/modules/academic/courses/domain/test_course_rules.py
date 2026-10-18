@@ -1,7 +1,6 @@
 from dataclasses import replace
 
 import pytest
-
 from app.modules.academic.domain.entities import CoursePrerequisite
 from app.modules.academic.domain.enums import CourseStatus
 from tests.factories import COURSE_ID, OTHER_COURSE_ID, make_course

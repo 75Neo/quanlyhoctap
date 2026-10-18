@@ -3,7 +3,6 @@
 from unittest.mock import Mock
 
 import pytest
-
 from app.modules.academic.application.errors import CourseNotFound
 from app.modules.academic.application.use_cases import (
     GetCourseUseCase,

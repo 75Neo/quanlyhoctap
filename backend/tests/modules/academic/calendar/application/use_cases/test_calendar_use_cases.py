@@ -2,7 +2,6 @@ from datetime import date
 from unittest.mock import Mock
 
 import pytest
-
 from app.modules.academic.application.dto import (
     CreateAcademicYearRequest,
     CreateSemesterRequest,

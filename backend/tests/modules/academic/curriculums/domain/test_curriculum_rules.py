@@ -1,7 +1,6 @@
 from dataclasses import replace
 
 import pytest
-
 from app.modules.academic.domain.enums import CurriculumStatus
 from tests.factories import make_curriculum, make_link
 from tests.helpers import expect_err, expect_ok

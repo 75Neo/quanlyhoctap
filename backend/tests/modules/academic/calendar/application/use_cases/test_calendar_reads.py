@@ -3,7 +3,6 @@
 from unittest.mock import Mock
 
 import pytest
-
 from app.modules.academic.application.errors import CalendarNotFound
 from app.modules.academic.application.use_cases import (
     GetAcademicYearUseCase,
