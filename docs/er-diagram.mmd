@@ -177,8 +177,8 @@ erDiagram
         enrollment_status status "REGISTERED | CANCELLED | COMPLETED"
         timestamptz registered_at
         timestamptz cancelled_at
-        numeric(5,2) final_score "NULL before finalization"
-        varchar(2) letter_grade "NULL before finalization"
+        numeric(5,2) final_score "Weighted 0-10; NULL before finalization"
+        varchar(2) letter_grade "Computed A | B | C | D | F; NULL before finalization"
         course_result result "NULL before finalization; PASS | FAIL | INCOMPLETE"
     }
 
@@ -197,16 +197,16 @@ erDiagram
     GRADE_COMPONENT {
         uuid id PK
         uuid course_class_id FK
-        varchar(100) name
-        numeric(5,2) weight
-        numeric(5,2) max_score
+        varchar(100) name "Required: Chuyen can | Thi; configurable test columns"
+        numeric(5,2) weight "Default: 10 attendance | 15 + 15 tests | 60 exam"
+        numeric(5,2) max_score "Always 10"
         smallint display_order
     }
 
     GRADE {
         uuid enrollment_id PK, FK
         uuid grade_component_id PK, FK
-        numeric(5,2) score
+        numeric(5,2) score "0-10; lecturer manually enters all component scores"
         uuid updated_by FK "LECTURER.user_id"
         timestamptz updated_at
     }

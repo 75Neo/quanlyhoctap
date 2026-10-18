@@ -8,6 +8,15 @@ docker-up:
 docker-down:
   docker compose down -v
 
+migrate:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  cd backend
+  for module in auth curriculum academic_calendar course room course_class schedule registration enrollment attendance grading; do
+    echo "Migrating ${module}..."
+    uv run alembic --name "module_${module}" upgrade head
+  done
+
 generate-api-types:
   pnpm --filter frontend generate:api-types
 

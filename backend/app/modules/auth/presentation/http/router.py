@@ -1,6 +1,10 @@
+"""HTTP routes for the auth module."""
+
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response, status
+from sqlmodel import Session
 
 from app.modules.auth.application.dto import (
     ChangePasswordRequest,
@@ -10,7 +14,13 @@ from app.modules.auth.application.dto import (
     UpdateUserRequest,
 )
 from app.modules.auth.domain.enums import Role
-from app.resources import ResourcesDependency
+from app.resources import (
+    LecturerProfileOperations,
+    ResourcesDependency,
+    StudentProfileOperations,
+    get_session,
+)
+from app.shared.resource_http import unwrap_resource
 
 from .dependencies import (
     SESSION_COOKIE_NAME,
@@ -24,10 +34,21 @@ from .dependencies import (
     OptionalSessionToken,
     ResetUserPasswordDependency,
     UpdateUserDependency,
+    get_current_user,
     require_roles,
     verify_request_origin,
 )
 from .errors import unwrap_result
+from .profile_schemas import (
+    CreateLecturerProfileBody,
+    CreateStudentProfileBody,
+    LecturerProfileListResponse,
+    LecturerProfileResponse,
+    StudentProfileListResponse,
+    StudentProfileResponse,
+    UpdateLecturerProfileBody,
+    UpdateStudentProfileBody,
+)
 from .schemas import (
     ChangePasswordBody,
     CreateUserBody,
@@ -216,3 +237,149 @@ def change_password(
         )
     )
     return _cleared_session_response(resources.config.auth_cookie_secure)
+
+
+_access = [
+    Depends(verify_request_origin),
+    Depends(get_current_user),
+    Depends(require_roles(Role.ADMIN, Role.ACADEMIC_AFFAIRS)),
+]
+_write = [Depends(require_roles(Role.ADMIN))]
+student_router = APIRouter(
+    prefix="/students", tags=["Student profiles"], dependencies=_access
+)
+lecturer_router = APIRouter(
+    prefix="/lecturers", tags=["Lecturer profiles"], dependencies=_access
+)
+
+
+def get_students(
+    resources: ResourcesDependency,
+    session: Annotated[Session, Depends(get_session)],
+) -> StudentProfileOperations:
+    return resources.student_profile_use_cases(session)
+
+
+def get_lecturers(
+    resources: ResourcesDependency,
+    session: Annotated[Session, Depends(get_session)],
+) -> LecturerProfileOperations:
+    return resources.lecturer_profile_use_cases(session)
+
+
+Students = Annotated[StudentProfileOperations, Depends(get_students)]
+Lecturers = Annotated[LecturerProfileOperations, Depends(get_lecturers)]
+
+
+@student_router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    response_model=StudentProfileResponse,
+    dependencies=_write,
+)
+def create_student(
+    body: CreateStudentProfileBody, service: Students
+) -> StudentProfileResponse:
+    return StudentProfileResponse.model_validate(
+        unwrap_resource(service.create.execute(body.model_dump()))
+    )
+
+
+@student_router.get("", response_model=StudentProfileListResponse)
+def list_students(
+    service: Students,
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=20, ge=1, le=100),
+) -> StudentProfileListResponse:
+    items, total = service.list_page.execute(page, limit)
+    return StudentProfileListResponse(
+        items=[StudentProfileResponse.model_validate(item) for item in items],
+        page=page,
+        limit=limit,
+        total=total,
+    )
+
+
+@student_router.get("/{user_id}", response_model=StudentProfileResponse)
+def get_student(user_id: UUID, service: Students) -> StudentProfileResponse:
+    return StudentProfileResponse.model_validate(
+        unwrap_resource(service.get.execute((str(user_id),)))
+    )
+
+
+@student_router.patch(
+    "/{user_id}", response_model=StudentProfileResponse, dependencies=_write
+)
+def update_student(
+    user_id: UUID, body: UpdateStudentProfileBody, service: Students
+) -> StudentProfileResponse:
+    return StudentProfileResponse.model_validate(
+        unwrap_resource(
+            service.update.execute((str(user_id),), body.model_dump(exclude_unset=True))
+        )
+    )
+
+
+@student_router.delete(
+    "/{user_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=_write
+)
+def delete_student(user_id: UUID, service: Students) -> Response:
+    unwrap_resource(service.delete.execute((str(user_id),)))
+    return Response(status_code=204)
+
+
+@lecturer_router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    response_model=LecturerProfileResponse,
+    dependencies=_write,
+)
+def create_lecturer(
+    body: CreateLecturerProfileBody, service: Lecturers
+) -> LecturerProfileResponse:
+    return LecturerProfileResponse.model_validate(
+        unwrap_resource(service.create.execute(body.model_dump()))
+    )
+
+
+@lecturer_router.get("", response_model=LecturerProfileListResponse)
+def list_lecturers(
+    service: Lecturers,
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=20, ge=1, le=100),
+) -> LecturerProfileListResponse:
+    items, total = service.list_page.execute(page, limit)
+    return LecturerProfileListResponse(
+        items=[LecturerProfileResponse.model_validate(item) for item in items],
+        page=page,
+        limit=limit,
+        total=total,
+    )
+
+
+@lecturer_router.get("/{user_id}", response_model=LecturerProfileResponse)
+def get_lecturer(user_id: UUID, service: Lecturers) -> LecturerProfileResponse:
+    return LecturerProfileResponse.model_validate(
+        unwrap_resource(service.get.execute((str(user_id),)))
+    )
+
+
+@lecturer_router.patch(
+    "/{user_id}", response_model=LecturerProfileResponse, dependencies=_write
+)
+def update_lecturer(
+    user_id: UUID, body: UpdateLecturerProfileBody, service: Lecturers
+) -> LecturerProfileResponse:
+    return LecturerProfileResponse.model_validate(
+        unwrap_resource(
+            service.update.execute((str(user_id),), body.model_dump(exclude_unset=True))
+        )
+    )
+
+
+@lecturer_router.delete(
+    "/{user_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=_write
+)
+def delete_lecturer(user_id: UUID, service: Lecturers) -> Response:
+    unwrap_resource(service.delete.execute((str(user_id),)))
+    return Response(status_code=204)

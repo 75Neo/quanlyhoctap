@@ -266,5 +266,9 @@ def test_delete_semester_maps_storage_conflict(semesters: Mock) -> None:
     semesters.remove.side_effect = CalendarStorageConflict()
     assert (
         "referenced"
-        in expect_err(DeleteSemesterUseCase(semesters).execute(SEMESTER_ID)).message
+        in expect_err(
+            DeleteSemesterUseCase(semesters, is_referenced=lambda _id: False).execute(
+                SEMESTER_ID
+            )
+        ).message
     )

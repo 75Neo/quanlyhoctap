@@ -35,6 +35,11 @@ class SelfUpdateForbidden:
     pass
 
 
+@dataclass(frozen=True, slots=True)
+class ProfileRoleConflict:
+    pass
+
+
 type AuthError = (
     InvalidCredentials
     | InvalidSession
@@ -44,4 +49,5 @@ type AuthError = (
     | UserNotFound
     | PasswordUpdateConflict
     | SelfUpdateForbidden
+    | ProfileRoleConflict
 )

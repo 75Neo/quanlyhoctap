@@ -1,21 +1,33 @@
+from collections.abc import Callable
+
 from app.modules.auth.application.dto import UpdateUserRequest
 from app.modules.auth.application.errors import (
     EmailAlreadyExists,
+    ProfileRoleConflict,
     SelfUpdateForbidden,
     UserNotFound,
 )
 from app.modules.auth.domain.entities import User
+from app.modules.auth.domain.enums import Role
 from app.modules.auth.domain.repositories import UserRepository
 from app.shared.result import Err, Ok, Result
 
 
 class UpdateUserUseCase:
-    def __init__(self, users: UserRepository) -> None:
+    def __init__(
+        self,
+        users: UserRepository,
+        can_change_role: Callable[[str, Role], bool],
+    ) -> None:
         self.users = users
+        self.can_change_role = can_change_role
 
     def execute(
         self, actor: User, request: UpdateUserRequest
-    ) -> Result[User, UserNotFound | SelfUpdateForbidden | EmailAlreadyExists]:
+    ) -> Result[
+        User,
+        UserNotFound | SelfUpdateForbidden | EmailAlreadyExists | ProfileRoleConflict,
+    ]:
         if request.user_id == actor.id and (
             request.role is not None or request.status is not None
         ):
@@ -24,6 +36,12 @@ class UpdateUserUseCase:
         user = self.users.get_user_by_id(request.user_id)
         if user is None:
             return Err(UserNotFound())
+        if (
+            request.role is not None
+            and request.role != user.role
+            and not self.can_change_role(user.id, request.role)
+        ):
+            return Err(ProfileRoleConflict())
 
         if (
             request.email is not None
