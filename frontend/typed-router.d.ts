@@ -45,6 +45,13 @@ declare module 'vue-router/auto-routes' {
       { path: ParamValue<false> },
       | never
     >,
+    '/admin/accounts': RouteRecordInfo<
+      '/admin/accounts',
+      '/admin/accounts',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/change-password': RouteRecordInfo<
       '/change-password',
       '/change-password',
@@ -101,6 +108,14 @@ declare module 'vue-router/auto-routes' {
         | never
       pathParamNames:
         | 'path'
+    }
+    'src/pages/admin/accounts.vue': {
+      routes:
+        | '/admin/accounts'
+      views:
+        | never
+      pathParamNames:
+        | never
     }
     'src/pages/change-password.vue': {
       routes:
