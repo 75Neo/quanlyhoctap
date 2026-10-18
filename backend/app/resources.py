@@ -32,6 +32,17 @@ from app.modules.auth.application.use_cases import (
     ResetUserPasswordUseCase,
     UpdateUserUseCase,
 )
+from app.modules.course.application.use_cases import (
+    AddCoursePrerequisiteUseCase,
+    CreateCourseUseCase,
+    DeleteCourseUseCase,
+    GetCourseUseCase,
+    ListCoursePrerequisitesUseCase,
+    ListCoursesUseCase,
+    RemoveCoursePrerequisiteUseCase,
+    UpdateCoursePrerequisiteUseCase,
+    UpdateCourseUseCase,
+)
 from app.modules.curriculum.application.use_cases import CreateCurriculumUseCase
 
 
@@ -51,6 +62,19 @@ class AuthUseCases:
 @dataclass(frozen=True, slots=True)
 class CurriculumUseCases:
     create_curriculum: CreateCurriculumUseCase
+
+
+@dataclass(frozen=True, slots=True)
+class CourseUseCases:
+    create_course: CreateCourseUseCase
+    get_course: GetCourseUseCase
+    list_courses: ListCoursesUseCase
+    update_course: UpdateCourseUseCase
+    delete_course: DeleteCourseUseCase
+    add_prerequisite: AddCoursePrerequisiteUseCase
+    list_prerequisites: ListCoursePrerequisitesUseCase
+    remove_prerequisite: RemoveCoursePrerequisiteUseCase
+    update_prerequisite: UpdateCoursePrerequisiteUseCase
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +98,7 @@ class AppResources:
     auth_use_cases: Callable[[Session], AuthUseCases]
     curriculum_use_cases: Callable[[Session], CurriculumUseCases]
     calendar_use_cases: Callable[[Session], AcademicCalendarUseCases]
+    course_use_cases: Callable[[Session], CourseUseCases]
 
 
 class LifespanState(TypedDict):

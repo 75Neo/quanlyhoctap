@@ -48,6 +48,21 @@ from app.modules.auth.infrastructure.persistence.repositories import (
 from app.modules.auth.infrastructure.security import Argon2PasswordService
 from app.modules.auth.infrastructure.sessions import RedisSessionStore
 from app.modules.auth.presentation.http import auth_router
+from app.modules.course.application.use_cases import (
+    AddCoursePrerequisiteUseCase,
+    CreateCourseUseCase,
+    DeleteCourseUseCase,
+    GetCourseUseCase,
+    ListCoursePrerequisitesUseCase,
+    ListCoursesUseCase,
+    RemoveCoursePrerequisiteUseCase,
+    UpdateCoursePrerequisiteUseCase,
+    UpdateCourseUseCase,
+)
+from app.modules.course.infrastructure.persistence.repositories import (
+    SqlModelCourseRepository,
+)
+from app.modules.course.presentation.http import course_router
 from app.modules.curriculum.application.use_cases import CreateCurriculumUseCase
 from app.modules.curriculum.infrastructure.persistence.repositories import (
     SqlModelCurriculumRepository,
@@ -57,6 +72,7 @@ from app.resources import (
     AcademicCalendarUseCases,
     AppResources,
     AuthUseCases,
+    CourseUseCases,
     CurriculumUseCases,
     LifespanState,
 )
@@ -97,6 +113,20 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                     create_curriculum=CreateCurriculumUseCase(curriculums),
                 )
 
+            def build_course_use_cases(session: Session) -> CourseUseCases:
+                courses = SqlModelCourseRepository(session)
+                return CourseUseCases(
+                    create_course=CreateCourseUseCase(courses),
+                    get_course=GetCourseUseCase(courses),
+                    list_courses=ListCoursesUseCase(courses),
+                    update_course=UpdateCourseUseCase(courses),
+                    delete_course=DeleteCourseUseCase(courses),
+                    add_prerequisite=AddCoursePrerequisiteUseCase(courses),
+                    list_prerequisites=ListCoursePrerequisitesUseCase(courses),
+                    remove_prerequisite=RemoveCoursePrerequisiteUseCase(courses),
+                    update_prerequisite=UpdateCoursePrerequisiteUseCase(courses),
+                )
+
             def build_calendar_use_cases(session: Session) -> AcademicCalendarUseCases:
                 years = SqlModelAcademicYearRepository(session)
                 semesters = SqlModelSemesterRepository(session)
@@ -120,6 +150,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                     auth_use_cases=build_auth_use_cases,
                     curriculum_use_cases=build_curriculum_use_cases,
                     calendar_use_cases=build_calendar_use_cases,
+                    course_use_cases=build_course_use_cases,
                 )
             }
         finally:
@@ -140,6 +171,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     application.include_router(curriculum_router)
     application.include_router(academic_year_router)
     application.include_router(semester_router)
+    application.include_router(course_router)
     return application
 
 
