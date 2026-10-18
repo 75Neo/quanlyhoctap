@@ -20,6 +20,7 @@
 ## Migrations
 
 - Use named environments, not shared branches. Auth owns `app/modules/auth/infrastructure/migrations/` and tracks `alembic_version_auth`; the default `[alembic]` script path is intentionally empty.
+- Academic uses one `module_academic` environment for calendars, courses, and curriculums, with the `alembic_version_academic` table. Other modules likewise have their own named environments.
 - From `backend/`, generate only through CLI: `uv run alembic --name module_auth revision --autogenerate -m "describe change"`. PostgreSQL must be reachable and the database at the module's current head.
 - Check the applied revision with `uv run alembic --name module_auth current`; apply only when requested with `uv run alembic --name module_auth upgrade head`.
 - Register new auth models in the explicit tuple in its migration `env.py`; this environment copies only owned metadata and filters reflected tables. Preserve that isolation when adding module environments.

@@ -5,7 +5,7 @@ from uuid import UUID
 
 from sqlmodel import Session, col, select
 
-from app.modules.academic_calendar.infrastructure.persistence.repositories import (
+from app.modules.academic.infrastructure.persistence.repositories import (
     SqlModelSemesterRepository,
 )
 from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_enrollment import (

@@ -15,11 +15,11 @@ from app.modules.auth.infrastructure.persistence.models.sqlmodel_student import 
 from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_student_profile_repository import (
     SqlModelStudentProfileRepository,
 )
-from app.modules.course.domain.enums import CourseStatus
-from app.modules.course.infrastructure.persistence.models.sqlmodel_course import (
+from app.modules.academic.domain.enums import CourseStatus
+from app.modules.academic.infrastructure.persistence.models.sqlmodel_course import (
     SqlModelCourse,
 )
-from app.modules.course.infrastructure.persistence.models.sqlmodel_course_prerequisite import (
+from app.modules.academic.infrastructure.persistence.models.sqlmodel_course_prerequisite import (
     SqlModelCoursePrerequisite,
 )
 from app.modules.course_class.domain.enums import CourseClassStatus, GradingStatus

@@ -1,24 +1,25 @@
 """ORM/domain round trips and corrupt-record handling without a database."""
 
 import pytest
-from app.modules.academic_calendar.infrastructure.persistence.mappers.sqlmodel_academic_year_mapper import (
+
+from app.modules.academic.domain.entities import CoursePrerequisite
+from app.modules.academic.infrastructure.persistence.mappers.sqlmodel_academic_year_mapper import (
     SqlModelAcademicYearMapper,
 )
-from app.modules.academic_calendar.infrastructure.persistence.mappers.sqlmodel_semester_mapper import (
-    SqlModelSemesterMapper,
-)
-from app.modules.course.domain.entities import CoursePrerequisite
-from app.modules.course.infrastructure.persistence.mappers.sqlmodel_course_mapper import (
+from app.modules.academic.infrastructure.persistence.mappers.sqlmodel_course_mapper import (
     SqlModelCourseMapper,
 )
-from app.modules.course.infrastructure.persistence.mappers.sqlmodel_course_prerequisite_mapper import (
+from app.modules.academic.infrastructure.persistence.mappers.sqlmodel_course_prerequisite_mapper import (
     SqlModelCoursePrerequisiteMapper,
 )
-from app.modules.curriculum.infrastructure.persistence.mappers.sqlmodel_curriculum_course_mapper import (
+from app.modules.academic.infrastructure.persistence.mappers.sqlmodel_curriculum_course_mapper import (
     SqlModelCurriculumCourseMapper,
 )
-from app.modules.curriculum.infrastructure.persistence.mappers.sqlmodel_curriculum_mapper import (
+from app.modules.academic.infrastructure.persistence.mappers.sqlmodel_curriculum_mapper import (
     SqlModelCurriculumMapper,
+)
+from app.modules.academic.infrastructure.persistence.mappers.sqlmodel_semester_mapper import (
+    SqlModelSemesterMapper,
 )
 from tests.factories import (
     COURSE_ID,

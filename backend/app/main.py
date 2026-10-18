@@ -11,24 +11,15 @@ from starlette.middleware.cors import CORSMiddleware
 from app.core.config import AppConfig, app_config
 from app.core.database import create_database_engine
 from app.core.redis import create_redis_client
-from app.modules.academic_calendar.application.use_cases import (
-    CreateAcademicYearUseCase,
-    CreateSemesterUseCase,
-    DeleteAcademicYearUseCase,
-    DeleteSemesterUseCase,
-    GetAcademicYearUseCase,
-    GetSemesterUseCase,
-    ListAcademicYearsUseCase,
-    ListSemestersUseCase,
-    UpdateAcademicYearUseCase,
-    UpdateSemesterUseCase,
+from app.modules.academic.bootstrap import (
+    build_calendar_use_cases,
+    build_course_use_cases,
+    build_curriculum_use_cases,
 )
-from app.modules.academic_calendar.infrastructure.persistence.repositories import (
-    SqlModelAcademicYearRepository,
-    SqlModelSemesterRepository,
-)
-from app.modules.academic_calendar.presentation.http import (
+from app.modules.academic.presentation.http import (
     academic_year_router,
+    course_router,
+    curriculum_router,
     semester_router,
 )
 from app.modules.attendance.application.use_cases import (
@@ -70,7 +61,6 @@ from app.modules.auth.application.use_cases import (
     UpdateUserUseCase,
 )
 from app.modules.auth.infrastructure.persistence.repositories import (
-    SqlModelStudentRepository,
     SqlModelUserRepository,
 )
 from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_lecturer_profile_repository import (
@@ -91,24 +81,6 @@ from app.modules.auth.presentation.http import (
     lecturer_router,
     student_router,
 )
-from app.modules.course.application.use_cases import (
-    AddCoursePrerequisiteUseCase,
-    CreateCourseUseCase,
-    DeleteCourseUseCase,
-    GetCourseUseCase,
-    ListCoursePrerequisitesUseCase,
-    ListCoursesUseCase,
-    RemoveCoursePrerequisiteUseCase,
-    UpdateCoursePrerequisiteUseCase,
-    UpdateCourseUseCase,
-)
-from app.modules.course.infrastructure.dependency_queries import (
-    SqlModelCourseDependencies,
-)
-from app.modules.course.infrastructure.persistence.repositories import (
-    SqlModelCourseRepository,
-)
-from app.modules.course.presentation.http import course_router
 from app.modules.course_class.application.use_cases import (
     CreateCourseClassUseCase,
     CreateTeachingAssignmentUseCase,
@@ -138,21 +110,6 @@ from app.modules.course_class.presentation.http import (
     course_class_router,
     teaching_assignment_router,
 )
-from app.modules.curriculum.application.use_cases import (
-    AddCurriculumCourseUseCase,
-    CreateCurriculumUseCase,
-    DeleteCurriculumUseCase,
-    GetCurriculumUseCase,
-    ListCurriculumCoursesUseCase,
-    ListCurriculumsUseCase,
-    RemoveCurriculumCourseUseCase,
-    UpdateCurriculumCourseUseCase,
-    UpdateCurriculumUseCase,
-)
-from app.modules.curriculum.infrastructure.persistence.repositories import (
-    SqlModelCurriculumRepository,
-)
-from app.modules.curriculum.presentation.http import curriculum_router
 from app.modules.enrollment.application.use_cases import (
     CancelCourseRegistrationUseCase,
     CreateEnrollmentUseCase,
@@ -219,9 +176,6 @@ from app.modules.registration.application.use_cases import (
     ListRegistrationPeriodsUseCase,
     OpenRegistrationPeriodUseCase,
     UpdateRegistrationPeriodUseCase,
-)
-from app.modules.registration.infrastructure.dependency_queries import (
-    SqlModelRegistrationDependencies,
 )
 from app.modules.registration.infrastructure.persistence.repositories.sqlmodel_registration_period_repository import (
     SqlModelRegistrationPeriodRepository,
@@ -292,15 +246,12 @@ from app.modules.schedule.presentation.http import (
     lesson_period_router,
 )
 from app.resources import (
-    AcademicCalendarUseCases,
     AppResources,
     AttendanceOperations,
     AuthUseCases,
     ClassScheduleOperations,
     ClassSessionOperations,
     CourseClassOperations,
-    CourseUseCases,
-    CurriculumUseCases,
     EnrollmentOperations,
     ExamScheduleOperations,
     GradeComponentOperations,
@@ -649,73 +600,6 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                         users,
                         lambda user_id, role: can_change_user_role(
                             session, user_id, role
-                        ),
-                    ),
-                )
-
-            def build_curriculum_use_cases(session: Session) -> CurriculumUseCases:
-                curriculums = SqlModelCurriculumRepository(session)
-                courses = SqlModelCourseRepository(session)
-                return CurriculumUseCases(
-                    create_curriculum=CreateCurriculumUseCase(curriculums),
-                    get_curriculum=GetCurriculumUseCase(curriculums),
-                    list_curriculums=ListCurriculumsUseCase(curriculums),
-                    update_curriculum=UpdateCurriculumUseCase(curriculums, courses),
-                    delete_curriculum=DeleteCurriculumUseCase(
-                        curriculums, SqlModelStudentRepository(session)
-                    ),
-                    list_courses=ListCurriculumCoursesUseCase(curriculums),
-                    add_course=AddCurriculumCourseUseCase(curriculums, courses),
-                    update_course=UpdateCurriculumCourseUseCase(curriculums, courses),
-                    remove_course=RemoveCurriculumCourseUseCase(curriculums, courses),
-                )
-
-            def build_course_use_cases(session: Session) -> CourseUseCases:
-                courses = SqlModelCourseRepository(session)
-                usage = SqlModelCurriculumRepository(session)
-                classes = SqlModelCourseClassDependencies(session)
-                prerequisites = SqlModelCourseDependencies(session)
-
-                def course_has_dependencies(course_id: str) -> bool:
-                    return classes.has_course(
-                        course_id
-                    ) or prerequisites.has_prerequisite_link(course_id)
-
-                return CourseUseCases(
-                    create_course=CreateCourseUseCase(courses),
-                    get_course=GetCourseUseCase(courses),
-                    list_courses=ListCoursesUseCase(courses),
-                    update_course=UpdateCourseUseCase(
-                        courses, usage, course_has_dependencies
-                    ),
-                    delete_course=DeleteCourseUseCase(
-                        courses, usage, course_has_dependencies
-                    ),
-                    add_prerequisite=AddCoursePrerequisiteUseCase(courses),
-                    list_prerequisites=ListCoursePrerequisitesUseCase(courses),
-                    remove_prerequisite=RemoveCoursePrerequisiteUseCase(courses),
-                    update_prerequisite=UpdateCoursePrerequisiteUseCase(courses),
-                )
-
-            def build_calendar_use_cases(session: Session) -> AcademicCalendarUseCases:
-                years = SqlModelAcademicYearRepository(session)
-                semesters = SqlModelSemesterRepository(session)
-                classes = SqlModelCourseClassDependencies(session)
-                registration = SqlModelRegistrationDependencies(session)
-                return AcademicCalendarUseCases(
-                    create_academic_year=CreateAcademicYearUseCase(years),
-                    get_academic_year=GetAcademicYearUseCase(years),
-                    list_academic_years=ListAcademicYearsUseCase(years),
-                    update_academic_year=UpdateAcademicYearUseCase(years, semesters),
-                    delete_academic_year=DeleteAcademicYearUseCase(years, semesters),
-                    create_semester=CreateSemesterUseCase(semesters, years),
-                    get_semester=GetSemesterUseCase(semesters),
-                    list_semesters=ListSemestersUseCase(semesters),
-                    update_semester=UpdateSemesterUseCase(semesters, years),
-                    delete_semester=DeleteSemesterUseCase(
-                        semesters,
-                        lambda id: (
-                            classes.has_semester(id) or registration.has_semester(id)
                         ),
                     ),
                 )

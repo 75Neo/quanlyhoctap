@@ -13,7 +13,7 @@ from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_lecturer_
 from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_student_profile_repository import (
     SqlModelStudentProfileRepository,
 )
-from app.modules.curriculum.infrastructure.persistence.repositories import (
+from app.modules.academic.infrastructure.persistence.repositories import (
     SqlModelCurriculumRepository,
 )
 

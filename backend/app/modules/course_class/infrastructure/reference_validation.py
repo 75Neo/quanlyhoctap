@@ -4,14 +4,14 @@ from uuid import UUID
 
 from sqlmodel import Session, col, func, select
 
-from app.modules.academic_calendar.infrastructure.persistence.repositories import (
+from app.modules.academic.infrastructure.persistence.repositories import (
     SqlModelSemesterRepository,
 )
 from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_lecturer_profile_repository import (
     SqlModelLecturerProfileRepository,
 )
-from app.modules.course.domain.enums import CourseStatus
-from app.modules.course.infrastructure.persistence.repositories import (
+from app.modules.academic.domain.enums import CourseStatus
+from app.modules.academic.infrastructure.persistence.repositories import (
     SqlModelCourseRepository,
 )
 from app.modules.course_class.domain.enums import CourseClassStatus, GradingStatus

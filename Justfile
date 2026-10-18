@@ -12,7 +12,11 @@ migrate:
   #!/usr/bin/env bash
   set -euo pipefail
   cd backend
-  for module in auth curriculum academic_calendar course room course_class schedule registration enrollment attendance grading; do
+  for module in auth academic room course_class schedule registration enrollment attendance grading; do
+    if ! compgen -G "app/modules/${module}/infrastructure/migrations/versions/*.py" >/dev/null; then
+      echo "Missing migration revision for ${module}" >&2
+      exit 1
+    fi
     echo "Migrating ${module}..."
     uv run alembic --name "module_${module}" upgrade head
   done

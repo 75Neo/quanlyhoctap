@@ -1,1 +1,0 @@
-"""Curriculum bounded context."""

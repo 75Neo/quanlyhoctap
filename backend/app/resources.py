@@ -9,17 +9,10 @@ from sqlalchemy.engine import Engine
 from sqlmodel import Session
 
 from app.core.config import AppConfig
-from app.modules.academic_calendar.application.use_cases import (
-    CreateAcademicYearUseCase,
-    CreateSemesterUseCase,
-    DeleteAcademicYearUseCase,
-    DeleteSemesterUseCase,
-    GetAcademicYearUseCase,
-    GetSemesterUseCase,
-    ListAcademicYearsUseCase,
-    ListSemestersUseCase,
-    UpdateAcademicYearUseCase,
-    UpdateSemesterUseCase,
+from app.modules.academic.application.operations import (
+    AcademicCalendarUseCases,
+    CourseUseCases,
+    CurriculumUseCases,
 )
 from app.modules.attendance.application.use_cases import (
     CreateAttendanceUseCase,
@@ -48,17 +41,6 @@ from app.modules.auth.application.use_cases import (
     UpdateStudentProfileUseCase,
     UpdateUserUseCase,
 )
-from app.modules.course.application.use_cases import (
-    AddCoursePrerequisiteUseCase,
-    CreateCourseUseCase,
-    DeleteCourseUseCase,
-    GetCourseUseCase,
-    ListCoursePrerequisitesUseCase,
-    ListCoursesUseCase,
-    RemoveCoursePrerequisiteUseCase,
-    UpdateCoursePrerequisiteUseCase,
-    UpdateCourseUseCase,
-)
 from app.modules.course_class.application.use_cases import (
     CreateCourseClassUseCase,
     CreateTeachingAssignmentUseCase,
@@ -70,17 +52,6 @@ from app.modules.course_class.application.use_cases import (
     ListTeachingAssignmentsUseCase,
     UpdateCourseClassUseCase,
     UpdateTeachingAssignmentUseCase,
-)
-from app.modules.curriculum.application.use_cases import (
-    AddCurriculumCourseUseCase,
-    CreateCurriculumUseCase,
-    DeleteCurriculumUseCase,
-    GetCurriculumUseCase,
-    ListCurriculumCoursesUseCase,
-    ListCurriculumsUseCase,
-    RemoveCurriculumCourseUseCase,
-    UpdateCurriculumCourseUseCase,
-    UpdateCurriculumUseCase,
 )
 from app.modules.enrollment.application.use_cases import (
     CancelCourseRegistrationUseCase,
@@ -285,46 +256,6 @@ class AuthUseCases:
     logout: LogoutUseCase
     reset_user_password: ResetUserPasswordUseCase
     update_user: UpdateUserUseCase
-
-
-@dataclass(frozen=True, slots=True)
-class CurriculumUseCases:
-    create_curriculum: CreateCurriculumUseCase
-    get_curriculum: GetCurriculumUseCase
-    list_curriculums: ListCurriculumsUseCase
-    update_curriculum: UpdateCurriculumUseCase
-    delete_curriculum: DeleteCurriculumUseCase
-    list_courses: ListCurriculumCoursesUseCase
-    add_course: AddCurriculumCourseUseCase
-    update_course: UpdateCurriculumCourseUseCase
-    remove_course: RemoveCurriculumCourseUseCase
-
-
-@dataclass(frozen=True, slots=True)
-class CourseUseCases:
-    create_course: CreateCourseUseCase
-    get_course: GetCourseUseCase
-    list_courses: ListCoursesUseCase
-    update_course: UpdateCourseUseCase
-    delete_course: DeleteCourseUseCase
-    add_prerequisite: AddCoursePrerequisiteUseCase
-    list_prerequisites: ListCoursePrerequisitesUseCase
-    remove_prerequisite: RemoveCoursePrerequisiteUseCase
-    update_prerequisite: UpdateCoursePrerequisiteUseCase
-
-
-@dataclass(frozen=True, slots=True)
-class AcademicCalendarUseCases:
-    create_academic_year: CreateAcademicYearUseCase
-    get_academic_year: GetAcademicYearUseCase
-    list_academic_years: ListAcademicYearsUseCase
-    update_academic_year: UpdateAcademicYearUseCase
-    delete_academic_year: DeleteAcademicYearUseCase
-    create_semester: CreateSemesterUseCase
-    get_semester: GetSemesterUseCase
-    list_semesters: ListSemestersUseCase
-    update_semester: UpdateSemesterUseCase
-    delete_semester: DeleteSemesterUseCase
 
 
 @dataclass(frozen=True, slots=True)

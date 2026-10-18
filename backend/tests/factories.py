@@ -2,15 +2,19 @@
 
 from datetime import UTC, date, datetime
 
-from app.modules.academic_calendar.domain.entities import AcademicYear, Semester
-from app.modules.academic_calendar.domain.enums import (
+from app.modules.academic.domain.entities import (
+    AcademicYear,
+    Course,
+    Curriculum,
+    CurriculumCourse,
+    Semester,
+)
+from app.modules.academic.domain.enums import (
     AcademicYearStatus,
+    CourseStatus,
+    CurriculumStatus,
     SemesterStatus,
 )
-from app.modules.course.domain.entities import Course
-from app.modules.course.domain.enums import CourseStatus
-from app.modules.curriculum.domain.entities import Curriculum, CurriculumCourse
-from app.modules.curriculum.domain.enums import CurriculumStatus
 
 YEAR_ID = "11111111-1111-4111-8111-111111111111"
 SEMESTER_ID = "22222222-2222-4222-8222-222222222222"
