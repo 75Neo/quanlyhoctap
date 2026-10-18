@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 from app.modules.curriculum.domain.enums import CurriculumStatus
 from app.modules.curriculum.domain.errors import CurriculumRuleViolation
+from app.shared.result import Err, Ok, Result
 
 
 @dataclass
@@ -21,22 +22,34 @@ class Curriculum:
     def __post_init__(self) -> None:
         self.code = self.code.strip()
         self.name = self.name.strip()
+
+    def validate(self) -> Result[Curriculum, CurriculumRuleViolation]:
         if not 1 <= len(self.code) <= 30:
-            raise CurriculumRuleViolation(
-                "Curriculum code must contain 1 to 30 characters"
+            return Err(
+                CurriculumRuleViolation(
+                    "Curriculum code must contain 1 to 30 characters"
+                )
             )
         if not 1 <= len(self.name) <= 150:
-            raise CurriculumRuleViolation(
-                "Curriculum name must contain 1 to 150 characters"
+            return Err(
+                CurriculumRuleViolation(
+                    "Curriculum name must contain 1 to 150 characters"
+                )
             )
         if not 1 <= self.version_no <= 32767:
-            raise CurriculumRuleViolation("Invalid curriculum version")
+            return Err(CurriculumRuleViolation("Invalid curriculum version"))
         if not 0 <= self.total_credits <= 32767:
-            raise CurriculumRuleViolation("Curriculum credits exceed the allowed range")
+            return Err(
+                CurriculumRuleViolation("Curriculum credits exceed the allowed range")
+            )
+        return Ok(self)
 
-    def ensure_draft(self) -> None:
+    def ensure_draft(self) -> Result[None, CurriculumRuleViolation]:
         if self.status is not CurriculumStatus.DRAFT:
-            raise CurriculumRuleViolation("Only draft curriculums can be modified")
+            return Err(
+                CurriculumRuleViolation("Only draft curriculums can be modified")
+            )
+        return Ok(None)
 
     def revise(
         self,
@@ -46,26 +59,32 @@ class Curriculum:
         status: CurriculumStatus | None = None,
         total_credits: int | None = None,
         courses_changed: bool = False,
-    ) -> Curriculum:
+    ) -> Result[Curriculum, CurriculumRuleViolation]:
         if (
             code is not None
             or name is not None
             or total_credits is not None
             or courses_changed
         ):
-            self.ensure_draft()
+            draft = self.ensure_draft()
+            if draft.is_err():
+                return draft.map(lambda _: self)
         if status is not None and status is not self.status:
             allowed = {
                 CurriculumStatus.DRAFT: CurriculumStatus.ACTIVE,
                 CurriculumStatus.ACTIVE: CurriculumStatus.ARCHIVED,
             }
             if allowed.get(self.status) is not status:
-                raise CurriculumRuleViolation("Invalid curriculum status transition")
+                return Err(
+                    CurriculumRuleViolation("Invalid curriculum status transition")
+                )
             effective_credits = (
                 self.total_credits if total_credits is None else total_credits
             )
             if status is CurriculumStatus.ACTIVE and not effective_credits:
-                raise CurriculumRuleViolation("Cannot activate an empty curriculum")
+                return Err(
+                    CurriculumRuleViolation("Cannot activate an empty curriculum")
+                )
         return replace(
             self,
             code=self.code if code is None else code,
@@ -76,4 +95,4 @@ class Curriculum:
             else total_credits,
             version_no=self.version_no + 1,
             updated_at=datetime.now(UTC),
-        )
+        ).validate()

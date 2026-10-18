@@ -2,6 +2,7 @@ from uuid import UUID
 
 from app.modules.course.domain.entities import Course
 from app.modules.course.infrastructure.persistence.models import SqlModelCourse
+from app.shared.persistence import from_persisted
 
 
 class SqlModelCourseMapper:
@@ -20,13 +21,15 @@ class SqlModelCourseMapper:
 
     @staticmethod
     def to_domain(model: SqlModelCourse) -> Course:
-        return Course(
-            id=str(model.id),
-            code=model.code,
-            name=model.name,
-            credits=model.credits,
-            description=model.description,
-            status=model.status,
-            created_at=model.created_at,
-            updated_at=model.updated_at,
+        return from_persisted(
+            Course(
+                id=str(model.id),
+                code=model.code,
+                name=model.name,
+                credits=model.credits,
+                description=model.description,
+                status=model.status,
+                created_at=model.created_at,
+                updated_at=model.updated_at,
+            ).validate()
         )

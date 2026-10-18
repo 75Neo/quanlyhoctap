@@ -5,7 +5,6 @@ from app.modules.academic_calendar.application.errors import (
     CalendarNotFound,
 )
 from app.modules.academic_calendar.domain.entities import AcademicYear
-from app.modules.academic_calendar.domain.errors import CalendarRuleViolation
 from app.modules.academic_calendar.domain.repositories import (
     AcademicYearRepository,
     CalendarStorageConflict,
@@ -27,18 +26,22 @@ class UpdateAcademicYearUseCase:
         existing = self.years.get_by_id(request.id)
         if existing is None:
             return Err(CalendarNotFound("Academic year"))
-        try:
-            year = existing.revise(
-                semesters=self.semesters.list_by_academic_year(existing.id),
-                code=request.code,
-                start_year=request.start_year,
-                end_year=request.end_year,
-                start_date=request.start_date,
-                end_date=request.end_date,
-                status=request.status,
-            )
-        except CalendarRuleViolation as error:
-            return Err(CalendarConflict(str(error)))
+        revised = existing.revise(
+            semesters=self.semesters.list_by_academic_year(existing.id),
+            code=request.code,
+            start_year=request.start_year,
+            end_year=request.end_year,
+            start_date=request.start_date,
+            end_date=request.end_date,
+            status=request.status,
+        )
+        return revised.map_error(lambda error: CalendarConflict(str(error))).and_then(
+            lambda year: self._save(year, existing)
+        )
+
+    def _save(
+        self, year: AcademicYear, existing: AcademicYear
+    ) -> Result[AcademicYear, CalendarError]:
         if year.code != existing.code and self.years.get_by_code(year.code):
             return Err(CalendarConflict("Academic year code already exists"))
         try:

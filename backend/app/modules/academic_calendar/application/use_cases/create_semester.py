@@ -7,7 +7,6 @@ from app.modules.academic_calendar.application.errors import (
     CalendarNotFound,
 )
 from app.modules.academic_calendar.domain.entities import Semester
-from app.modules.academic_calendar.domain.errors import CalendarRuleViolation
 from app.modules.academic_calendar.domain.repositories import (
     AcademicYearRepository,
     CalendarStorageConflict,
@@ -29,16 +28,18 @@ class CreateSemesterUseCase:
         year = self.years.get_by_id(request.academic_year_id)
         if year is None:
             return Err(CalendarNotFound("Academic year"))
-        try:
-            semester = year.plan_semester(
-                id=str(uuid4()),
-                semester_no=request.semester_no,
-                name=request.name,
-                start_date=request.start_date,
-                end_date=request.end_date,
-            )
-        except CalendarRuleViolation as error:
-            return Err(CalendarConflict(str(error)))
+        planned = year.plan_semester(
+            id=str(uuid4()),
+            semester_no=request.semester_no,
+            name=request.name,
+            start_date=request.start_date,
+            end_date=request.end_date,
+        )
+        return planned.map_error(lambda error: CalendarConflict(str(error))).and_then(
+            self._save
+        )
+
+    def _save(self, semester: Semester) -> Result[Semester, CalendarError]:
         if self.semesters.get_by_academic_year_and_number(
             semester.academic_year_id, semester.semester_no
         ):

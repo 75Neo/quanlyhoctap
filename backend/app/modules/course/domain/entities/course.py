@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 from app.modules.course.domain.enums import CourseStatus
 from app.modules.course.domain.errors import CourseRuleViolation
+from app.shared.result import Err, Ok, Result
 
 
 @dataclass
@@ -21,12 +22,19 @@ class Course:
     def __post_init__(self) -> None:
         self.code = self.code.strip()
         self.name = self.name.strip()
+
+    def validate(self) -> Result[Course, CourseRuleViolation]:
         if not self.code or len(self.code) > 20:
-            raise CourseRuleViolation("Course code must contain 1 to 20 characters")
+            return Err(
+                CourseRuleViolation("Course code must contain 1 to 20 characters")
+            )
         if not self.name or len(self.name) > 150:
-            raise CourseRuleViolation("Course name must contain 1 to 150 characters")
+            return Err(
+                CourseRuleViolation("Course name must contain 1 to 150 characters")
+            )
         if not 1 <= self.credits <= 32767:
-            raise CourseRuleViolation("Course credits must be positive")
+            return Err(CourseRuleViolation("Course credits must be positive"))
+        return Ok(self)
 
     def revise(
         self,
@@ -36,7 +44,7 @@ class Course:
         credits: int | None = None,
         description: str | None = None,
         status: CourseStatus | None = None,
-    ) -> Course:
+    ) -> Result[Course, CourseRuleViolation]:
         return replace(
             self,
             code=self.code if code is None else code,
@@ -45,4 +53,4 @@ class Course:
             description=self.description if description is None else description,
             status=self.status if status is None else status,
             updated_at=datetime.now(UTC),
-        )
+        ).validate()

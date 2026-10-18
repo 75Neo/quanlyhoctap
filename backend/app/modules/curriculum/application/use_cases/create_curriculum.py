@@ -9,7 +9,6 @@ from app.modules.curriculum.application.errors import (
 )
 from app.modules.curriculum.domain.entities import Curriculum
 from app.modules.curriculum.domain.enums import CurriculumStatus
-from app.modules.curriculum.domain.errors import CurriculumRuleViolation
 from app.modules.curriculum.domain.repositories import (
     CurriculumRepository,
     CurriculumStorageConflict,
@@ -28,19 +27,21 @@ class CreateCurriculumUseCase:
             return Err(CurriculumCodeAlreadyExists())
 
         now = datetime.now(UTC)
-        try:
-            curriculum = Curriculum(
-                id=str(uuid4()),
-                code=request.code,
-                name=request.name,
-                version_no=1,
-                total_credits=0,
-                status=CurriculumStatus.DRAFT,
-                created_at=now,
-                updated_at=now,
-            )
-        except CurriculumRuleViolation as error:
-            return Err(CurriculumConflict(str(error)))
+        checked = Curriculum(
+            id=str(uuid4()),
+            code=request.code,
+            name=request.name,
+            version_no=1,
+            total_credits=0,
+            status=CurriculumStatus.DRAFT,
+            created_at=now,
+            updated_at=now,
+        ).validate()
+        return checked.map_error(lambda error: CurriculumConflict(str(error))).and_then(
+            self._save
+        )
+
+    def _save(self, curriculum: Curriculum) -> Result[Curriculum, CurriculumError]:
         try:
             return Ok(self.curriculums.add(curriculum))
         except CurriculumStorageConflict:

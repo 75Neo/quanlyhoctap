@@ -4,6 +4,7 @@ from app.modules.curriculum.domain.entities import CurriculumCourse
 from app.modules.curriculum.infrastructure.persistence.models import (
     SqlModelCurriculumCourse,
 )
+from app.shared.persistence import from_persisted
 
 
 class SqlModelCurriculumCourseMapper:
@@ -19,10 +20,12 @@ class SqlModelCurriculumCourseMapper:
 
     @staticmethod
     def to_domain(model: SqlModelCurriculumCourse) -> CurriculumCourse:
-        return CurriculumCourse(
-            curriculum_id=str(model.curriculum_id),
-            course_id=str(model.course_id),
-            recommended_semester=model.recommended_semester,
-            is_required=model.is_required,
-            course_group=model.course_group,
+        return from_persisted(
+            CurriculumCourse(
+                curriculum_id=str(model.curriculum_id),
+                course_id=str(model.course_id),
+                recommended_semester=model.recommended_semester,
+                is_required=model.is_required,
+                course_group=model.course_group,
+            ).validate()
         )

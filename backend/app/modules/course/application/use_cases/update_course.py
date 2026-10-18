@@ -5,7 +5,6 @@ from app.modules.course.application.errors import (
     CourseNotFound,
 )
 from app.modules.course.domain.entities import Course
-from app.modules.course.domain.errors import CourseRuleViolation
 from app.modules.course.domain.repositories import (
     CourseRepository,
     CourseStorageConflict,
@@ -23,16 +22,18 @@ class UpdateCourseUseCase:
         existing = self.courses.get_by_id(request.id)
         if existing is None:
             return Err(CourseNotFound())
-        try:
-            updated = existing.revise(
-                code=request.code,
-                name=request.name,
-                credits=request.credits,
-                description=request.description,
-                status=request.status,
-            )
-        except CourseRuleViolation as error:
-            return Err(CourseConflict(str(error)))
+        revised = existing.revise(
+            code=request.code,
+            name=request.name,
+            credits=request.credits,
+            description=request.description,
+            status=request.status,
+        )
+        return revised.map_error(lambda error: CourseConflict(str(error))).and_then(
+            lambda updated: self._save(updated, existing)
+        )
+
+    def _save(self, updated: Course, existing: Course) -> Result[Course, CourseError]:
         if (
             updated.credits != existing.credits or updated.status != existing.status
         ) and self.usage.uses_course(existing.id):

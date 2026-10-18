@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from app.modules.academic_calendar.domain.enums import SemesterStatus
 from app.modules.academic_calendar.domain.errors import CalendarRuleViolation
+from app.shared.result import Err, Ok, Result
 
 if TYPE_CHECKING:
     from .academic_year import AcademicYear
@@ -21,19 +22,25 @@ class Semester:
     end_date: date
     status: SemesterStatus
 
-    def __post_init__(self) -> None:
+    def validate(self) -> Result[Semester, CalendarRuleViolation]:
         if self.semester_no < 1:
-            raise CalendarRuleViolation("Semester number must be positive")
+            return Err(CalendarRuleViolation("Semester number must be positive"))
         if not self.name.strip():
-            raise CalendarRuleViolation("Semester name cannot be blank")
+            return Err(CalendarRuleViolation("Semester name cannot be blank"))
         if self.start_date >= self.end_date:
-            raise CalendarRuleViolation("Semester start_date must precede end_date")
-
-    def ensure_within(self, year: AcademicYear) -> None:
-        if self.start_date < year.start_date or self.end_date > year.end_date:
-            raise CalendarRuleViolation(
-                "Semester dates must fall within the academic year"
+            return Err(
+                CalendarRuleViolation("Semester start_date must precede end_date")
             )
+        return Ok(self)
+
+    def ensure_within(self, year: AcademicYear) -> Result[None, CalendarRuleViolation]:
+        if self.start_date < year.start_date or self.end_date > year.end_date:
+            return Err(
+                CalendarRuleViolation(
+                    "Semester dates must fall within the academic year"
+                )
+            )
+        return Ok(None)
 
     def revise(
         self,
@@ -44,7 +51,7 @@ class Semester:
         start_date: date | None = None,
         end_date: date | None = None,
         status: SemesterStatus | None = None,
-    ) -> Semester:
+    ) -> Result[Semester, CalendarRuleViolation]:
         updated = replace(
             self,
             semester_no=self.semester_no if semester_no is None else semester_no,
@@ -53,11 +60,16 @@ class Semester:
             end_date=self.end_date if end_date is None else end_date,
             status=self.status if status is None else status,
         )
-        updated.ensure_within(year)
+        checked = updated.validate()
+        if checked.is_err():
+            return checked
+        within = updated.ensure_within(year)
+        if within.is_err():
+            return within.map(lambda _: updated)
         order = list(SemesterStatus)
         if order.index(updated.status) not in (
             order.index(self.status),
             order.index(self.status) + 1,
         ):
-            raise CalendarRuleViolation("Invalid semester status transition")
-        return updated
+            return Err(CalendarRuleViolation("Invalid semester status transition"))
+        return Ok(updated)

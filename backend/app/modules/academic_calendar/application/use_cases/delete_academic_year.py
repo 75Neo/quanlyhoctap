@@ -3,7 +3,6 @@ from app.modules.academic_calendar.application.errors import (
     CalendarError,
     CalendarNotFound,
 )
-from app.modules.academic_calendar.domain.errors import CalendarRuleViolation
 from app.modules.academic_calendar.domain.repositories import (
     AcademicYearRepository,
     CalendarStorageConflict,
@@ -23,10 +22,9 @@ class DeleteAcademicYearUseCase:
         year = self.years.get_by_id(id)
         if year is None:
             return Err(CalendarNotFound("Academic year"))
-        try:
-            year.ensure_can_delete(self.semesters.list_by_academic_year(id))
-        except CalendarRuleViolation as error:
-            return Err(CalendarConflict(str(error)))
+        allowed = year.ensure_can_delete(self.semesters.list_by_academic_year(id))
+        if allowed.is_err():
+            return allowed.map_error(lambda error: CalendarConflict(str(error)))
         try:
             self.years.remove(year)
             return Ok(None)

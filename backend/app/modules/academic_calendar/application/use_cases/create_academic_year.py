@@ -7,7 +7,6 @@ from app.modules.academic_calendar.application.errors import (
 )
 from app.modules.academic_calendar.domain.entities import AcademicYear
 from app.modules.academic_calendar.domain.enums import AcademicYearStatus
-from app.modules.academic_calendar.domain.errors import CalendarRuleViolation
 from app.modules.academic_calendar.domain.repositories import (
     AcademicYearRepository,
     CalendarStorageConflict,
@@ -22,18 +21,20 @@ class CreateAcademicYearUseCase:
     def execute(
         self, request: CreateAcademicYearRequest
     ) -> Result[AcademicYear, CalendarError]:
-        try:
-            year = AcademicYear(
-                id=str(uuid4()),
-                code=request.code,
-                start_year=request.start_year,
-                end_year=request.end_year,
-                start_date=request.start_date,
-                end_date=request.end_date,
-                status=AcademicYearStatus.PLANNED,
-            )
-        except CalendarRuleViolation as error:
-            return Err(CalendarConflict(str(error)))
+        checked = AcademicYear(
+            id=str(uuid4()),
+            code=request.code,
+            start_year=request.start_year,
+            end_year=request.end_year,
+            start_date=request.start_date,
+            end_date=request.end_date,
+            status=AcademicYearStatus.PLANNED,
+        ).validate()
+        return checked.map_error(lambda error: CalendarConflict(str(error))).and_then(
+            self._save
+        )
+
+    def _save(self, year: AcademicYear) -> Result[AcademicYear, CalendarError]:
         if self.years.get_by_code(year.code) is not None:
             return Err(CalendarConflict("Academic year code already exists"))
         try:

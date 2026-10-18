@@ -10,7 +10,6 @@ from app.modules.curriculum.application.errors import (
 )
 from app.modules.curriculum.domain.entities import Curriculum
 from app.modules.curriculum.domain.enums import CurriculumStatus
-from app.modules.curriculum.domain.errors import CurriculumRuleViolation
 from app.modules.curriculum.domain.repositories import (
     CurriculumRepository,
     CurriculumStorageConflict,
@@ -68,15 +67,19 @@ class UpdateCurriculumUseCase:
                         )
                     )
                 total_credits += course.credits
-        try:
-            revised = current.revise(
-                code=request.code,
-                name=request.name,
-                status=request.status,
-                total_credits=total_credits,
-            )
-        except CurriculumRuleViolation as error:
-            return Err(CurriculumConflict(str(error)))
+        result = current.revise(
+            code=request.code,
+            name=request.name,
+            status=request.status,
+            total_credits=total_credits,
+        )
+        return result.map_error(lambda error: CurriculumConflict(str(error))).and_then(
+            lambda revised: self._save(revised, current)
+        )
+
+    def _save(
+        self, revised: Curriculum, current: Curriculum
+    ) -> Result[Curriculum, CurriculumError]:
         if revised.code != current.code and self.curriculums.get_by_code(revised.code):
             return Err(CurriculumCodeAlreadyExists())
         try:

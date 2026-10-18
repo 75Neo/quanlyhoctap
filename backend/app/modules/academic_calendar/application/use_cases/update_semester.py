@@ -5,7 +5,6 @@ from app.modules.academic_calendar.application.errors import (
     CalendarNotFound,
 )
 from app.modules.academic_calendar.domain.entities import Semester
-from app.modules.academic_calendar.domain.errors import CalendarRuleViolation
 from app.modules.academic_calendar.domain.repositories import (
     AcademicYearRepository,
     CalendarStorageConflict,
@@ -30,17 +29,21 @@ class UpdateSemesterUseCase:
         year = self.years.get_by_id(existing.academic_year_id)
         if year is None:
             return Err(CalendarNotFound("Academic year"))
-        try:
-            semester = existing.revise(
-                year,
-                semester_no=request.semester_no,
-                name=request.name,
-                start_date=request.start_date,
-                end_date=request.end_date,
-                status=request.status,
-            )
-        except CalendarRuleViolation as error:
-            return Err(CalendarConflict(str(error)))
+        revised = existing.revise(
+            year,
+            semester_no=request.semester_no,
+            name=request.name,
+            start_date=request.start_date,
+            end_date=request.end_date,
+            status=request.status,
+        )
+        return revised.map_error(lambda error: CalendarConflict(str(error))).and_then(
+            lambda semester: self._save(semester, existing)
+        )
+
+    def _save(
+        self, semester: Semester, existing: Semester
+    ) -> Result[Semester, CalendarError]:
         if (
             semester.semester_no != existing.semester_no
             and self.semesters.get_by_academic_year_and_number(

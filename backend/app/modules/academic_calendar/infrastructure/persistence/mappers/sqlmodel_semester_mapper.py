@@ -4,6 +4,7 @@ from app.modules.academic_calendar.domain.entities import Semester
 from app.modules.academic_calendar.infrastructure.persistence.models import (
     SqlModelSemester,
 )
+from app.shared.persistence import from_persisted
 
 
 class SqlModelSemesterMapper:
@@ -21,12 +22,14 @@ class SqlModelSemesterMapper:
 
     @staticmethod
     def to_domain(model: SqlModelSemester) -> Semester:
-        return Semester(
-            id=str(model.id),
-            academic_year_id=str(model.academic_year_id),
-            semester_no=model.semester_no,
-            name=model.name,
-            start_date=model.start_date,
-            end_date=model.end_date,
-            status=model.status,
+        return from_persisted(
+            Semester(
+                id=str(model.id),
+                academic_year_id=str(model.academic_year_id),
+                semester_no=model.semester_no,
+                name=model.name,
+                start_date=model.start_date,
+                end_date=model.end_date,
+                status=model.status,
+            ).validate()
         )

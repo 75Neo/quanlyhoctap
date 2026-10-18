@@ -4,7 +4,6 @@ from app.modules.course.application.errors import (
     CourseNotFound,
 )
 from app.modules.course.domain.entities import CoursePrerequisite
-from app.modules.course.domain.errors import CourseRuleViolation
 from app.modules.course.domain.repositories import (
     CourseRepository,
     CourseStorageConflict,
@@ -34,10 +33,18 @@ class AddCoursePrerequisiteUseCase:
             or self.courses.get_by_id(prerequisite_id) is None
         ):
             return Err(CourseNotFound())
-        try:
-            prerequisite = CoursePrerequisite(course_id, prerequisite_id, minimum_grade)
-        except CourseRuleViolation as error:
-            return Err(CourseConflict(str(error)))
+        checked = CoursePrerequisite(
+            course_id, prerequisite_id, minimum_grade
+        ).validate()
+        return checked.map_error(lambda error: CourseConflict(str(error))).and_then(
+            self._save
+        )
+
+    def _save(
+        self, prerequisite: CoursePrerequisite
+    ) -> Result[CoursePrerequisite, CourseError]:
+        course_id = prerequisite.course_id
+        prerequisite_id = prerequisite.prerequisite_course_id
         if self.courses.get_prerequisite(course_id, prerequisite_id) is not None:
             return Err(CourseConflict("Course prerequisite already exists"))
 
@@ -87,8 +94,9 @@ class UpdateCoursePrerequisiteUseCase:
     ) -> Result[CoursePrerequisite, CourseError]:
         if self.courses.get_prerequisite(course_id, prerequisite_id) is None:
             return Err(CourseNotFound("Course prerequisite"))
-        try:
-            prerequisite = CoursePrerequisite(course_id, prerequisite_id, minimum_grade)
-        except CourseRuleViolation as error:
-            return Err(CourseConflict(str(error)))
-        return Ok(self.courses.update_prerequisite(prerequisite))
+        checked = CoursePrerequisite(
+            course_id, prerequisite_id, minimum_grade
+        ).validate()
+        return checked.map_error(lambda error: CourseConflict(str(error))).map(
+            self.courses.update_prerequisite
+        )

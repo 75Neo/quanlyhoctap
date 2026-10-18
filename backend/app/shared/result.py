@@ -12,10 +12,10 @@ class _ResultMethods(Generic[T_co, E_co]):  # noqa: UP046
     __slots__ = ()
 
     def is_ok(self) -> bool:
-        return isinstance(self, Ok)
+        return self.match(ok=lambda _: True, err=lambda _: False)
 
     def is_err(self) -> bool:
-        return isinstance(self, Err)
+        return self.match(ok=lambda _: False, err=lambda _: True)
 
     def map[U](self, transform: Callable[[T_co], U], /) -> Result[U, E_co]:
         return self.match(ok=lambda value: Ok(transform(value)), err=Err)

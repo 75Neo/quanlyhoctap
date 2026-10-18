@@ -4,6 +4,7 @@ from app.modules.course.domain.entities import CoursePrerequisite
 from app.modules.course.infrastructure.persistence.models import (
     SqlModelCoursePrerequisite,
 )
+from app.shared.persistence import from_persisted
 
 
 class SqlModelCoursePrerequisiteMapper:
@@ -17,8 +18,10 @@ class SqlModelCoursePrerequisiteMapper:
 
     @staticmethod
     def to_domain(model: SqlModelCoursePrerequisite) -> CoursePrerequisite:
-        return CoursePrerequisite(
-            course_id=str(model.course_id),
-            prerequisite_course_id=str(model.prerequisite_course_id),
-            minimum_grade=model.minimum_grade,
+        return from_persisted(
+            CoursePrerequisite(
+                course_id=str(model.course_id),
+                prerequisite_course_id=str(model.prerequisite_course_id),
+                minimum_grade=model.minimum_grade,
+            ).validate()
         )
