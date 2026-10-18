@@ -1,10 +1,6 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import MetaData, create_engine, pool
-from sqlalchemy.engine import make_url
-from sqlmodel import SQLModel
-
 from app.core.config import app_config
 from app.modules.course_class.infrastructure.persistence.models import (
     SqlModelAttendance,
@@ -16,6 +12,9 @@ from app.modules.course_class.infrastructure.persistence.models import (
     SqlModelRoom,
     SqlModelTeachingAssignment,
 )
+from sqlalchemy import MetaData, create_engine, pool
+from sqlalchemy.engine import make_url
+from sqlmodel import SQLModel
 
 config = context.config
 if config.config_file_name is not None:

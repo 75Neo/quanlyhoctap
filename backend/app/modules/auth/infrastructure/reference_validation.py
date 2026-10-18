@@ -3,6 +3,9 @@ from typing import Any
 
 from sqlmodel import Session
 
+from app.modules.academic.infrastructure.persistence.repositories import (
+    SqlModelCurriculumRepository,
+)
 from app.modules.auth.domain.enums import Role
 from app.modules.auth.infrastructure.persistence.repositories import (
     SqlModelUserRepository,
@@ -12,9 +15,6 @@ from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_lecturer_
 )
 from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_student_profile_repository import (
     SqlModelStudentProfileRepository,
-)
-from app.modules.academic.infrastructure.persistence.repositories import (
-    SqlModelCurriculumRepository,
 )
 
 
