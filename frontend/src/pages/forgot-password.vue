@@ -2,7 +2,7 @@
 import { ArrowLeft, Mail, Send } from "@lucide/vue";
 import { ref } from "vue";
 
-definePage({ meta: { layout: "auth", title: "Khôi phục mật khẩu" } });
+definePage({ meta: { layout: "auth", public: true, title: "Khôi phục mật khẩu" } });
 
 const email = ref("");
 

@@ -13,6 +13,8 @@ const route = useRoute();
 const session = useSessionStore();
 
 const crumbs = computed<Crumb[]>(() => {
+  if (!session.role) return [];
+
   for (const group of navigationFor(session.role)) {
     const item = group.items.find((entry) => entry.to === route.path);
     if (!item) continue;

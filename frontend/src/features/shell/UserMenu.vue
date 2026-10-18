@@ -1,61 +1,66 @@
 <script setup lang="ts">
-import { KeyRound, LogOut, UserRound } from "@lucide/vue";
-import { computed } from "vue";
-import { ROLES, ROLE_LABELS, type Role } from "@/types/role";
+import { KeyRound, LogOut } from "@lucide/vue";
+import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
 import { useSessionStore } from "@/stores/session";
+import { ROLE_LABELS } from "@/types/role";
 
+const router = useRouter();
 const session = useSessionStore();
 
-const roleOptions = ROLES.map((role) => ({ title: ROLE_LABELS[role], value: role }));
+const pending = ref(false);
 
-const role = computed({
-  get: () => session.role,
-  set: (value: Role) => session.setRole(value),
-});
+const displayName = computed(() => session.user?.full_name ?? "");
+const email = computed(() => session.user?.email ?? "");
+const roleLabel = computed(() => (session.role ? ROLE_LABELS[session.role] : ""));
+
+const initials = computed(() =>
+  displayName.value
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(-2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join(""),
+);
+
+async function signOut() {
+  pending.value = true;
+  await session.signOut();
+  await router.push("/login");
+}
 </script>
 
 <template>
-  <v-menu :close-on-content-click="false" location="bottom end">
+  <v-menu location="bottom end">
     <template #activator="{ props: activatorProps }">
       <v-btn
         v-bind="activatorProps"
-        :aria-label="`Tài khoản — ${ROLE_LABELS[session.role]}`"
+        :aria-label="`Tài khoản của ${displayName}`"
         variant="text"
       >
-        <v-avatar color="primary" size="32">
-          <UserRound aria-hidden="true" class="size-4" />
+        <v-avatar aria-hidden="true" color="primary" size="32">
+          <span class="text-xs font-semibold">{{ initials }}</span>
         </v-avatar>
-        <span class="ml-2 hidden text-sm font-semibold sm:inline">{{ ROLE_LABELS[session.role] }}</span>
+        <span class="ml-2 hidden text-sm font-semibold sm:inline">{{ displayName }}</span>
       </v-btn>
     </template>
 
     <v-list density="comfortable" min-width="280">
-      <v-list-item :subtitle="ROLE_LABELS[session.role]" title="Chưa đăng nhập" />
+      <v-list-item :subtitle="email" :title="displayName">
+        <template #append>
+          <v-chip size="small" variant="tonal">{{ roleLabel }}</v-chip>
+        </template>
+      </v-list-item>
 
       <v-divider class="my-2" />
 
       <v-list-item :prepend-icon="KeyRound" title="Đổi mật khẩu" to="/change-password" />
       <v-list-item
+        :disabled="pending"
         :prepend-icon="LogOut"
-        disabled
-        subtitle="Chưa nối API"
         title="Đăng xuất"
+        @click="signOut"
       />
-
-      <v-divider class="my-2" />
-
-      <div class="px-4 pb-2">
-        <v-select
-          v-model="role"
-          density="compact"
-          hide-details
-          :items="roleOptions"
-          label="Vai trò"
-        />
-        <p class="mt-2 text-xs text-ink-soft">
-          Chưa có đăng nhập nên vai trò chỉ là lựa chọn tạm để xem menu của từng vai trò.
-        </p>
-      </div>
     </v-list>
   </v-menu>
 </template>

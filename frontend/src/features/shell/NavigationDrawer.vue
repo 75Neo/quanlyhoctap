@@ -9,7 +9,7 @@ const drawer = defineModel<boolean>({ required: true });
 const { mdAndUp } = useDisplay();
 const session = useSessionStore();
 
-const groups = computed(() => navigationFor(session.role));
+const groups = computed(() => (session.role ? navigationFor(session.role) : []));
 </script>
 
 <template>

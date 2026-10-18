@@ -1,23 +1,55 @@
 <script setup lang="ts">
 import { LogIn, Mail } from "@lucide/vue";
 import { ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import type { VForm } from "vuetify/components";
+import { describeFailure } from "@/api/errors";
 import PasswordField from "@/components/PasswordField.vue";
+import { useSessionStore } from "@/stores/session";
+import { HOME_ROUTE } from "@/types/role";
 
-definePage({ meta: { layout: "auth", title: "Đăng nhập" } });
+definePage({ meta: { layout: "auth", public: true, title: "Đăng nhập" } });
 
+const route = useRoute();
+const router = useRouter();
+const session = useSessionStore();
+
+const form = ref<VForm | null>(null);
 const email = ref("");
 const password = ref("");
-const notWired = ref(false);
+const pending = ref(false);
+const failure = ref<string | null>(null);
 
 const emailRules = [
-  (value: string) => Boolean(value) || "Vui lòng nhập email.",
-  (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || "Email không hợp lệ.",
+  (value: string) => Boolean(value.trim()) || "Vui lòng nhập email.",
+  (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) || "Email không hợp lệ.",
 ];
 
 const passwordRules = [(value: string) => Boolean(value) || "Vui lòng nhập mật khẩu."];
 
-function onSubmit() {
-  notWired.value = true;
+/** Only an in-app path is accepted, so `?redirect=` cannot send the browser elsewhere. */
+function redirectTarget(): string {
+  const value = route.query.redirect;
+  const isInternal = typeof value === "string" && value.startsWith("/") && !value.startsWith("//");
+  return isInternal ? value : HOME_ROUTE;
+}
+
+async function onSubmit() {
+  if (!form.value) return;
+
+  const { valid } = await form.value.validate();
+  if (!valid) return;
+
+  pending.value = true;
+  failure.value = null;
+  try {
+    await session.signIn(email.value.trim(), password.value);
+    await router.push(redirectTarget());
+  } catch (error) {
+    failure.value = describeFailure(error);
+  } finally {
+    pending.value = false;
+  }
 }
 </script>
 
@@ -29,21 +61,26 @@ function onSubmit() {
     </p>
 
     <v-alert
+      v-if="route.query.changed === '1'"
       class="mt-4"
       density="comfortable"
-      :type="notWired ? 'warning' : 'info'"
+      type="success"
       variant="tonal"
     >
-      <template v-if="notWired">
-        Biểu mẫu chưa nối API nên chưa có yêu cầu nào được gửi tới
-        <code>POST /auth/login</code>.
-      </template>
-      <template v-else>
-        Biểu mẫu chưa nối API đăng nhập, hiện chỉ kiểm tra dữ liệu nhập.
-      </template>
+      Đổi mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới.
     </v-alert>
 
-    <form class="mt-6 flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
+    <v-alert
+      v-if="failure"
+      class="mt-4"
+      density="comfortable"
+      type="error"
+      variant="tonal"
+    >
+      {{ failure }}
+    </v-alert>
+
+    <v-form ref="form" class="mt-6 flex flex-col gap-4" @submit.prevent="onSubmit">
       <v-text-field
         v-model="email"
         autocomplete="username"
@@ -69,9 +106,17 @@ function onSubmit() {
         </RouterLink>
       </div>
 
-      <v-btn block color="primary" :prepend-icon="LogIn" size="large" type="submit" variant="flat">
+      <v-btn
+        block
+        color="primary"
+        :loading="pending"
+        :prepend-icon="LogIn"
+        size="large"
+        type="submit"
+        variant="flat"
+      >
         Đăng nhập
       </v-btn>
-    </form>
+    </v-form>
   </div>
 </template>

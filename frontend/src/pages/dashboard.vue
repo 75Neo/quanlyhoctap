@@ -12,7 +12,7 @@ const session = useSessionStore();
 
 const description = computed(
   () =>
-    `Đang xem với vai trò ${ROLE_LABELS[session.role]}. Đổi vai trò ở góc phải để xem menu của vai trò khác.`,
+    `Bạn đang đăng nhập với vai trò ${session.role ? ROLE_LABELS[session.role] : ""}.`,
 );
 </script>
 

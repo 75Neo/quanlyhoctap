@@ -1,16 +1,30 @@
 <script setup lang="ts">
 import { KeyRound } from "@lucide/vue";
 import { ref } from "vue";
+import { useRouter } from "vue-router";
+import type { VForm } from "vuetify/components";
+import { api } from "@/api/client";
+import { assertOk, describeFailure } from "@/api/errors";
 import PageHeader from "@/components/PageHeader.vue";
 import PasswordField from "@/components/PasswordField.vue";
+import { useSessionStore } from "@/stores/session";
 
 definePage({ meta: { title: "Đổi mật khẩu" } });
 
+const CHANGE_MESSAGES = {
+  401: "Mật khẩu hiện tại không đúng.",
+  409: "Không thể cập nhật mật khẩu. Vui lòng thử lại.",
+};
+
+const router = useRouter();
+const session = useSessionStore();
+
+const form = ref<VForm | null>(null);
 const currentPassword = ref("");
 const newPassword = ref("");
 const confirmPassword = ref("");
-
-const notWired = ref(false);
+const pending = ref(false);
+const failure = ref<string | null>(null);
 
 const currentRules = [(value: string) => Boolean(value) || "Vui lòng nhập mật khẩu hiện tại."];
 
@@ -25,8 +39,30 @@ const confirmRules = [
   (value: string) => value === newPassword.value || "Mật khẩu nhập lại không khớp.",
 ];
 
-function onSubmit() {
-  notWired.value = true;
+async function onSubmit() {
+  if (!form.value) return;
+
+  const { valid } = await form.value.validate();
+  if (!valid) return;
+
+  pending.value = true;
+  failure.value = null;
+  try {
+    const { response } = await api.POST("/auth/change-password", {
+      body: {
+        current_password: currentPassword.value,
+        new_password: newPassword.value,
+      },
+    });
+    assertOk(response, CHANGE_MESSAGES);
+
+    // The API revokes every session once the password changes, so this one is over too.
+    session.clear();
+    await router.push({ path: "/login", query: { changed: "1" } });
+  } catch (error) {
+    failure.value = describeFailure(error);
+    pending.value = false;
+  }
 }
 </script>
 
@@ -38,11 +74,17 @@ function onSubmit() {
     />
 
     <v-card class="max-w-xl p-6">
-      <v-alert class="mb-4" density="comfortable" type="info" variant="tonal">
-        Biểu mẫu chưa nối API đổi mật khẩu.
+      <v-alert
+        v-if="failure"
+        class="mb-4"
+        density="comfortable"
+        type="error"
+        variant="tonal"
+      >
+        {{ failure }}
       </v-alert>
 
-      <form class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
+      <v-form ref="form" class="flex flex-col gap-4" @submit.prevent="onSubmit">
         <PasswordField
           v-model="currentPassword"
           autocomplete="current-password"
@@ -67,15 +109,17 @@ function onSubmit() {
         <p class="text-xs text-ink-soft">Mật khẩu mới cần tối thiểu 12 ký tự.</p>
 
         <div class="flex justify-end">
-          <v-btn color="primary" :prepend-icon="KeyRound" type="submit" variant="flat">
+          <v-btn
+            color="primary"
+            :loading="pending"
+            :prepend-icon="KeyRound"
+            type="submit"
+            variant="flat"
+          >
             Đổi mật khẩu
           </v-btn>
         </div>
-      </form>
-
-      <p v-if="notWired" class="mt-4 text-sm text-ink-soft" role="status">
-        Yêu cầu chưa được gửi đi vì biểu mẫu chưa nối API.
-      </p>
+      </v-form>
     </v-card>
   </div>
 </template>
