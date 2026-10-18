@@ -14,16 +14,22 @@ const router = createRouter({
 /**
  * Every route needs a session unless the page opts out with
  * `definePage({ meta: { public: true } })`, so a new page is protected by default.
+ * `meta.roles` narrows it further; the API enforces the same rule.
  */
 router.beforeEach(async (to) => {
   const session = useSessionStore();
   if (!session.restored) await session.restore();
 
-  if (!to.meta.public) {
-    return session.user ? true : { path: SIGN_IN_ROUTE, query: { redirect: to.fullPath } };
+  if (to.meta.public) return session.user ? HOME_ROUTE : true;
+
+  if (!session.user) {
+    return { path: SIGN_IN_ROUTE, query: { redirect: to.fullPath } };
   }
 
-  return session.user ? HOME_ROUTE : true;
+  const roles = to.meta.roles;
+  if (Array.isArray(roles) && !roles.includes(session.user.role)) return HOME_ROUTE;
+
+  return true;
 });
 
 router.afterEach((to) => {
