@@ -22,23 +22,6 @@ from app.modules.academic.presentation.http import (
     curriculum_router,
     semester_router,
 )
-from app.modules.attendance.application.use_cases import (
-    CreateAttendanceUseCase,
-    GetAttendanceUseCase,
-    ListAttendanceRecordsUseCase,
-    UpdateAttendanceUseCase,
-)
-from app.modules.attendance.infrastructure.dependency_queries import (
-    SqlModelAttendanceDependencies,
-)
-from app.modules.attendance.infrastructure.persistence.repositories.sqlmodel_attendance_repository import (
-    SqlModelAttendanceRepository,
-)
-from app.modules.attendance.infrastructure.reference_validation import (
-    lecturer_teaches_session,
-    validate_attendance,
-)
-from app.modules.attendance.presentation.http import attendance_router
 from app.modules.auth.application.use_cases import (
     AuthenticateUseCase,
     ChangePasswordUseCase,
@@ -93,11 +76,71 @@ from app.modules.course_class.application.use_cases import (
     UpdateCourseClassUseCase,
     UpdateTeachingAssignmentUseCase,
 )
+from app.modules.course_class.application.use_cases.attendance import (
+    CreateAttendanceUseCase,
+    GetAttendanceUseCase,
+    ListAttendanceRecordsUseCase,
+    UpdateAttendanceUseCase,
+)
+from app.modules.course_class.application.use_cases.rooms import (
+    CreateRoomUseCase,
+    DeleteRoomUseCase,
+    GetRoomUseCase,
+    ListRoomsUseCase,
+    UpdateRoomUseCase,
+)
+from app.modules.course_class.application.use_cases.schedules import (
+    CreateClassScheduleUseCase,
+    CreateClassSessionUseCase,
+    CreateExamScheduleUseCase,
+    CreateLessonPeriodUseCase,
+    DeleteClassScheduleUseCase,
+    DeleteClassSessionUseCase,
+    DeleteExamScheduleUseCase,
+    DeleteLessonPeriodUseCase,
+    GetClassScheduleUseCase,
+    GetClassSessionUseCase,
+    GetExamScheduleUseCase,
+    GetLessonPeriodUseCase,
+    ListClassSchedulesUseCase,
+    ListClassSessionsUseCase,
+    ListExamSchedulesUseCase,
+    ListLessonPeriodsUseCase,
+    UpdateClassScheduleUseCase,
+    UpdateClassSessionUseCase,
+    UpdateExamScheduleUseCase,
+    UpdateLessonPeriodUseCase,
+)
+from app.modules.course_class.infrastructure.attendance_dependency_queries import (
+    SqlModelAttendanceDependencies,
+)
+from app.modules.course_class.infrastructure.attendance_validation import (
+    lecturer_teaches_session,
+    validate_attendance,
+)
 from app.modules.course_class.infrastructure.dependency_queries import (
     SqlModelCourseClassDependencies,
 )
+from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_attendance_repository import (
+    SqlModelAttendanceRepository,
+)
+from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_class_schedule_repository import (
+    SqlModelClassScheduleRepository,
+)
+from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_class_session_repository import (
+    SqlModelClassSessionRepository,
+)
 from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_course_class_repository import (
     SqlModelCourseClassRepository,
+)
+from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_exam_schedule_repository import (
+    SqlModelExamScheduleRepository,
+)
+from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_lesson_period_repository import (
+    SqlModelLessonPeriodRepository,
+)
+from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_room_repository import (
+    SqlModelRoomRepository,
 )
 from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_teaching_assignment_repository import (
     SqlModelTeachingAssignmentRepository,
@@ -106,9 +149,27 @@ from app.modules.course_class.infrastructure.reference_validation import (
     validate_course_class,
     validate_teaching_assignment,
 )
+from app.modules.course_class.infrastructure.room_validation import validate_room_update
+from app.modules.course_class.infrastructure.schedule_dependency_queries import (
+    SqlModelScheduleDependencies,
+)
+from app.modules.course_class.infrastructure.schedule_validation import (
+    validate_class_schedule,
+    validate_class_session,
+    validate_exam_schedule,
+    validate_lesson_period,
+)
 from app.modules.course_class.presentation.http import (
     course_class_router,
     teaching_assignment_router,
+)
+from app.modules.course_class.presentation.http.attendance import attendance_router
+from app.modules.course_class.presentation.http.rooms import room_router
+from app.modules.course_class.presentation.http.schedules import (
+    class_schedule_router,
+    class_session_router,
+    exam_schedule_router,
+    lesson_period_router,
 )
 from app.modules.enrollment.application.use_cases import (
     CancelCourseRegistrationUseCase,
@@ -119,20 +180,36 @@ from app.modules.enrollment.application.use_cases import (
     RegisterCourseClassUseCase,
     UpdateEnrollmentUseCase,
 )
+from app.modules.enrollment.application.use_cases.periods import (
+    CloseRegistrationPeriodUseCase,
+    CreateRegistrationPeriodUseCase,
+    DeleteRegistrationPeriodUseCase,
+    GetRegistrationPeriodUseCase,
+    ListRegistrationPeriodsUseCase,
+    OpenRegistrationPeriodUseCase,
+    UpdateRegistrationPeriodUseCase,
+)
 from app.modules.enrollment.infrastructure.dependency_queries import (
     SqlModelEnrollmentDependencies,
 )
 from app.modules.enrollment.infrastructure.persistence.repositories.sqlmodel_enrollment_repository import (
     SqlModelEnrollmentRepository,
 )
+from app.modules.enrollment.infrastructure.persistence.repositories.sqlmodel_registration_period_repository import (
+    SqlModelRegistrationPeriodRepository,
+)
 from app.modules.enrollment.infrastructure.reference_validation import (
     can_cancel_enrollment,
     validate_enrollment,
+)
+from app.modules.enrollment.infrastructure.registration_validation import (
+    validate_registration_period,
 )
 from app.modules.enrollment.presentation.http import (
     enrollment_router,
     student_enrollment_router,
 )
+from app.modules.enrollment.presentation.http.periods import registration_period_router
 from app.modules.grading.application.use_cases import (
     CreateGradeComponentUseCase,
     CreateGradeUseCase,
@@ -168,83 +245,6 @@ from app.modules.grading.infrastructure.reference_validation import (
     validate_grade_component,
 )
 from app.modules.grading.presentation.http import grade_component_router, grade_router
-from app.modules.registration.application.use_cases import (
-    CloseRegistrationPeriodUseCase,
-    CreateRegistrationPeriodUseCase,
-    DeleteRegistrationPeriodUseCase,
-    GetRegistrationPeriodUseCase,
-    ListRegistrationPeriodsUseCase,
-    OpenRegistrationPeriodUseCase,
-    UpdateRegistrationPeriodUseCase,
-)
-from app.modules.registration.infrastructure.persistence.repositories.sqlmodel_registration_period_repository import (
-    SqlModelRegistrationPeriodRepository,
-)
-from app.modules.registration.infrastructure.reference_validation import (
-    validate_registration_period,
-)
-from app.modules.registration.presentation.http import registration_period_router
-from app.modules.room.application.use_cases import (
-    CreateRoomUseCase,
-    DeleteRoomUseCase,
-    GetRoomUseCase,
-    ListRoomsUseCase,
-    UpdateRoomUseCase,
-)
-from app.modules.room.infrastructure.persistence.repositories.sqlmodel_room_repository import (
-    SqlModelRoomRepository,
-)
-from app.modules.room.infrastructure.reference_validation import validate_room_update
-from app.modules.room.presentation.http import room_router
-from app.modules.schedule.application.use_cases import (
-    CreateClassScheduleUseCase,
-    CreateClassSessionUseCase,
-    CreateExamScheduleUseCase,
-    CreateLessonPeriodUseCase,
-    DeleteClassScheduleUseCase,
-    DeleteClassSessionUseCase,
-    DeleteExamScheduleUseCase,
-    DeleteLessonPeriodUseCase,
-    GetClassScheduleUseCase,
-    GetClassSessionUseCase,
-    GetExamScheduleUseCase,
-    GetLessonPeriodUseCase,
-    ListClassSchedulesUseCase,
-    ListClassSessionsUseCase,
-    ListExamSchedulesUseCase,
-    ListLessonPeriodsUseCase,
-    UpdateClassScheduleUseCase,
-    UpdateClassSessionUseCase,
-    UpdateExamScheduleUseCase,
-    UpdateLessonPeriodUseCase,
-)
-from app.modules.schedule.infrastructure.dependency_queries import (
-    SqlModelScheduleDependencies,
-)
-from app.modules.schedule.infrastructure.persistence.repositories.sqlmodel_class_schedule_repository import (
-    SqlModelClassScheduleRepository,
-)
-from app.modules.schedule.infrastructure.persistence.repositories.sqlmodel_class_session_repository import (
-    SqlModelClassSessionRepository,
-)
-from app.modules.schedule.infrastructure.persistence.repositories.sqlmodel_exam_schedule_repository import (
-    SqlModelExamScheduleRepository,
-)
-from app.modules.schedule.infrastructure.persistence.repositories.sqlmodel_lesson_period_repository import (
-    SqlModelLessonPeriodRepository,
-)
-from app.modules.schedule.infrastructure.reference_validation import (
-    validate_class_schedule,
-    validate_class_session,
-    validate_exam_schedule,
-    validate_lesson_period,
-)
-from app.modules.schedule.presentation.http import (
-    class_schedule_router,
-    class_session_router,
-    exam_schedule_router,
-    lesson_period_router,
-)
 from app.resources import (
     AppResources,
     AttendanceOperations,

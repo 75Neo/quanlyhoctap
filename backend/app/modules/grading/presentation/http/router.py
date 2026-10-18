@@ -13,7 +13,7 @@ from app.modules.auth.presentation.http.dependencies import (
     require_roles,
     verify_request_origin,
 )
-from app.modules.course_class.presentation.http.schemas_course_class import (
+from app.modules.course_class.presentation.http.classes.schemas_course_class import (
     CourseClassResponse,
 )
 from app.resources import (

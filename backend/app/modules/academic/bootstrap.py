@@ -8,7 +8,7 @@ from app.modules.auth.infrastructure.persistence.repositories import (
 from app.modules.course_class.infrastructure.dependency_queries import (
     SqlModelCourseClassDependencies,
 )
-from app.modules.registration.infrastructure.dependency_queries import (
+from app.modules.enrollment.infrastructure.registration_dependency_queries import (
     SqlModelRegistrationDependencies,
 )
 

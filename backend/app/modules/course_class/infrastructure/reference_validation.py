@@ -4,19 +4,29 @@ from uuid import UUID
 
 from sqlmodel import Session, col, func, select
 
+from app.modules.academic.domain.enums import CourseStatus
 from app.modules.academic.infrastructure.persistence.repositories import (
+    SqlModelCourseRepository,
     SqlModelSemesterRepository,
 )
 from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_lecturer_profile_repository import (
     SqlModelLecturerProfileRepository,
 )
-from app.modules.academic.domain.enums import CourseStatus
-from app.modules.academic.infrastructure.persistence.repositories import (
-    SqlModelCourseRepository,
-)
 from app.modules.course_class.domain.enums import CourseClassStatus, GradingStatus
+from app.modules.course_class.infrastructure.persistence.models.sqlmodel_class_schedule import (
+    SqlModelClassSchedule,
+)
+from app.modules.course_class.infrastructure.persistence.models.sqlmodel_class_session import (
+    SqlModelClassSession,
+)
 from app.modules.course_class.infrastructure.persistence.models.sqlmodel_course_class import (
     SqlModelCourseClass,
+)
+from app.modules.course_class.infrastructure.persistence.models.sqlmodel_exam_schedule import (
+    SqlModelExamSchedule,
+)
+from app.modules.course_class.infrastructure.persistence.models.sqlmodel_room import (
+    SqlModelRoom,
 )
 from app.modules.course_class.infrastructure.persistence.models.sqlmodel_teaching_assignment import (
     SqlModelTeachingAssignment,
@@ -30,18 +40,6 @@ from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_enrollmen
 )
 from app.modules.grading.infrastructure.persistence.models.sqlmodel_grade_component import (
     SqlModelGradeComponent,
-)
-from app.modules.room.infrastructure.persistence.models.sqlmodel_room import (
-    SqlModelRoom,
-)
-from app.modules.schedule.infrastructure.persistence.models.sqlmodel_class_schedule import (
-    SqlModelClassSchedule,
-)
-from app.modules.schedule.infrastructure.persistence.models.sqlmodel_class_session import (
-    SqlModelClassSession,
-)
-from app.modules.schedule.infrastructure.persistence.models.sqlmodel_exam_schedule import (
-    SqlModelExamSchedule,
 )
 
 

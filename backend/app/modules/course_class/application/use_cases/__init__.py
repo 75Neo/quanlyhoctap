@@ -1,23 +1,89 @@
-from .create_course_class import CreateCourseClassUseCase
-from .create_teaching_assignment import CreateTeachingAssignmentUseCase
-from .delete_course_class import DeleteCourseClassUseCase
-from .delete_teaching_assignment import DeleteTeachingAssignmentUseCase
-from .get_course_class import GetCourseClassUseCase
-from .get_teaching_assignment import GetTeachingAssignmentUseCase
-from .list_course_classes import ListCourseClassesUseCase
-from .list_teaching_assignments import ListTeachingAssignmentsUseCase
-from .update_course_class import UpdateCourseClassUseCase
-from .update_teaching_assignment import UpdateTeachingAssignmentUseCase
+from .attendance import (
+    CreateAttendanceUseCase,
+    GetAttendanceUseCase,
+    ListAttendanceRecordsUseCase,
+    UpdateAttendanceUseCase,
+)
+from .classes import (
+    CreateCourseClassUseCase,
+    CreateTeachingAssignmentUseCase,
+    DeleteCourseClassUseCase,
+    DeleteTeachingAssignmentUseCase,
+    GetCourseClassUseCase,
+    GetTeachingAssignmentUseCase,
+    ListCourseClassesUseCase,
+    ListTeachingAssignmentsUseCase,
+    UpdateCourseClassUseCase,
+    UpdateTeachingAssignmentUseCase,
+)
+from .rooms import (
+    CreateRoomUseCase,
+    DeleteRoomUseCase,
+    GetRoomUseCase,
+    ListRoomsUseCase,
+    UpdateRoomUseCase,
+)
+from .schedules import (
+    CreateClassScheduleUseCase,
+    CreateClassSessionUseCase,
+    CreateExamScheduleUseCase,
+    CreateLessonPeriodUseCase,
+    DeleteClassScheduleUseCase,
+    DeleteClassSessionUseCase,
+    DeleteExamScheduleUseCase,
+    DeleteLessonPeriodUseCase,
+    GetClassScheduleUseCase,
+    GetClassSessionUseCase,
+    GetExamScheduleUseCase,
+    GetLessonPeriodUseCase,
+    ListClassSchedulesUseCase,
+    ListClassSessionsUseCase,
+    ListExamSchedulesUseCase,
+    ListLessonPeriodsUseCase,
+    UpdateClassScheduleUseCase,
+    UpdateClassSessionUseCase,
+    UpdateExamScheduleUseCase,
+    UpdateLessonPeriodUseCase,
+)
 
 __all__ = [
+    "CreateAttendanceUseCase",
+    "CreateClassScheduleUseCase",
+    "CreateClassSessionUseCase",
     "CreateCourseClassUseCase",
+    "CreateExamScheduleUseCase",
+    "CreateLessonPeriodUseCase",
+    "CreateRoomUseCase",
     "CreateTeachingAssignmentUseCase",
+    "DeleteClassScheduleUseCase",
+    "DeleteClassSessionUseCase",
     "DeleteCourseClassUseCase",
+    "DeleteExamScheduleUseCase",
+    "DeleteLessonPeriodUseCase",
+    "DeleteRoomUseCase",
     "DeleteTeachingAssignmentUseCase",
+    "GetAttendanceUseCase",
+    "GetClassScheduleUseCase",
+    "GetClassSessionUseCase",
     "GetCourseClassUseCase",
+    "GetExamScheduleUseCase",
+    "GetLessonPeriodUseCase",
+    "GetRoomUseCase",
     "GetTeachingAssignmentUseCase",
+    "ListAttendanceRecordsUseCase",
+    "ListClassSchedulesUseCase",
+    "ListClassSessionsUseCase",
     "ListCourseClassesUseCase",
+    "ListExamSchedulesUseCase",
+    "ListLessonPeriodsUseCase",
+    "ListRoomsUseCase",
     "ListTeachingAssignmentsUseCase",
+    "UpdateAttendanceUseCase",
+    "UpdateClassScheduleUseCase",
+    "UpdateClassSessionUseCase",
     "UpdateCourseClassUseCase",
+    "UpdateExamScheduleUseCase",
+    "UpdateLessonPeriodUseCase",
+    "UpdateRoomUseCase",
     "UpdateTeachingAssignmentUseCase",
 ]

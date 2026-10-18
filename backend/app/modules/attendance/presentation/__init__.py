@@ -1,1 +1,0 @@
-"""The attendance module."""

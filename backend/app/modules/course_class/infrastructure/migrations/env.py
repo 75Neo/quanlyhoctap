@@ -1,14 +1,21 @@
 from logging.config import fileConfig
 
 from alembic import context
-from app.core.config import app_config
-from app.modules.course_class.infrastructure.persistence.models import (
-    SqlModelCourseClass,
-    SqlModelTeachingAssignment,
-)
 from sqlalchemy import MetaData, create_engine, pool
 from sqlalchemy.engine import make_url
 from sqlmodel import SQLModel
+
+from app.core.config import app_config
+from app.modules.course_class.infrastructure.persistence.models import (
+    SqlModelAttendance,
+    SqlModelClassSchedule,
+    SqlModelClassSession,
+    SqlModelCourseClass,
+    SqlModelExamSchedule,
+    SqlModelLessonPeriod,
+    SqlModelRoom,
+    SqlModelTeachingAssignment,
+)
 
 config = context.config
 if config.config_file_name is not None:
@@ -16,8 +23,14 @@ if config.config_file_name is not None:
 
 target_metadata = MetaData()
 for model in (
+    SqlModelAttendance,
     SqlModelCourseClass,
     SqlModelTeachingAssignment,
+    SqlModelRoom,
+    SqlModelLessonPeriod,
+    SqlModelClassSchedule,
+    SqlModelClassSession,
+    SqlModelExamSchedule,
 ):
     SQLModel.metadata.tables[model.__tablename__].to_metadata(target_metadata)
 

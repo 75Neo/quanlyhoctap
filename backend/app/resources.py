@@ -14,12 +14,6 @@ from app.modules.academic.application.operations import (
     CourseUseCases,
     CurriculumUseCases,
 )
-from app.modules.attendance.application.use_cases import (
-    CreateAttendanceUseCase,
-    GetAttendanceUseCase,
-    ListAttendanceRecordsUseCase,
-    UpdateAttendanceUseCase,
-)
 from app.modules.auth.application.use_cases import (
     AuthenticateUseCase,
     ChangePasswordUseCase,
@@ -53,45 +47,20 @@ from app.modules.course_class.application.use_cases import (
     UpdateCourseClassUseCase,
     UpdateTeachingAssignmentUseCase,
 )
-from app.modules.enrollment.application.use_cases import (
-    CancelCourseRegistrationUseCase,
-    CreateEnrollmentUseCase,
-    DeleteEnrollmentUseCase,
-    GetEnrollmentUseCase,
-    ListEnrollmentsUseCase,
-    RegisterCourseClassUseCase,
-    UpdateEnrollmentUseCase,
+from app.modules.course_class.application.use_cases.attendance import (
+    CreateAttendanceUseCase,
+    GetAttendanceUseCase,
+    ListAttendanceRecordsUseCase,
+    UpdateAttendanceUseCase,
 )
-from app.modules.grading.application.use_cases import (
-    CreateGradeComponentUseCase,
-    CreateGradeUseCase,
-    DeleteGradeComponentUseCase,
-    DeleteGradeUseCase,
-    FinalizeGradesUseCase,
-    GetGradeComponentUseCase,
-    GetGradeUseCase,
-    ListGradeComponentsUseCase,
-    ListGradesUseCase,
-    UpdateGradeComponentUseCase,
-    UpdateGradeUseCase,
-)
-from app.modules.registration.application.use_cases import (
-    CloseRegistrationPeriodUseCase,
-    CreateRegistrationPeriodUseCase,
-    DeleteRegistrationPeriodUseCase,
-    GetRegistrationPeriodUseCase,
-    ListRegistrationPeriodsUseCase,
-    OpenRegistrationPeriodUseCase,
-    UpdateRegistrationPeriodUseCase,
-)
-from app.modules.room.application.use_cases import (
+from app.modules.course_class.application.use_cases.rooms import (
     CreateRoomUseCase,
     DeleteRoomUseCase,
     GetRoomUseCase,
     ListRoomsUseCase,
     UpdateRoomUseCase,
 )
-from app.modules.schedule.application.use_cases import (
+from app.modules.course_class.application.use_cases.schedules import (
     CreateClassScheduleUseCase,
     CreateClassSessionUseCase,
     CreateExamScheduleUseCase,
@@ -112,6 +81,37 @@ from app.modules.schedule.application.use_cases import (
     UpdateClassSessionUseCase,
     UpdateExamScheduleUseCase,
     UpdateLessonPeriodUseCase,
+)
+from app.modules.enrollment.application.use_cases import (
+    CancelCourseRegistrationUseCase,
+    CreateEnrollmentUseCase,
+    DeleteEnrollmentUseCase,
+    GetEnrollmentUseCase,
+    ListEnrollmentsUseCase,
+    RegisterCourseClassUseCase,
+    UpdateEnrollmentUseCase,
+)
+from app.modules.enrollment.application.use_cases.periods import (
+    CloseRegistrationPeriodUseCase,
+    CreateRegistrationPeriodUseCase,
+    DeleteRegistrationPeriodUseCase,
+    GetRegistrationPeriodUseCase,
+    ListRegistrationPeriodsUseCase,
+    OpenRegistrationPeriodUseCase,
+    UpdateRegistrationPeriodUseCase,
+)
+from app.modules.grading.application.use_cases import (
+    CreateGradeComponentUseCase,
+    CreateGradeUseCase,
+    DeleteGradeComponentUseCase,
+    DeleteGradeUseCase,
+    FinalizeGradesUseCase,
+    GetGradeComponentUseCase,
+    GetGradeUseCase,
+    ListGradeComponentsUseCase,
+    ListGradesUseCase,
+    UpdateGradeComponentUseCase,
+    UpdateGradeUseCase,
 )
 
 

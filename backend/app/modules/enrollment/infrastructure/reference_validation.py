@@ -5,8 +5,12 @@ from uuid import UUID
 
 from sqlmodel import Session, col, func, select
 
-from app.modules.attendance.infrastructure.persistence.models.sqlmodel_attendance import (
-    SqlModelAttendance,
+from app.modules.academic.domain.enums import CourseStatus
+from app.modules.academic.infrastructure.persistence.models.sqlmodel_course import (
+    SqlModelCourse,
+)
+from app.modules.academic.infrastructure.persistence.models.sqlmodel_course_prerequisite import (
+    SqlModelCoursePrerequisite,
 )
 from app.modules.auth.domain.enums import StudentStatus
 from app.modules.auth.infrastructure.persistence.models.sqlmodel_student import (
@@ -15,33 +19,32 @@ from app.modules.auth.infrastructure.persistence.models.sqlmodel_student import 
 from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_student_profile_repository import (
     SqlModelStudentProfileRepository,
 )
-from app.modules.academic.domain.enums import CourseStatus
-from app.modules.academic.infrastructure.persistence.models.sqlmodel_course import (
-    SqlModelCourse,
-)
-from app.modules.academic.infrastructure.persistence.models.sqlmodel_course_prerequisite import (
-    SqlModelCoursePrerequisite,
-)
 from app.modules.course_class.domain.enums import CourseClassStatus, GradingStatus
+from app.modules.course_class.infrastructure.persistence.models.sqlmodel_attendance import (
+    SqlModelAttendance,
+)
 from app.modules.course_class.infrastructure.persistence.models.sqlmodel_course_class import (
     SqlModelCourseClass,
 )
 from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_course_class_repository import (
     SqlModelCourseClassRepository,
 )
-from app.modules.enrollment.domain.enums import CourseResult, EnrollmentStatus
+from app.modules.enrollment.domain.enums import (
+    CourseResult,
+    EnrollmentStatus,
+    RegistrationPeriodStatus,
+)
 from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_enrollment import (
     SqlModelEnrollment,
 )
-from app.modules.grading.infrastructure.persistence.models.sqlmodel_grade import (
-    SqlModelGrade,
-)
-from app.modules.registration.domain.enums import RegistrationPeriodStatus
-from app.modules.registration.infrastructure.persistence.models.sqlmodel_registration_period import (
+from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_registration_period import (
     SqlModelRegistrationPeriod,
 )
-from app.modules.registration.infrastructure.persistence.repositories.sqlmodel_registration_period_repository import (
+from app.modules.enrollment.infrastructure.persistence.repositories.sqlmodel_registration_period_repository import (
     SqlModelRegistrationPeriodRepository,
+)
+from app.modules.grading.infrastructure.persistence.models.sqlmodel_grade import (
+    SqlModelGrade,
 )
 
 

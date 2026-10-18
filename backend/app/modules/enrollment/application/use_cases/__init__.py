@@ -1,17 +1,35 @@
-from .cancel_course_registration import CancelCourseRegistrationUseCase
-from .create_enrollment import CreateEnrollmentUseCase
-from .delete_enrollment import DeleteEnrollmentUseCase
-from .get_enrollment import GetEnrollmentUseCase
-from .list_enrollments import ListEnrollmentsUseCase
-from .update_enrollment import UpdateEnrollmentUseCase
+from .enrollments import (
+    CancelCourseRegistrationUseCase,
+    CreateEnrollmentUseCase,
+    DeleteEnrollmentUseCase,
+    GetEnrollmentUseCase,
+    ListEnrollmentsUseCase,
+    RegisterCourseClassUseCase,
+    UpdateEnrollmentUseCase,
+)
+from .periods import (
+    CloseRegistrationPeriodUseCase,
+    CreateRegistrationPeriodUseCase,
+    DeleteRegistrationPeriodUseCase,
+    GetRegistrationPeriodUseCase,
+    ListRegistrationPeriodsUseCase,
+    OpenRegistrationPeriodUseCase,
+    UpdateRegistrationPeriodUseCase,
+)
 
 __all__ = [
     "CancelCourseRegistrationUseCase",
+    "CloseRegistrationPeriodUseCase",
     "CreateEnrollmentUseCase",
+    "CreateRegistrationPeriodUseCase",
     "DeleteEnrollmentUseCase",
+    "DeleteRegistrationPeriodUseCase",
     "GetEnrollmentUseCase",
+    "GetRegistrationPeriodUseCase",
     "ListEnrollmentsUseCase",
+    "ListRegistrationPeriodsUseCase",
+    "OpenRegistrationPeriodUseCase",
     "RegisterCourseClassUseCase",
     "UpdateEnrollmentUseCase",
+    "UpdateRegistrationPeriodUseCase",
 ]
-from .register_course_class import RegisterCourseClassUseCase

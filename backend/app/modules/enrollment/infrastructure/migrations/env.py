@@ -1,20 +1,25 @@
 from logging.config import fileConfig
 
 from alembic import context
-from app.core.config import app_config
-from app.modules.enrollment.infrastructure.persistence.models import (
-    SqlModelEnrollment,
-)
 from sqlalchemy import MetaData, create_engine, pool
 from sqlalchemy.engine import make_url
 from sqlmodel import SQLModel
+
+from app.core.config import app_config
+from app.modules.enrollment.infrastructure.persistence.models import (
+    SqlModelEnrollment,
+    SqlModelRegistrationPeriod,
+)
 
 config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = MetaData()
-for model in (SqlModelEnrollment,):
+for model in (
+    SqlModelEnrollment,
+    SqlModelRegistrationPeriod,
+):
     SQLModel.metadata.tables[model.__tablename__].to_metadata(target_metadata)
 
 version_table = config.get_main_option("version_table", "alembic_version_enrollment")
