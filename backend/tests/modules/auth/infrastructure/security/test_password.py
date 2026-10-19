@@ -1,5 +1,5 @@
 import pytest
-from app.modules.auth.infrastructure.security.password import (
+from app.modules.auth.infrastructure.adapters.security_password import (
     hash_password,
     needs_rehash,
     verify_password,

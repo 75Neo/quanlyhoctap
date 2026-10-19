@@ -6,14 +6,14 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlmodel import Session
 
-from app.modules.auth.domain.enums import Role
-from app.modules.auth.presentation.http.dependencies import (
+from app.modules.auth.domain.types import Role
+from app.modules.auth.presentation.http import (
     CurrentUser,
     get_current_user,
     require_roles,
     verify_request_origin,
 )
-from app.modules.course_class.presentation.http.classes.schemas_course_class import (
+from app.modules.course_class.presentation.http.classes_schemas_course_class import (
     CourseClassResponse,
 )
 from app.resources import (

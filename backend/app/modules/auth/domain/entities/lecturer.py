@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from app.modules.auth.domain.enums import LecturerStatus
+from app.modules.auth.domain.types import LecturerStatus
 
 
 @dataclass

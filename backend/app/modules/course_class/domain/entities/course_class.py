@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from app.modules.course_class.domain.enums import CourseClassStatus, GradingStatus
+from app.modules.course_class.domain.types import CourseClassStatus, GradingStatus
 
 
 @dataclass

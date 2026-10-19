@@ -3,15 +3,15 @@
 from unittest.mock import Mock
 
 import pytest
-from app.modules.academic.application.errors import CourseNotFound
 from app.modules.academic.application.use_cases import (
     GetCourseUseCase,
     ListCoursePrerequisitesUseCase,
     ListCoursesUseCase,
 )
+from app.modules.academic.application.use_cases.errors import CourseNotFound
 from app.modules.academic.domain.entities import CoursePrerequisite
-from app.modules.academic.domain.enums import CourseStatus
 from app.modules.academic.domain.repositories import CourseRepository
+from app.modules.academic.domain.types import CourseStatus
 from tests.factories import COURSE_ID, OTHER_COURSE_ID, make_course
 from tests.helpers import expect_err, expect_ok
 

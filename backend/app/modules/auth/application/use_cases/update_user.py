@@ -1,15 +1,15 @@
 from collections.abc import Callable
 
-from app.modules.auth.application.dto import UpdateUserRequest
-from app.modules.auth.application.errors import (
+from app.modules.auth.application.contracts import UpdateUserRequest
+from app.modules.auth.application.use_cases.errors import (
     EmailAlreadyExists,
     ProfileRoleConflict,
     SelfUpdateForbidden,
     UserNotFound,
 )
 from app.modules.auth.domain.entities import User
-from app.modules.auth.domain.enums import Role
 from app.modules.auth.domain.repositories import UserRepository
+from app.modules.auth.domain.types import Role
 from app.shared.result import Err, Ok, Result
 
 

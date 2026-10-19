@@ -1,16 +1,16 @@
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
-from app.modules.auth.application.dto import UpdateUserRequest
-from app.modules.auth.application.errors import (
+from app.modules.auth.application.contracts import UpdateUserRequest
+from app.modules.auth.application.use_cases import UpdateUserUseCase
+from app.modules.auth.application.use_cases.errors import (
     EmailAlreadyExists,
     SelfUpdateForbidden,
     UserNotFound,
 )
-from app.modules.auth.application.use_cases import UpdateUserUseCase
 from app.modules.auth.domain.entities import User
-from app.modules.auth.domain.enums import Role, UserStatus
 from app.modules.auth.domain.repositories import UserRepository
+from app.modules.auth.domain.types import Role, UserStatus
 from tests.helpers import expect_err, expect_ok
 
 

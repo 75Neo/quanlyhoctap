@@ -1,14 +1,14 @@
 import secrets
 
 from app.core.sessions import AuthSession, credential_fingerprint, token_hash
-from app.modules.auth.application.errors import (
+from app.modules.auth.application.use_cases.errors import (
     AuthenticationUnavailable,
     InvalidSession,
 )
-from app.modules.auth.application.ports import SessionStore
+from app.modules.auth.application.use_cases.ports import SessionStore
 from app.modules.auth.domain.entities import User
-from app.modules.auth.domain.enums import UserStatus
 from app.modules.auth.domain.repositories import UserRepository
+from app.modules.auth.domain.types import UserStatus
 from app.shared.result import Err, Ok, Result
 
 

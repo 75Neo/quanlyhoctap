@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from app.modules.enrollment.domain.enums import RegistrationPeriodStatus
+from app.modules.enrollment.domain.types import RegistrationPeriodStatus
 
 
 @dataclass

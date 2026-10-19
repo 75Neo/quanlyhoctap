@@ -1,15 +1,15 @@
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
-from app.modules.auth.application.dto import CreateUserRequest
-from app.modules.auth.application.errors import (
+from app.modules.auth.application.contracts import CreateUserRequest
+from app.modules.auth.application.use_cases import CreateUserUseCase
+from app.modules.auth.application.use_cases.errors import (
     AuthenticationUnavailable,
     EmailAlreadyExists,
 )
-from app.modules.auth.application.use_cases import CreateUserUseCase
 from app.modules.auth.domain.entities import User
-from app.modules.auth.domain.enums import Role, UserStatus
 from app.modules.auth.domain.repositories import UserRepository
+from app.modules.auth.domain.types import Role, UserStatus
 from app.shared.result import Err, Ok, Result
 from tests.helpers import expect_err, expect_ok
 

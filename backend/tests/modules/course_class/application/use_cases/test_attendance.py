@@ -5,15 +5,15 @@ from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
-from app.modules.course_class.application.use_cases.attendance import (
+from app.modules.course_class.application.use_cases import (
     CreateAttendanceUseCase,
     UpdateAttendanceUseCase,
 )
 from app.modules.course_class.domain.entities.attendance import Attendance
-from app.modules.course_class.domain.enums import AttendanceStatus
 from app.modules.course_class.domain.repositories.attendance_repository import (
     AttendanceRepository,
 )
+from app.modules.course_class.domain.types import AttendanceStatus
 from app.shared.resource_errors import (
     ResourceConflict,
     ResourceNotFound,

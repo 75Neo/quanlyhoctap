@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.modules.auth.domain.enums import LecturerStatus, StudentStatus
+from app.modules.auth.domain.types import LecturerStatus, StudentStatus
 
 
 class CreateStudentProfileBody(BaseModel):

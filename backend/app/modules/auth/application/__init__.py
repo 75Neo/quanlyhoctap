@@ -1,5 +1,10 @@
-from .dto import ChangePasswordRequest, CreateUserRequest, LoginRequest, LoginResult
-from .errors import (
+from .contracts import (
+    ChangePasswordRequest,
+    CreateUserRequest,
+    LoginRequest,
+    LoginResult,
+)
+from .use_cases.errors import (
     AuthenticationUnavailable,
     AuthError,
     EmailAlreadyExists,
@@ -7,7 +12,7 @@ from .errors import (
     InvalidSession,
     PermissionDenied,
 )
-from .ports import PasswordService, SessionStore
+from .use_cases.ports import PasswordService, SessionStore
 
 __all__ = [
     "AuthError",

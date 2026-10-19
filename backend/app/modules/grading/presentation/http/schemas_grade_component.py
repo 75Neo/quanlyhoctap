@@ -3,7 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.modules.grading.domain.grading_scale import MAX_SCORE
+from app.modules.grading.domain.types.grading_scale import MAX_SCORE
 
 
 class CreateGradeComponentBody(BaseModel):

@@ -7,16 +7,16 @@ from unittest.mock import Mock
 
 import pytest
 from app.modules.course_class.domain.entities.course_class import CourseClass
-from app.modules.course_class.domain.enums import CourseClassStatus, GradingStatus
+from app.modules.course_class.domain.types import CourseClassStatus, GradingStatus
 from app.modules.enrollment.domain.entities.enrollment import Enrollment
-from app.modules.enrollment.domain.enums import CourseResult, EnrollmentStatus
+from app.modules.enrollment.domain.types import CourseResult, EnrollmentStatus
 from app.modules.grading.application.use_cases.finalize_grades import (
     FinalizeGradesUseCase,
     GradeFinalizationGateway,
 )
 from app.modules.grading.domain.entities.grade import Grade
 from app.modules.grading.domain.entities.grade_component import GradeComponent
-from app.modules.grading.domain.grading_scale import (
+from app.modules.grading.domain.types.grading_scale import (
     ATTENDANCE_COMPONENT,
     EXAM_COMPONENT,
 )

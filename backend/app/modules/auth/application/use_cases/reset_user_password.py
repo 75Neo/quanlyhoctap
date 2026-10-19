@@ -1,16 +1,16 @@
 import logging
 
-from app.modules.auth.application.dto import ResetUserPasswordRequest
-from app.modules.auth.application.errors import (
+from app.modules.auth.application.contracts import ResetUserPasswordRequest
+from app.modules.auth.application.use_cases.errors import (
     AuthenticationUnavailable,
     PasswordUpdateConflict,
     PermissionDenied,
     UserNotFound,
 )
-from app.modules.auth.application.ports import PasswordService, SessionStore
+from app.modules.auth.application.use_cases.ports import PasswordService, SessionStore
 from app.modules.auth.domain.entities import User
-from app.modules.auth.domain.enums import Role
 from app.modules.auth.domain.repositories import UserRepository
+from app.modules.auth.domain.types import Role
 from app.shared.result import Err, Ok, Result
 
 logger = logging.getLogger(__name__)

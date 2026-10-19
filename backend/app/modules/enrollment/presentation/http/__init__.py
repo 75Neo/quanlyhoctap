@@ -1,8 +1,8 @@
-from .enrollments import (
+from app.modules.enrollment.presentation.http.enrollments_router import (
     enrollment_router,
     student_enrollment_router,
 )
-from .periods import (
+from app.modules.enrollment.presentation.http.periods_router import (
     registration_period_router,
 )
 

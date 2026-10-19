@@ -6,20 +6,11 @@ from unittest.mock import Mock
 
 import pytest
 from app.core.sessions import AuthSession, credential_fingerprint, token_hash
-from app.modules.auth.application.dto import (
+from app.modules.auth.application.contracts import (
     ChangePasswordRequest,
     LoginRequest,
     ResetUserPasswordRequest,
 )
-from app.modules.auth.application.errors import (
-    AuthenticationUnavailable,
-    InvalidCredentials,
-    InvalidSession,
-    PasswordUpdateConflict,
-    PermissionDenied,
-    UserNotFound,
-)
-from app.modules.auth.application.ports import PasswordService, SessionStore
 from app.modules.auth.application.use_cases import (
     AuthenticateUseCase,
     AuthorizeRolesUseCase,
@@ -28,9 +19,18 @@ from app.modules.auth.application.use_cases import (
     LogoutUseCase,
     ResetUserPasswordUseCase,
 )
+from app.modules.auth.application.use_cases.errors import (
+    AuthenticationUnavailable,
+    InvalidCredentials,
+    InvalidSession,
+    PasswordUpdateConflict,
+    PermissionDenied,
+    UserNotFound,
+)
+from app.modules.auth.application.use_cases.ports import PasswordService, SessionStore
 from app.modules.auth.domain.entities import User
-from app.modules.auth.domain.enums import Role, UserStatus
 from app.modules.auth.domain.repositories import UserRepository
+from app.modules.auth.domain.types import Role, UserStatus
 from app.shared.result import Err, Ok, Result
 from tests.helpers import expect_err, expect_ok
 

@@ -5,7 +5,7 @@ from uuid import UUID
 import sqlalchemy as sa
 from sqlmodel import Enum, Field, SQLModel
 
-from app.modules.enrollment.domain.enums import CourseResult, EnrollmentStatus
+from app.modules.enrollment.domain.types import CourseResult, EnrollmentStatus
 
 
 class SqlModelEnrollment(SQLModel, table=True):
@@ -19,7 +19,9 @@ class SqlModelEnrollment(SQLModel, table=True):
     id: UUID = Field(primary_key=True)
     student_id: UUID = Field()
     course_class_id: UUID = Field()
-    registration_period_id: UUID = Field()
+    registration_period_id: UUID = Field(
+        foreign_key="registration_period.id", ondelete="RESTRICT"
+    )
     status: EnrollmentStatus = Field(
         sa_type=Enum(EnrollmentStatus, name="enrollment_status")
     )

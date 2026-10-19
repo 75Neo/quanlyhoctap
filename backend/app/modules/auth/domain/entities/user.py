@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from app.modules.auth.domain.enums import Role, UserStatus
+from app.modules.auth.domain.types import Role, UserStatus
 
 
 @dataclass()

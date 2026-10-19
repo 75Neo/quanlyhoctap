@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from app.modules.course_class.domain.enums import RoomStatus
+from app.modules.course_class.domain.types import RoomStatus
 
 
 @dataclass

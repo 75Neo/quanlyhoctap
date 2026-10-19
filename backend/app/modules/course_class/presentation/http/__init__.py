@@ -1,9 +1,12 @@
-from .attendance import (
+from app.modules.course_class.presentation.http.attendance_router import (
     attendance_router,
 )
-from .classes import course_class_router, teaching_assignment_router
-from .rooms import room_router
-from .schedules import (
+from app.modules.course_class.presentation.http.classes_router import (
+    course_class_router,
+    teaching_assignment_router,
+)
+from app.modules.course_class.presentation.http.rooms_router import room_router
+from app.modules.course_class.presentation.http.schedules_router import (
     class_schedule_router,
     class_session_router,
     exam_schedule_router,

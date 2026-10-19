@@ -1,6 +1,6 @@
-from app.modules.auth.application.errors import PermissionDenied
+from app.modules.auth.application.use_cases.errors import PermissionDenied
 from app.modules.auth.domain.entities import User
-from app.modules.auth.domain.enums import Role
+from app.modules.auth.domain.types import Role
 from app.shared.result import Err, Ok, Result
 
 

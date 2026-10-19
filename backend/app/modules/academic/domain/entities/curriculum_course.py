@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.modules.academic.domain.errors import CurriculumRuleViolation
+from app.modules.academic.domain.entities.errors import CurriculumRuleViolation
 from app.shared.result import Err, Ok, Result
 
 

@@ -2,8 +2,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, col, func, select, update
 
 from app.modules.auth.domain.entities import User
-from app.modules.auth.domain.enums import UserStatus
 from app.modules.auth.domain.repositories import UserRepository
+from app.modules.auth.domain.types import UserStatus
 from app.modules.auth.infrastructure.persistence.mappers import SqlModelUserMapper
 from app.modules.auth.infrastructure.persistence.models import SqlModelUser
 

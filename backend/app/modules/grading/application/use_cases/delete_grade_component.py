@@ -2,10 +2,10 @@
 
 from collections.abc import Callable
 
-from app.modules.grading.domain.grading_scale import is_required_component
 from app.modules.grading.domain.repositories.grade_component_repository import (
     GradeComponentRepository,
 )
+from app.modules.grading.domain.types.grading_scale import is_required_component
 from app.shared.resource_errors import (
     ResourceConflict,
     ResourceError,

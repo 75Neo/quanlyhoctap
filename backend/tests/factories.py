@@ -9,7 +9,7 @@ from app.modules.academic.domain.entities import (
     CurriculumCourse,
     Semester,
 )
-from app.modules.academic.domain.enums import (
+from app.modules.academic.domain.types import (
     AcademicYearStatus,
     CourseStatus,
     CurriculumStatus,

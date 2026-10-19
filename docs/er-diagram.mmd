@@ -14,7 +14,7 @@ erDiagram
 
     STUDENT {
         uuid user_id PK, FK
-        uuid curriculum_id FK
+        uuid curriculum_id
         varchar(20) student_code UK
         date enrollment_date
         student_status status "ACTIVE | SUSPENDED | GRADUATED | DROPPED"
@@ -88,13 +88,13 @@ erDiagram
 
     COURSE_CLASS {
         uuid id PK
-        uuid course_id FK
-        uuid semester_id FK
+        uuid course_id
+        uuid semester_id
         varchar(30) class_code UK
         smallint capacity
         course_class_status status "DRAFT | OPEN | CLOSED | CANCELLED"
         grading_status grading_status "DRAFT | FINALIZED"
-        uuid finalized_by FK "NULL before finalization; LECTURER.user_id"
+        uuid finalized_by "NULL before finalization; LECTURER.user_id"
         timestamptz finalized_at "NULL before finalization"
         timestamptz created_at
         timestamptz updated_at
@@ -102,7 +102,7 @@ erDiagram
 
     TEACHING_ASSIGNMENT {
         uuid course_class_id PK, FK
-        uuid lecturer_id PK, FK
+        uuid lecturer_id PK
         timestamptz assigned_at
     }
 
@@ -137,7 +137,7 @@ erDiagram
         uuid id PK
         uuid course_class_id FK
         uuid class_schedule_id FK
-        uuid lecturer_id FK
+        uuid lecturer_id
         uuid room_id FK
         smallint start_period_no FK
         smallint end_period_no FK
@@ -160,7 +160,7 @@ erDiagram
 
     REGISTRATION_PERIOD {
         uuid id PK
-        uuid semester_id FK
+        uuid semester_id
         varchar(100) name
         timestamptz start_at
         timestamptz end_at
@@ -171,8 +171,8 @@ erDiagram
 
     ENROLLMENT {
         uuid id PK
-        uuid student_id FK
-        uuid course_class_id FK
+        uuid student_id
+        uuid course_class_id
         uuid registration_period_id FK
         enrollment_status status "REGISTERED | CANCELLED | COMPLETED"
         timestamptz registered_at
@@ -185,10 +185,10 @@ erDiagram
 
     ATTENDANCE {
         uuid class_session_id PK, FK
-        uuid enrollment_id PK, FK
+        uuid enrollment_id PK
         attendance_status status "PRESENT | ABSENT | LATE | EXCUSED"
         varchar(255) note
-        uuid marked_by FK "LECTURER.user_id; latest marker"
+        uuid marked_by "LECTURER.user_id; latest marker"
         timestamptz marked_at
         timestamptz updated_at
     }
@@ -196,7 +196,7 @@ erDiagram
 
     GRADE_COMPONENT {
         uuid id PK
-        uuid course_class_id FK
+        uuid course_class_id
         varchar(100) name "Required: Chuyen can | Thi; configurable test columns"
         numeric(5,2) weight "Default: 10 attendance | 15 + 15 tests | 60 exam"
         numeric(5,2) max_score "Always 10"
@@ -204,18 +204,18 @@ erDiagram
     }
 
     GRADE {
-        uuid enrollment_id PK, FK
+        uuid enrollment_id PK
         uuid grade_component_id PK, FK
         numeric(5,2) score "0-10; lecturer manually enters all component scores"
-        uuid updated_by FK "LECTURER.user_id"
+        uuid updated_by "LECTURER.user_id"
         timestamptz updated_at
     }
 
 
     NOTIFICATION {
         uuid id PK
-        uuid sender_id FK
-        uuid course_class_id FK "NULL for non-class notifications"
+        uuid sender_id
+        uuid course_class_id "NULL for non-class notifications"
         notification_type type "CLASS | ACADEMIC | GENERAL"
         varchar(200) title
         text content
@@ -227,7 +227,7 @@ erDiagram
 
     NOTIFICATION_RECIPIENT {
         uuid notification_id PK, FK
-        uuid user_id PK, FK
+        uuid user_id PK
         timestamptz read_at "NULL until read"
     }
 

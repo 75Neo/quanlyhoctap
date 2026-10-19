@@ -11,11 +11,11 @@ from uuid import uuid4
 from app.core.config import app_config
 from app.core.database import create_database_engine
 from app.modules.auth.domain.entities import User
-from app.modules.auth.domain.enums import Role, UserStatus
+from app.modules.auth.domain.types import Role, UserStatus
+from app.modules.auth.infrastructure.adapters.security_password import hash_password
 from app.modules.auth.infrastructure.persistence.repositories import (
     SqlModelUserRepository,
 )
-from app.modules.auth.infrastructure.security.password import hash_password
 from pydantic import EmailStr, SecretStr, TypeAdapter, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.exc import SQLAlchemyError

@@ -1,6 +1,6 @@
 from typing import Never
 
-from app.modules.auth.application.dto import ListUsersResult
+from app.modules.auth.application.contracts import ListUsersResult
 from app.modules.auth.domain.repositories import UserRepository
 from app.shared.result import Ok, Result
 

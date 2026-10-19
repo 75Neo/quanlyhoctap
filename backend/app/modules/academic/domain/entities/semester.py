@@ -4,8 +4,8 @@ from dataclasses import dataclass, replace
 from datetime import date
 from typing import TYPE_CHECKING
 
-from app.modules.academic.domain.enums import SemesterStatus
-from app.modules.academic.domain.errors import CalendarRuleViolation
+from app.modules.academic.domain.entities.errors import CalendarRuleViolation
+from app.modules.academic.domain.types import SemesterStatus
 from app.shared.result import Err, Ok, Result
 
 if TYPE_CHECKING:

@@ -1,11 +1,11 @@
 import logging
 
-from app.modules.auth.application.dto import ChangePasswordRequest
-from app.modules.auth.application.errors import (
+from app.modules.auth.application.contracts import ChangePasswordRequest
+from app.modules.auth.application.use_cases.errors import (
     AuthenticationUnavailable,
     InvalidCredentials,
 )
-from app.modules.auth.application.ports import PasswordService, SessionStore
+from app.modules.auth.application.use_cases.ports import PasswordService, SessionStore
 from app.modules.auth.domain.entities import User
 from app.modules.auth.domain.repositories import UserRepository
 from app.shared.result import Err, Ok, Result

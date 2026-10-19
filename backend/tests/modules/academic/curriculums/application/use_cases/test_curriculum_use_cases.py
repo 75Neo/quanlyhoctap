@@ -1,15 +1,10 @@
 from unittest.mock import Mock
 
 import pytest
-from app.modules.academic.application.dto import (
+from app.modules.academic.application.contracts import (
     CreateCurriculumRequest,
     CurriculumCourseRequest,
     UpdateCurriculumRequest,
-)
-from app.modules.academic.application.errors import (
-    CurriculumCodeAlreadyExists,
-    CurriculumConflict,
-    CurriculumNotFound,
 )
 from app.modules.academic.application.use_cases import (
     AddCurriculumCourseUseCase,
@@ -21,12 +16,17 @@ from app.modules.academic.application.use_cases import (
     UpdateCurriculumCourseUseCase,
     UpdateCurriculumUseCase,
 )
-from app.modules.academic.domain.enums import CourseStatus, CurriculumStatus
+from app.modules.academic.application.use_cases.errors import (
+    CurriculumCodeAlreadyExists,
+    CurriculumConflict,
+    CurriculumNotFound,
+)
 from app.modules.academic.domain.repositories import (
     CourseRepository,
     CurriculumRepository,
     CurriculumStorageConflict,
 )
+from app.modules.academic.domain.types import CourseStatus, CurriculumStatus
 from tests.factories import (
     COURSE_ID,
     CURRICULUM_ID,

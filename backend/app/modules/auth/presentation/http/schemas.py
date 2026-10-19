@@ -10,7 +10,7 @@ from pydantic import (
     model_validator,
 )
 
-from app.modules.auth.domain.enums import Role, UserStatus
+from app.modules.auth.domain.types import Role, UserStatus
 
 
 class LoginBody(BaseModel):

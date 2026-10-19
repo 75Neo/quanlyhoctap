@@ -2,7 +2,7 @@ from typing import NoReturn
 
 from fastapi import HTTPException
 
-from app.modules.auth.application.errors import (
+from app.modules.auth.application.use_cases.errors import (
     AuthenticationUnavailable,
     AuthError,
     EmailAlreadyExists,

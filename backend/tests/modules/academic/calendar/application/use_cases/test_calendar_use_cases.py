@@ -2,15 +2,11 @@ from datetime import date
 from unittest.mock import Mock
 
 import pytest
-from app.modules.academic.application.dto import (
+from app.modules.academic.application.contracts import (
     CreateAcademicYearRequest,
     CreateSemesterRequest,
     UpdateAcademicYearRequest,
     UpdateSemesterRequest,
-)
-from app.modules.academic.application.errors import (
-    CalendarConflict,
-    CalendarNotFound,
 )
 from app.modules.academic.application.use_cases import (
     CreateAcademicYearUseCase,
@@ -20,14 +16,18 @@ from app.modules.academic.application.use_cases import (
     UpdateAcademicYearUseCase,
     UpdateSemesterUseCase,
 )
-from app.modules.academic.domain.enums import (
-    AcademicYearStatus,
-    SemesterStatus,
+from app.modules.academic.application.use_cases.errors import (
+    CalendarConflict,
+    CalendarNotFound,
 )
 from app.modules.academic.domain.repositories import (
     AcademicYearRepository,
     CalendarStorageConflict,
     SemesterRepository,
+)
+from app.modules.academic.domain.types import (
+    AcademicYearStatus,
+    SemesterStatus,
 )
 from tests.factories import SEMESTER_ID, YEAR_ID, make_semester, make_year
 from tests.helpers import expect_err, expect_ok

@@ -3,8 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 
-from app.modules.academic.domain.enums import CourseStatus
-from app.modules.academic.domain.errors import CourseRuleViolation
+from app.modules.academic.domain.entities.errors import CourseRuleViolation
+from app.modules.academic.domain.types import CourseStatus
 from app.shared.result import Err, Ok, Result
 
 

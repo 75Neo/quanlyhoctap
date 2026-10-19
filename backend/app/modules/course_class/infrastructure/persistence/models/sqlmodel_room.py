@@ -3,7 +3,7 @@ from uuid import UUID
 import sqlalchemy as sa
 from sqlmodel import Enum, Field, SQLModel
 
-from app.modules.course_class.domain.enums import RoomStatus
+from app.modules.course_class.domain.types import RoomStatus
 
 
 class SqlModelRoom(SQLModel, table=True):

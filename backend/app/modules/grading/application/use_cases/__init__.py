@@ -1,14 +1,26 @@
-from .create_grade import CreateGradeUseCase
-from .create_grade_component import CreateGradeComponentUseCase
-from .delete_grade import DeleteGradeUseCase
-from .delete_grade_component import DeleteGradeComponentUseCase
-from .finalize_grades import FinalizeGradesUseCase
-from .get_grade import GetGradeUseCase
-from .get_grade_component import GetGradeComponentUseCase
-from .list_grade_components import ListGradeComponentsUseCase
-from .list_grades import ListGradesUseCase
-from .update_grade import UpdateGradeUseCase
-from .update_grade_component import UpdateGradeComponentUseCase
+from app.modules.grading.application.use_cases.create_grade import CreateGradeUseCase
+from app.modules.grading.application.use_cases.create_grade_component import (
+    CreateGradeComponentUseCase,
+)
+from app.modules.grading.application.use_cases.delete_grade import DeleteGradeUseCase
+from app.modules.grading.application.use_cases.delete_grade_component import (
+    DeleteGradeComponentUseCase,
+)
+from app.modules.grading.application.use_cases.finalize_grades import (
+    FinalizeGradesUseCase,
+)
+from app.modules.grading.application.use_cases.get_grade import GetGradeUseCase
+from app.modules.grading.application.use_cases.get_grade_component import (
+    GetGradeComponentUseCase,
+)
+from app.modules.grading.application.use_cases.list_grade_components import (
+    ListGradeComponentsUseCase,
+)
+from app.modules.grading.application.use_cases.list_grades import ListGradesUseCase
+from app.modules.grading.application.use_cases.update_grade import UpdateGradeUseCase
+from app.modules.grading.application.use_cases.update_grade_component import (
+    UpdateGradeComponentUseCase,
+)
 
 __all__ = [
     "CreateGradeComponentUseCase",

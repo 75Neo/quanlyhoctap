@@ -1,11 +1,10 @@
 from unittest.mock import Mock
 
 import pytest
-from app.modules.academic.application.dto import (
+from app.modules.academic.application.contracts import (
     CreateCourseRequest,
     UpdateCourseRequest,
 )
-from app.modules.academic.application.errors import CourseConflict, CourseNotFound
 from app.modules.academic.application.use_cases import (
     AddCoursePrerequisiteUseCase,
     CreateCourseUseCase,
@@ -14,13 +13,17 @@ from app.modules.academic.application.use_cases import (
     UpdateCoursePrerequisiteUseCase,
     UpdateCourseUseCase,
 )
+from app.modules.academic.application.use_cases.errors import (
+    CourseConflict,
+    CourseNotFound,
+)
 from app.modules.academic.domain.entities import CoursePrerequisite
-from app.modules.academic.domain.enums import CourseStatus
 from app.modules.academic.domain.repositories import (
     CourseRepository,
     CourseStorageConflict,
     CourseUsageReader,
 )
+from app.modules.academic.domain.types import CourseStatus
 from tests.factories import COURSE_ID, OTHER_COURSE_ID, make_course
 from tests.helpers import expect_err, expect_ok
 

@@ -2,7 +2,7 @@ from dataclasses import replace
 from datetime import date
 
 import pytest
-from app.modules.academic.domain.enums import (
+from app.modules.academic.domain.types import (
     AcademicYearStatus,
     SemesterStatus,
 )

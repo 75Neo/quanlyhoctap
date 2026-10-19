@@ -1,6 +1,6 @@
 from .entities import Lecturer, Student, User
-from .enums import LecturerStatus, Role, StudentStatus, UserStatus
 from .repositories import LecturerRepository, StudentRepository, UserRepository
+from .types import LecturerStatus, Role, StudentStatus, UserStatus
 
 __all__ = [
     "Lecturer",

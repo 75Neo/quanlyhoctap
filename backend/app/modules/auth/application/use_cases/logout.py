@@ -1,6 +1,6 @@
 from app.core.sessions import token_hash
-from app.modules.auth.application.errors import AuthenticationUnavailable
-from app.modules.auth.application.ports import SessionStore
+from app.modules.auth.application.use_cases.errors import AuthenticationUnavailable
+from app.modules.auth.application.use_cases.ports import SessionStore
 from app.shared.result import Ok, Result
 
 

@@ -7,30 +7,28 @@ from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
-from app.modules.enrollment.application.use_cases.enrollments import (
+from app.modules.enrollment.application.use_cases import (
     CancelCourseRegistrationUseCase,
+    CloseRegistrationPeriodUseCase,
     CreateEnrollmentUseCase,
+    OpenRegistrationPeriodUseCase,
     RegisterCourseClassUseCase,
     UpdateEnrollmentUseCase,
-)
-from app.modules.enrollment.application.use_cases.periods import (
-    CloseRegistrationPeriodUseCase,
-    OpenRegistrationPeriodUseCase,
 )
 from app.modules.enrollment.domain.entities.enrollment import Enrollment
 from app.modules.enrollment.domain.entities.registration_period import (
     RegistrationPeriod,
-)
-from app.modules.enrollment.domain.enums import (
-    CourseResult,
-    EnrollmentStatus,
-    RegistrationPeriodStatus,
 )
 from app.modules.enrollment.domain.repositories.enrollment_repository import (
     EnrollmentRepository,
 )
 from app.modules.enrollment.domain.repositories.registration_period_repository import (
     RegistrationPeriodRepository,
+)
+from app.modules.enrollment.domain.types import (
+    CourseResult,
+    EnrollmentStatus,
+    RegistrationPeriodStatus,
 )
 from app.shared.resource_errors import (
     ResourceConflict,

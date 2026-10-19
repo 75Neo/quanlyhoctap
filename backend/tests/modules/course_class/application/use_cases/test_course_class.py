@@ -5,16 +5,16 @@ from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
-from app.modules.course_class.application.use_cases.classes import (
+from app.modules.course_class.application.use_cases import (
     CreateCourseClassUseCase,
     DeleteCourseClassUseCase,
     UpdateCourseClassUseCase,
 )
 from app.modules.course_class.domain.entities.course_class import CourseClass
-from app.modules.course_class.domain.enums import CourseClassStatus, GradingStatus
 from app.modules.course_class.domain.repositories.course_class_repository import (
     CourseClassRepository,
 )
+from app.modules.course_class.domain.types import CourseClassStatus, GradingStatus
 from app.shared.resource_errors import (
     ResourceConflict,
     ResourceNotFound,

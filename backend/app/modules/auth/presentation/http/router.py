@@ -6,23 +6,15 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlmodel import Session
 
-from app.modules.auth.application.dto import (
+from app.modules.auth.application.contracts import (
     ChangePasswordRequest,
     CreateUserRequest,
     LoginRequest,
     ResetUserPasswordRequest,
     UpdateUserRequest,
 )
-from app.modules.auth.domain.enums import Role
-from app.resources import (
-    LecturerProfileOperations,
-    ResourcesDependency,
-    StudentProfileOperations,
-    get_session,
-)
-from app.shared.resource_http import unwrap_resource
-
-from .dependencies import (
+from app.modules.auth.domain.types import Role
+from app.modules.auth.presentation.http import (
     SESSION_COOKIE_NAME,
     ChangePasswordDependency,
     CreateUserDependency,
@@ -38,6 +30,14 @@ from .dependencies import (
     require_roles,
     verify_request_origin,
 )
+from app.resources import (
+    LecturerProfileOperations,
+    ResourcesDependency,
+    StudentProfileOperations,
+    get_session,
+)
+from app.shared.resource_http import unwrap_resource
+
 from .errors import unwrap_result
 from .profile_schemas import (
     CreateLecturerProfileBody,

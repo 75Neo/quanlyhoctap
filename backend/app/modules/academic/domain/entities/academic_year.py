@@ -4,12 +4,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 
+from app.modules.academic.domain.entities.errors import CalendarRuleViolation
 from app.modules.academic.domain.entities.semester import Semester
-from app.modules.academic.domain.enums import (
+from app.modules.academic.domain.types import (
     AcademicYearStatus,
     SemesterStatus,
 )
-from app.modules.academic.domain.errors import CalendarRuleViolation
 from app.shared.result import Err, Ok, Result
 
 

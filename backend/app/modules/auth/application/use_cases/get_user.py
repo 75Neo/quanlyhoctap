@@ -1,4 +1,4 @@
-from app.modules.auth.application.errors import UserNotFound
+from app.modules.auth.application.use_cases.errors import UserNotFound
 from app.modules.auth.domain.entities import User
 from app.modules.auth.domain.repositories import UserRepository
 from app.shared.result import Err, Ok, Result

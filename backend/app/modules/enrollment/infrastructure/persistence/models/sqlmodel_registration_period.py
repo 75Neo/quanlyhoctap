@@ -4,7 +4,7 @@ from uuid import UUID
 import sqlalchemy as sa
 from sqlmodel import Enum, Field, SQLModel
 
-from app.modules.enrollment.domain.enums import RegistrationPeriodStatus
+from app.modules.enrollment.domain.types import RegistrationPeriodStatus
 
 
 class SqlModelRegistrationPeriod(SQLModel, table=True):

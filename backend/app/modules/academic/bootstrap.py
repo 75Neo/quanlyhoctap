@@ -2,17 +2,17 @@
 
 from sqlmodel import Session
 
-from app.modules.auth.infrastructure.persistence.repositories import (
-    SqlModelStudentRepository,
+from app.modules.auth.bootstrap import (
+    build_student_curriculum_usage_use_case,
 )
-from app.modules.course_class.infrastructure.dependency_queries import (
+from app.modules.course_class.infrastructure.adapters.dependency_queries import (
     SqlModelCourseClassDependencies,
 )
-from app.modules.enrollment.infrastructure.registration_dependency_queries import (
+from app.modules.enrollment.infrastructure.adapters.registration_dependency_queries import (
     SqlModelRegistrationDependencies,
 )
 
-from .application.operations import (
+from .application.contracts.operations import (
     AcademicCalendarUseCases,
     CourseUseCases,
     CurriculumUseCases,
@@ -47,7 +47,7 @@ from .application.use_cases import (
     UpdateCurriculumUseCase,
     UpdateSemesterUseCase,
 )
-from .infrastructure.dependency_queries import SqlModelCourseDependencies
+from .infrastructure.adapters.dependency_queries import SqlModelCourseDependencies
 from .infrastructure.persistence.repositories import (
     SqlModelAcademicYearRepository,
     SqlModelCourseRepository,
@@ -65,7 +65,7 @@ def build_curriculum_use_cases(session: Session) -> CurriculumUseCases:
         list_curriculums=ListCurriculumsUseCase(curriculums),
         update_curriculum=UpdateCurriculumUseCase(curriculums, courses),
         delete_curriculum=DeleteCurriculumUseCase(
-            curriculums, SqlModelStudentRepository(session)
+            curriculums, build_student_curriculum_usage_use_case(session)
         ),
         list_courses=ListCurriculumCoursesUseCase(curriculums),
         add_course=AddCurriculumCourseUseCase(curriculums, courses),
