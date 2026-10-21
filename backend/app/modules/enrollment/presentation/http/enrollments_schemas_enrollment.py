@@ -39,6 +39,13 @@ class EnrollmentResponse(BaseModel):
     final_score: Decimal | None
     letter_grade: str | None
     result: CourseResult | None
+    class_code: str | None = None
+    course_id: str | None = None
+    course_code: str | None = None
+    course_name: str | None = None
+    credits: int | None = None
+    semester_id: str | None = None
+    lecturers: list[dict[str, str]] | None = None
 
 
 class EnrollmentListResponse(BaseModel):

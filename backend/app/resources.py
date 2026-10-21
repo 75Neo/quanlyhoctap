@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Annotated, TypedDict
 
 from fastapi import Depends, Request
+from redis import Redis
 from sqlalchemy.engine import Engine
 from sqlmodel import Session
 
@@ -37,12 +38,14 @@ from app.modules.grading.application.contracts.operations import (
     GradeComponentOperations,
     GradeOperations,
 )
+from app.modules.notification.application import NotificationService
 
 
 @dataclass(frozen=True, slots=True)
 class AppResources:
     config: AppConfig
     database_engine: Engine
+    redis_client: Redis
     room_use_cases: Callable[[Session], RoomOperations]
     course_class_use_cases: Callable[[Session], CourseClassOperations]
     teaching_assignment_use_cases: Callable[[Session], TeachingAssignmentOperations]
@@ -55,6 +58,7 @@ class AppResources:
     attendance_use_cases: Callable[[Session], AttendanceOperations]
     grade_component_use_cases: Callable[[Session], GradeComponentOperations]
     grade_use_cases: Callable[[Session], GradeOperations]
+    notification_use_cases: Callable[[Session], NotificationService]
     student_profile_use_cases: Callable[[Session], StudentProfileOperations]
     lecturer_profile_use_cases: Callable[[Session], LecturerProfileOperations]
     auth_use_cases: Callable[[Session], AuthUseCases]

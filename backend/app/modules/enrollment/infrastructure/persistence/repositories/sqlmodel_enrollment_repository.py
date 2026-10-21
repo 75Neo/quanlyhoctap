@@ -49,6 +49,28 @@ class SqlModelEnrollmentRepository(EnrollmentRepository):
             select(func.count()).select_from(SqlModelEnrollment)
         ).one()
 
+    def list_student_page(
+        self, student_id: str, page: int, limit: int
+    ) -> list[Enrollment]:
+        rows = self.session.exec(
+            select(SqlModelEnrollment)
+            .where(SqlModelEnrollment.student_id == UUID(student_id))
+            .order_by(
+                col(SqlModelEnrollment.registered_at).desc(),
+                col(SqlModelEnrollment.id),
+            )
+            .offset((page - 1) * limit)
+            .limit(limit)
+        ).all()
+        return [SqlModelEnrollmentMapper.to_domain(row) for row in rows]
+
+    def count_student(self, student_id: str) -> int:
+        return self.session.exec(
+            select(func.count())
+            .select_from(SqlModelEnrollment)
+            .where(SqlModelEnrollment.student_id == UUID(student_id))
+        ).one()
+
     def add(self, entity: Enrollment) -> Enrollment:
         row = SqlModelEnrollmentMapper.to_model(entity)
         self.session.add(row)

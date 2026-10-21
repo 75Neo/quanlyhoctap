@@ -70,6 +70,18 @@ from app.modules.grading.bootstrap import (
     build_grade_use_cases,
 )
 from app.modules.grading.presentation.http import grade_component_router, grade_router
+from app.modules.grading.presentation.http.import_router import import_router
+from app.modules.notification.bootstrap import build_notification_service
+from app.modules.notification.presentation.http import notification_router
+from app.modules.notification.presentation.http.router import (
+    NotificationError,
+    notification_error_handler,
+)
+from app.modules.student_portal.presentation.http.router import (
+    lecturer_schedule_router,
+    roster_export_router,
+    student_portal_router,
+)
 from app.resources import (
     AppResources,
     LifespanState,
@@ -91,6 +103,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                 "resources": AppResources(
                     config=settings,
                     database_engine=engine,
+                    redis_client=redis_client,
                     room_use_cases=build_room_use_cases,
                     course_class_use_cases=lambda session: build_course_class_use_cases(
                         session,
@@ -124,6 +137,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                     ),
                     grade_component_use_cases=build_grade_component_use_cases,
                     grade_use_cases=build_grade_use_cases,
+                    notification_use_cases=build_notification_service,
                     student_profile_use_cases=lambda session: (
                         build_student_profile_use_cases(
                             session, build_curriculum_use_cases(session).get_curriculum
@@ -173,6 +187,12 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     application.include_router(attendance_router)
     application.include_router(grade_component_router)
     application.include_router(grade_router)
+    application.include_router(import_router)
+    application.include_router(notification_router)
+    application.include_router(student_portal_router)
+    application.include_router(lecturer_schedule_router)
+    application.include_router(roster_export_router)
+    application.add_exception_handler(NotificationError, notification_error_handler)
     return application
 
 

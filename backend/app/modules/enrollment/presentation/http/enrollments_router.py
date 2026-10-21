@@ -14,12 +14,15 @@ from app.modules.auth.presentation.http import (
     require_roles,
     verify_request_origin,
 )
+from app.modules.enrollment.domain.types import EnrollmentStatus
 from app.modules.enrollment.presentation.http.enrollments_schemas_enrollment import (
     CreateEnrollmentBody,
     EnrollmentListResponse,
     EnrollmentResponse,
     UpdateEnrollmentBody,
 )
+from app.modules.student_portal.application.service import StudentPortalService
+from app.modules.student_portal.infrastructure.queries import StudentPortalQueries
 from app.resources import EnrollmentOperations, ResourcesDependency, get_session
 from app.shared.resource_http import unwrap_resource
 
@@ -44,6 +47,29 @@ student_enrollment_router = APIRouter(
 class StudentRegistrationBody(BaseModel):
     course_class_id: UUID
     registration_period_id: UUID
+
+
+@student_enrollment_router.get("", response_model=EnrollmentListResponse)
+def list_my_enrollments(
+    user: CurrentUser,
+    session: Annotated[Session, Depends(get_session)],
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=20, ge=1, le=100),
+    semester_id: UUID | None = None,
+    status: EnrollmentStatus | None = None,
+) -> EnrollmentListResponse:
+    items = StudentPortalService(StudentPortalQueries(session)).enrollments(
+        user.id, semester_id, status.value if status else None
+    )
+    return EnrollmentListResponse(
+        items=[
+            EnrollmentResponse.model_validate(item)
+            for item in items[(page - 1) * limit : page * limit]
+        ],
+        page=page,
+        limit=limit,
+        total=len(items),
+    )
 
 
 def get_enrollment_service(
