@@ -40,6 +40,16 @@ class ProfileRoleConflict:
     pass
 
 
+@dataclass(frozen=True, slots=True)
+class PasswordRecoveryConflict:
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class InvalidRecoveryToken:
+    pass
+
+
 type AuthError = (
     InvalidCredentials
     | InvalidSession
@@ -50,4 +60,6 @@ type AuthError = (
     | PasswordUpdateConflict
     | SelfUpdateForbidden
     | ProfileRoleConflict
+    | PasswordRecoveryConflict
+    | InvalidRecoveryToken
 )

@@ -23,6 +23,9 @@ from app.modules.auth.application.use_cases import (
     UpdateStudentProfileUseCase,
     UpdateUserUseCase,
 )
+from app.modules.auth.application.use_cases.password_recovery import (
+    PasswordRecoveryUseCases,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,4 +56,5 @@ class AuthUseCases:
     list_users: ListUsersUseCase
     logout: LogoutUseCase
     reset_user_password: ResetUserPasswordUseCase
+    password_recovery: PasswordRecoveryUseCases
     update_user: UpdateUserUseCase

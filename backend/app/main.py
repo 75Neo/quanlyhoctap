@@ -35,6 +35,7 @@ from app.modules.auth.presentation.http import (
     lecturer_router,
     student_router,
 )
+from app.modules.auth.presentation.http.recovery_router import recovery_router
 from app.modules.course_class.bootstrap import (
     build_attendance_use_cases,
     build_class_schedule_use_cases,
@@ -152,6 +153,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     application.include_router(auth_router)
+    application.include_router(recovery_router)
     application.include_router(curriculum_router)
     application.include_router(academic_year_router)
     application.include_router(semester_router)

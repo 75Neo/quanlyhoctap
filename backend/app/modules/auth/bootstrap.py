@@ -33,9 +33,15 @@ from app.modules.auth.application.use_cases import (
     UpdateStudentProfileUseCase,
     UpdateUserUseCase,
 )
+from app.modules.auth.application.use_cases.password_recovery import (
+    PasswordRecoveryUseCases,
+)
 from app.modules.auth.infrastructure.adapters import (
     Argon2PasswordService,
     RedisSessionStore,
+)
+from app.modules.auth.infrastructure.adapters.recovery_redis_store import (
+    RedisRecoveryStore,
 )
 from app.modules.auth.infrastructure.adapters.reference_validation import (
     can_change_user_role,
@@ -87,6 +93,9 @@ def build_auth_use_cases(
         list_users=ListUsersUseCase(users),
         logout=LogoutUseCase(sessions),
         reset_user_password=ResetUserPasswordUseCase(users, sessions, passwords),
+        password_recovery=PasswordRecoveryUseCases(
+            users, sessions, passwords, RedisRecoveryStore(sessions.client)
+        ),
         update_user=UpdateUserUseCase(
             users,
             lambda user_id, role: can_change_user_role(session, user_id, role),

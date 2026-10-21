@@ -52,6 +52,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/admin/password-recovery': RouteRecordInfo<
+      '/admin/password-recovery',
+      '/admin/password-recovery',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/change-password': RouteRecordInfo<
       '/change-password',
       '/change-password',
@@ -76,6 +83,13 @@ declare module 'vue-router/auto-routes' {
     '/login': RouteRecordInfo<
       '/login',
       '/login',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/reset-password': RouteRecordInfo<
+      '/reset-password',
+      '/reset-password',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -117,6 +131,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/admin/password-recovery.vue': {
+      routes:
+        | '/admin/password-recovery'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/change-password.vue': {
       routes:
         | '/change-password'
@@ -144,6 +166,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/login.vue': {
       routes:
         | '/login'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/reset-password.vue': {
+      routes:
+        | '/reset-password'
       views:
         | never
       pathParamNames:

@@ -17,6 +17,7 @@ const router = createRouter({
  * `meta.roles` narrows it further; the API enforces the same rule.
  */
 router.beforeEach(async (to) => {
+  if (to.path === "/reset-password") return true;
   const session = useSessionStore();
   if (!session.restored) await session.restore();
 

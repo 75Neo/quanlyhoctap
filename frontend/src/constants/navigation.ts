@@ -10,6 +10,7 @@ import {
   DoorOpen,
   GraduationCap,
   LayoutDashboard,
+  KeyRound,
   Library,
   PenLine,
   Send,
@@ -104,7 +105,10 @@ const NAVIGATION: Record<Role, NavGroup[]> = {
     { items: [dashboard] },
     {
       title: "Quản trị",
-      items: [{ title: "Tài khoản", to: "/admin/accounts", icon: UserCog }],
+      items: [
+        { title: "Tài khoản", to: "/admin/accounts", icon: UserCog },
+        { title: "Khôi phục mật khẩu", to: "/admin/password-recovery", icon: KeyRound },
+      ],
     },
     notificationGroup("Gửi thông báo chung"),
   ],

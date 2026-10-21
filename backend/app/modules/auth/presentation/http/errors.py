@@ -7,7 +7,9 @@ from app.modules.auth.application.use_cases.errors import (
     AuthError,
     EmailAlreadyExists,
     InvalidCredentials,
+    InvalidRecoveryToken,
     InvalidSession,
+    PasswordRecoveryConflict,
     PasswordUpdateConflict,
     PermissionDenied,
     ProfileRoleConflict,
@@ -44,6 +46,16 @@ def _raise_http_error(error: AuthError) -> NoReturn:
             raise HTTPException(status_code=404, detail="User not found")
         case PasswordUpdateConflict():
             raise HTTPException(status_code=409, detail="Password could not be updated")
+        case PasswordRecoveryConflict():
+            raise HTTPException(
+                status_code=409, detail="Recovery request is no longer pending or valid"
+            )
+        case InvalidRecoveryToken():
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid, expired, or already used recovery link",
+                headers={"Cache-Control": "no-store"},
+            )
         case SelfUpdateForbidden():
             raise HTTPException(
                 status_code=403,
