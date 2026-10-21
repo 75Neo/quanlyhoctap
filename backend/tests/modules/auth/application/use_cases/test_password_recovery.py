@@ -3,7 +3,6 @@ from datetime import UTC, datetime
 from unittest.mock import Mock
 
 import pytest
-
 from app.modules.auth.application.use_cases.errors import (
     AuthenticationUnavailable,
     InvalidRecoveryToken,

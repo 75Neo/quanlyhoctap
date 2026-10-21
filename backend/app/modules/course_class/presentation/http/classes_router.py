@@ -12,6 +12,7 @@ from app.modules.auth.presentation.http import (
     require_roles,
     verify_request_origin,
 )
+from app.modules.course_class.domain.types import CourseClassStatus
 from app.modules.course_class.presentation.http.classes_schemas_course_class import (
     CourseClassListResponse,
     CourseClassResponse,
@@ -70,8 +71,19 @@ def list_course_class(
     service: CourseClassDependency,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    course_id: UUID | None = None,
+    semester_id: UUID | None = None,
+    status: CourseClassStatus | None = None,
+    search: str | None = Query(default=None, min_length=1, max_length=100),
 ) -> CourseClassListResponse:
-    items, total = service.list_page.execute(page, limit)
+    items, total = service.list_page.execute(
+        page,
+        limit,
+        course_id=str(course_id) if course_id else None,
+        semester_id=str(semester_id) if semester_id else None,
+        status=status.value if status else None,
+        search=search,
+    )
     return CourseClassListResponse(
         items=[CourseClassResponse.model_validate(item) for item in items],
         page=page,

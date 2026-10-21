@@ -3,7 +3,6 @@ from datetime import UTC, datetime
 from unittest.mock import Mock
 
 import pytest
-
 from app.modules.auth.domain.types import Role
 from app.modules.notification.application.service import (
     NotificationConflict,

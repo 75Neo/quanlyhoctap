@@ -75,3 +75,10 @@ class CalendarEvent(BaseModel):
     kind: str
     topic: str | None = None
     exam_type: str | None = None
+
+
+class ClassRosterStudent(BaseModel):
+    student_code: str
+    full_name: str
+    email: str
+    status: str

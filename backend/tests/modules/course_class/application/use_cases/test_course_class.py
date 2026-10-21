@@ -8,6 +8,7 @@ import pytest
 from app.modules.course_class.application.use_cases import (
     CreateCourseClassUseCase,
     DeleteCourseClassUseCase,
+    ListCourseClassesUseCase,
     UpdateCourseClassUseCase,
 )
 from app.modules.course_class.domain.entities.course_class import CourseClass
@@ -88,6 +89,84 @@ def test_create_class_rejects_reference_validation_error(classes: Mock) -> None:
     )
     assert error == ResourceConflict("semester missing")
     classes.add.assert_not_called()
+
+
+def test_create_class_with_schedules_passes_new_class_id_to_repository(
+    classes: Mock,
+) -> None:
+    classes.add_with_schedules.side_effect = lambda entity, schedules: entity
+    created = expect_ok(
+        CreateCourseClassUseCase(classes).execute(
+            {
+                "course_id": COURSE,
+                "semester_id": SEMESTER,
+                "class_code": "CS02",
+                "capacity": 40,
+                "status": CourseClassStatus.DRAFT,
+                "schedules": [
+                    {
+                        "room_id": UUID(LECTURER),
+                        "day_of_week": 1,
+                        "start_period_no": 1,
+                        "end_period_no": 2,
+                        "start_date": NOW.date(),
+                        "end_date": NOW.date(),
+                    }
+                ],
+            }
+        )
+    )
+    entity, schedules = classes.add_with_schedules.call_args.args
+    assert created == entity
+    assert len(schedules) == 1
+    assert schedules[0].course_class_id == created.id
+    assert schedules[0].room_id == LECTURER
+    classes.add.assert_not_called()
+
+
+def test_create_class_maps_schedule_validation_error(classes: Mock) -> None:
+    classes.add_with_schedules.side_effect = ValueError("Schedule conflict")
+    error = expect_err(
+        CreateCourseClassUseCase(classes).execute(
+            {
+                "course_id": COURSE,
+                "semester_id": SEMESTER,
+                "class_code": "CS03",
+                "capacity": 40,
+                "status": CourseClassStatus.DRAFT,
+                "schedules": [
+                    {
+                        "room_id": LECTURER,
+                        "day_of_week": 1,
+                        "start_period_no": 1,
+                        "end_period_no": 2,
+                        "start_date": NOW.date(),
+                        "end_date": NOW.date(),
+                    }
+                ],
+            }
+        )
+    )
+    assert error == ResourceConflict("Schedule conflict")
+
+
+def test_list_course_classes_applies_the_same_filters_to_items_and_count(
+    classes: Mock,
+) -> None:
+    classes.list_page.return_value = [_course_class()]
+    classes.count.return_value = 1
+    items, total = ListCourseClassesUseCase(classes).execute(
+        1, 20, COURSE, SEMESTER, "CLOSED", "cs0"
+    )
+    assert len(items) == 1 and total == 1
+    expected = {
+        "course_id": COURSE,
+        "semester_id": SEMESTER,
+        "status": "CLOSED",
+        "search": "cs0",
+    }
+    classes.list_page.assert_called_once_with(1, 20, **expected)
+    classes.count.assert_called_once_with(**expected)
 
 
 def test_update_class_allows_capacity_change_before_finalization(classes: Mock) -> None:

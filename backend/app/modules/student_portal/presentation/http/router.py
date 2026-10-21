@@ -25,6 +25,7 @@ from app.modules.student_portal.infrastructure.queries import StudentPortalQueri
 from app.modules.student_portal.presentation.http.schemas import (
     AcademicSummary,
     CalendarEvent,
+    ClassRosterStudent,
     CurriculumCourseProgress,
     CurriculumProgress,
     EnrollmentSummary,
@@ -196,16 +197,31 @@ def my_teaching_schedule(
     ]
 
 
-@roster_export_router.get("/{course_class_id}/students/export", response_class=Response)
-def export_class_roster(course_class_id: UUID, user: CurrentUser, db: Db) -> Response:
+def _class_roster(course_class_id: UUID, user: CurrentUser, db: Db) -> list[dict]:
     try:
-        rows = StudentPortalQueries(db).roster(
+        return StudentPortalQueries(db).roster(
             course_class_id, user.id, user.role in (Role.ADMIN, Role.ACADEMIC_AFFAIRS)
         )
     except LookupError as error:
         raise _not_found(error) from error
     except PermissionError as error:
         raise HTTPException(status_code=403, detail=str(error)) from error
+
+
+@roster_export_router.get("/{course_class_id}/students", response_model=list[ClassRosterStudent])
+def get_class_roster(
+    course_class_id: UUID, user: CurrentUser, db: Db, response: Response
+) -> list[ClassRosterStudent]:
+    response.headers["Cache-Control"] = "no-store"
+    return [
+        ClassRosterStudent.model_validate(row)
+        for row in _class_roster(course_class_id, user, db)
+    ]
+
+
+@roster_export_router.get("/{course_class_id}/students/export", response_class=Response)
+def export_class_roster(course_class_id: UUID, user: CurrentUser, db: Db) -> Response:
+    rows = _class_roster(course_class_id, user, db)
     output = StringIO()
     writer = csv.writer(output)
     writer.writerow(["STT", "MSSV", "Họ tên", "Email", "Trạng thái đăng ký"])

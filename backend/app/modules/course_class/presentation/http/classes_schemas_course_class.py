@@ -1,9 +1,18 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.modules.course_class.domain.types import CourseClassStatus, GradingStatus
+
+
+class CreateCourseClassScheduleBody(BaseModel):
+    room_id: UUID
+    day_of_week: int = Field(ge=1, le=7)
+    start_period_no: int = Field(ge=1, le=32767)
+    end_period_no: int = Field(ge=1, le=32767)
+    start_date: date
+    end_date: date
 
 
 class CreateCourseClassBody(BaseModel):
@@ -12,6 +21,7 @@ class CreateCourseClassBody(BaseModel):
     class_code: str = Field(max_length=30, min_length=1)
     capacity: int = Field(ge=1, le=32767)
     status: CourseClassStatus = Field(default=CourseClassStatus.DRAFT)
+    schedules: list[CreateCourseClassScheduleBody] = Field(default_factory=list)
 
 
 class UpdateCourseClassBody(BaseModel):

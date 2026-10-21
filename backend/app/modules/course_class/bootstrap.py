@@ -151,6 +151,7 @@ def build_course_class_use_cases(
         session,
         stage_defaults=stage_default_components,
         remove_components=remove_class_components,
+        validate_schedule=validate_class_schedule,
     )
     classes = SqlModelCourseClassDependencies(session)
     schedule = SqlModelScheduleDependencies(session)

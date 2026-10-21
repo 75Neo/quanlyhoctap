@@ -4,7 +4,6 @@ from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
-
 from app.modules.course_class.domain.types import CourseClassStatus, GradingStatus
 from app.modules.course_class.infrastructure.persistence.models.sqlmodel_course_class import (
     SqlModelCourseClass,

@@ -2,7 +2,6 @@ from decimal import Decimal
 from unittest.mock import Mock
 
 import pytest
-
 from app.modules.student_portal.application.service import StudentPortalService
 
 
