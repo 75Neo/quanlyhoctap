@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Check, ClipboardCopy, KeyRound, RefreshCcw, X } from "@lucide/vue";
-import { ref, watch } from "vue";
+import { useMutation, useQuery, useQueryCache } from "@pinia/colada";
+import { computed, ref } from "vue";
 import { api } from "@/api/client";
-import { assertOk, describeFailure } from "@/api/errors";
+import { ApiError, assertOk, describeFailure } from "@/api/errors";
 import EmptyState from "@/components/EmptyState.vue";
 import ErrorState from "@/components/ErrorState.vue";
 import PageHeader from "@/components/PageHeader.vue";
@@ -27,94 +28,112 @@ const headers = [
   { title: "Xử lý", key: "actions", sortable: false, align: "end" as const },
 ];
 
-const items = ref<Ticket[]>([]);
-const total = ref(0);
 const page = ref(1);
 const limit = ref(20);
 const filter = ref<Status | "">("PENDING");
-const loading = ref(false);
-const processing = ref(false);
-const failure = ref<string | null>(null);
+const queryCache = useQueryCache();
+const {
+  data: tickets,
+  error: queryError,
+  isLoading: loading,
+  refetch,
+} = useQuery({
+  key: () => ["admin", "recovery", filter.value, page.value, limit.value],
+  staleTime: 15_000,
+  query: async () => {
+    const { data, response } = await api.GET("/auth/password-recovery-requests", {
+      params: {
+        query: { page: page.value, limit: limit.value, status: filter.value || undefined },
+      },
+    });
+    assertOk(response);
+    if (!data) throw new ApiError("Không nhận được danh sách yêu cầu.", response.status);
+    return data;
+  },
+});
+const items = computed<Ticket[]>(() => tickets.value?.items ?? []);
+const total = computed(() => tickets.value?.total ?? 0);
+const actionError = ref<string | null>(null);
+const failure = computed(
+  () => actionError.value ?? (queryError.value ? describeFailure(queryError.value) : null),
+);
 const notice = ref("");
 const confirmation = ref<Ticket | null>(null);
 const issuedUrl = ref("");
 const issuedTicket = ref<Ticket | null>(null);
-
-async function load() {
-  loading.value = true;
-  failure.value = null;
-  try {
-    const { data, response } = await api.GET("/auth/password-recovery-requests", {
-      params: { query: { page: page.value, limit: limit.value, status: filter.value || undefined } },
+const { mutateAsync: approveRequest, isLoading: approving } = useMutation({
+  mutation: async (id: string) => {
+    const { data, response } = await api.POST(
+      "/auth/password-recovery-requests/{request_id}/approve",
+      {
+        params: { path: { request_id: id } },
+      },
+    );
+    assertOk(response);
+    if (!data) throw new ApiError("Máy chủ không trả về liên kết khôi phục.", response.status);
+    // This single-use secret must never enter Pinia Colada's mutation cache.
+    issuedUrl.value = data.reset_url;
+    return data.request;
+  },
+  onSuccess: () => {
+    // A failed list refresh must not turn a completed action into a failed mutation.
+    void queryCache.invalidateQueries({ key: ["admin", "recovery"] }).catch(() => {});
+  },
+});
+const { mutateAsync: rejectRequest, isLoading: rejecting } = useMutation({
+  mutation: async (id: string) => {
+    const { response } = await api.POST("/auth/password-recovery-requests/{request_id}/reject", {
+      params: { path: { request_id: id } },
     });
     assertOk(response);
-    items.value = data?.items ?? [];
-    total.value = data?.total ?? 0;
-  } catch (error) {
-    failure.value = describeFailure(error);
-    items.value = [];
-    total.value = 0;
-  } finally {
-    loading.value = false;
-  }
-}
-
-watch([page, limit, filter], load, { immediate: true });
+  },
+  onSuccess: () => {
+    void queryCache.invalidateQueries({ key: ["admin", "recovery"] }).catch(() => {});
+  },
+});
+const { mutateAsync: recordSent, isLoading: recording } = useMutation({
+  mutation: async (id: string) => {
+    const { response } = await api.POST("/auth/password-recovery-requests/{request_id}/mark-sent", {
+      params: { path: { request_id: id } },
+    });
+    assertOk(response);
+  },
+  onSuccess: () => {
+    void queryCache.invalidateQueries({ key: ["admin", "recovery"] }).catch(() => {});
+  },
+});
+const processing = computed(() => approving.value || rejecting.value || recording.value);
 
 async function approve() {
   if (!confirmation.value) return;
-  processing.value = true;
-  failure.value = null;
+  actionError.value = null;
   try {
-    const { data, response } = await api.POST("/auth/password-recovery-requests/{request_id}/approve", {
-      params: { path: { request_id: confirmation.value.id } },
-    });
-    assertOk(response);
-    if (!data) throw new Error("No link returned");
-    issuedUrl.value = data.reset_url;
-    issuedTicket.value = data.request;
+    issuedTicket.value = await approveRequest(confirmation.value.id);
     confirmation.value = null;
-    await load();
   } catch (error) {
-    failure.value = describeFailure(error);
-  } finally {
-    processing.value = false;
+    actionError.value = describeFailure(error);
   }
 }
 
 async function reject(ticket: Ticket) {
-  processing.value = true;
-  failure.value = null;
+  actionError.value = null;
   try {
-    const { response } = await api.POST("/auth/password-recovery-requests/{request_id}/reject", {
-      params: { path: { request_id: ticket.id } },
-    });
-    assertOk(response);
+    await rejectRequest(ticket.id);
     notice.value = "Đã từ chối yêu cầu.";
-    await load();
   } catch (error) {
-    failure.value = describeFailure(error);
-  } finally {
-    processing.value = false;
+    actionError.value = describeFailure(error);
   }
 }
 
 async function markSent(ticket: Ticket) {
-  processing.value = true;
-  failure.value = null;
+  actionError.value = null;
   try {
-    const { response } = await api.POST("/auth/password-recovery-requests/{request_id}/mark-sent", {
-      params: { path: { request_id: ticket.id } },
-    });
-    assertOk(response);
+    await recordSent(ticket.id);
     notice.value = "Đã ghi nhận việc gửi email.";
     issuedUrl.value = "";
     issuedTicket.value = null;
-    await load();
   } catch (error) {
-    failure.value = describeFailure(error);
-  } finally {
-    processing.value = false;
+    actionError.value = describeFailure(error);
   }
 }
 
@@ -140,21 +159,39 @@ function closeLink() {
       description="Xác minh danh tính người yêu cầu trước khi cấp link. Gửi thủ công qua email chính thức của trường."
     >
       <template #actions>
-        <v-btn :prepend-icon="RefreshCcw" variant="tonal" @click="load">Làm mới</v-btn>
+        <v-btn :prepend-icon="RefreshCcw" variant="tonal" :loading="loading" @click="refetch()"
+          >Làm mới</v-btn
+        >
       </template>
     </PageHeader>
 
     <v-alert v-if="failure" class="mb-4" type="error" variant="tonal">{{ failure }}</v-alert>
-    <v-alert v-if="notice" class="mb-4" type="info" variant="tonal" closable @click:close="notice = ''">
+    <v-alert
+      v-if="notice"
+      class="mb-4"
+      type="info"
+      variant="tonal"
+      closable
+      @click:close="notice = ''"
+    >
       {{ notice }}
     </v-alert>
 
-    <v-card>
-      <div class="px-4 pt-4 max-w-xs">
+    <v-card class="data-panel">
+      <div class="panel-toolbar flex-wrap gap-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="panel-toolbar-icon"><KeyRound :size="18" :stroke-width="1.7" /></span>
+          <div>
+            <p class="panel-toolbar-title">Danh sách yêu cầu</p>
+            <p class="panel-toolbar-subtitle">{{ total }} yêu cầu phù hợp</p>
+          </div>
+        </div>
         <v-select
           v-model="filter"
+          class="w-full sm:max-w-56"
           density="comfortable"
           label="Lọc trạng thái"
+          hide-details
           :items="[
             { title: 'Chờ duyệt', value: 'PENDING' },
             { title: 'Đã cấp link', value: 'ISSUED' },
@@ -179,13 +216,30 @@ function closeLink() {
           <span class="whitespace-nowrap">{{ dateFormat.format(new Date(item.created_at)) }}</span>
         </template>
         <template #item.status="{ item }">
-          <v-chip size="small" label variant="tonal">{{ statusLabels[item.status as Status] }}</v-chip>
+          <v-chip size="small" label variant="tonal">{{
+            statusLabels[item.status as Status]
+          }}</v-chip>
           <span v-if="item.sent_at" class="ml-2 text-xs text-ink-soft">Đã gửi</span>
         </template>
         <template #item.actions="{ item }">
           <template v-if="item.status === 'PENDING'">
-            <v-btn :disabled="processing" :prepend-icon="Check" color="primary" size="small" variant="tonal" @click="confirmation = item">Duyệt</v-btn>
-            <v-btn :disabled="processing" :icon="X" size="small" variant="text" :aria-label="`Từ chối ${item.email}`" @click="reject(item)" />
+            <v-btn
+              :disabled="processing"
+              :prepend-icon="Check"
+              color="primary"
+              size="small"
+              variant="tonal"
+              @click="confirmation = item"
+              >Duyệt</v-btn
+            >
+            <v-btn
+              :disabled="processing"
+              :icon="X"
+              size="small"
+              variant="text"
+              :aria-label="`Từ chối ${item.email}`"
+              @click="reject(item)"
+            />
           </template>
           <v-btn
             v-else-if="item.status === 'ISSUED' && !item.sent_at"
@@ -193,21 +247,36 @@ function closeLink() {
             size="small"
             variant="text"
             @click="markSent(item)"
-          >Đánh dấu đã gửi</v-btn>
+            >Đánh dấu đã gửi</v-btn
+          >
         </template>
         <template #no-data>
-          <ErrorState v-if="failure" :title="failure" description="Không thể tải danh sách." @retry="load" />
-          <EmptyState v-else :icon="KeyRound" title="Không có yêu cầu" description="Chưa có yêu cầu nào thuộc trạng thái đã chọn." />
+          <ErrorState
+            v-if="failure"
+            :title="failure"
+            description="Không thể tải danh sách."
+            @retry="refetch()"
+          />
+          <EmptyState
+            v-else
+            :icon="KeyRound"
+            title="Không có yêu cầu"
+            description="Chưa có yêu cầu nào thuộc trạng thái đã chọn."
+          />
         </template>
       </v-data-table-server>
     </v-card>
 
-    <v-dialog :model-value="Boolean(confirmation)" max-width="480" @update:model-value="confirmation = null">
+    <v-dialog
+      :model-value="Boolean(confirmation)"
+      max-width="480"
+      @update:model-value="confirmation = null"
+    >
       <v-card>
         <v-card-title class="text-base font-bold">Duyệt yêu cầu khôi phục</v-card-title>
         <v-card-text>
-          Đã xác minh danh tính của <strong>{{ confirmation?.email }}</strong> qua kênh tin cậy của trường?
-          Sau khi duyệt, link chỉ hiển thị một lần và hết hạn sau 2 giờ.
+          Đã xác minh danh tính của <strong>{{ confirmation?.email }}</strong> qua kênh tin cậy của
+          trường? Sau khi duyệt, link chỉ hiển thị một lần và hết hạn sau 2 giờ.
         </v-card-text>
         <v-card-actions>
           <v-spacer />
@@ -226,12 +295,19 @@ function closeLink() {
             của trường. Link không thể xem lại sau khi đóng cửa sổ.
           </p>
           <v-text-field :model-value="issuedUrl" readonly label="Liên kết khôi phục" hide-details />
-          <v-btn class="mt-3" :prepend-icon="ClipboardCopy" variant="tonal" @click="copyLink">Sao chép link</v-btn>
+          <v-btn class="mt-3" :prepend-icon="ClipboardCopy" variant="tonal" @click="copyLink"
+            >Sao chép link</v-btn
+          >
         </v-card-text>
         <v-card-actions>
           <v-spacer />
           <v-btn :disabled="processing" variant="text" @click="closeLink">Đóng</v-btn>
-          <v-btn v-if="issuedTicket" color="primary" :loading="processing" @click="markSent(issuedTicket)">
+          <v-btn
+            v-if="issuedTicket"
+            color="primary"
+            :loading="processing"
+            @click="markSent(issuedTicket)"
+          >
             Đã gửi email
           </v-btn>
         </v-card-actions>

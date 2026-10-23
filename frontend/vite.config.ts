@@ -5,6 +5,7 @@ import vuetify from "vite-plugin-vuetify";
 import vueDevTools from "vite-plugin-vue-devtools";
 import VueRouter from "vue-router/vite";
 import tailwindcss from "@tailwindcss/vite";
+import { fontless } from "fontless";
 
 export default defineConfig({
   plugins: [
@@ -14,6 +15,20 @@ export default defineConfig({
     vuetify(),
     vueDevTools(),
     tailwindcss(),
+    fontless({
+      providers: { google: false },
+      priority: ["fontsource"],
+      families: [
+        {
+          name: "Nunito Sans",
+          provider: "fontsource",
+          weights: [400, 500, 600, 700, 800],
+          styles: ["normal"],
+          subsets: ["vietnamese", "latin"],
+          preload: true,
+        },
+      ],
+    }),
   ],
   resolve: {
     alias: {

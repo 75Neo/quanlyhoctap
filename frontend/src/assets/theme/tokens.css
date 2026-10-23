@@ -1,31 +1,37 @@
-/*
- * Neutrals only. Brand colours live in `src/plugins/vuetify.ts` and reach Tailwind
- * through the `@theme inline` block below. Never name a token after one of Vuetify's
- * own colour keys (primary, surface, on-*, ...): Vuetify generates classes for those.
- */
+/* Vuetify provides semantic colors; Tailwind owns the utilities. */
 
 @theme {
-  --color-canvas: #f8fafc;
+  --color-canvas: #f5f6f2;
   --color-card: #ffffff;
-  --color-ink: #0f172a;
-  --color-ink-soft: #475569;
-  --color-line: #e2e8f0;
+  --color-ink: #172a29;
+  --color-ink-soft: #667671;
+  --color-line: #e3e9e3;
 
-  --font-sans:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    "Open Sans",
-    "Helvetica Neue",
-    sans-serif;
+  --font-sans: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+
+  /* Keep these equal to Vuetify 4's display thresholds and SCSS grid defaults.
+     In particular md must match useDisplay().mdAndUp for the sidebar toggle. */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 840px;
+  --breakpoint-lg: 1145px;
+  --breakpoint-xl: 1545px;
+  --breakpoint-xxl: 2138px;
 }
 
 @theme inline {
-  /* Vuetify stores colours as channels, e.g. `--v-theme-primary: 37,99,235`. */
+  /* Vuetify stores theme colors as RGB channels, e.g. 31,96,91. */
+  --color-background: rgb(var(--v-theme-background));
+  --color-surface: rgb(var(--v-theme-surface));
+  --color-primary: rgb(var(--v-theme-primary));
+  --color-secondary: rgb(var(--v-theme-secondary));
+  --color-success: rgb(var(--v-theme-success));
+  --color-info: rgb(var(--v-theme-info));
+  --color-warning: rgb(var(--v-theme-warning));
+  --color-error: rgb(var(--v-theme-error));
   --color-brand: rgb(var(--v-theme-primary));
 }
+
+/* Vuetify passes these color classes at runtime; Tailwind cannot scan them. */
+@source inline("bg-{primary,secondary,surface,background,success,info,warning,error}");
+@source inline("text-{primary,secondary,surface,background,success,info,warning,error}");

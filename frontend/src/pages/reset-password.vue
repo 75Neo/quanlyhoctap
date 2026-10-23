@@ -7,6 +7,7 @@ import { api } from "@/api/client";
 import { assertOk, describeFailure } from "@/api/errors";
 import PasswordField from "@/components/PasswordField.vue";
 import { useSessionStore } from "@/stores/session";
+import { confirmPasswordRules, newPasswordRules } from "@/validation";
 
 definePage({ meta: { layout: "auth", public: true, title: "Đặt lại mật khẩu" } });
 
@@ -23,8 +24,7 @@ const completed = ref(false);
 // Remove the secret from the address bar before rendering, without navigation.
 if (route.hash) window.history.replaceState(window.history.state, "", route.path);
 
-const passwordRules = [(value: string) => value.length >= 12 || "Mật khẩu phải có ít nhất 12 ký tự."];
-const confirmRules = [(value: string) => value === password.value || "Mật khẩu nhập lại không khớp."];
+const confirmRules = confirmPasswordRules(password);
 
 async function onSubmit() {
   if (!form.value || !token.value) return;
@@ -50,8 +50,11 @@ async function onSubmit() {
 
 <template>
   <div>
-    <h1 class="text-xl font-bold tracking-tight text-ink">Đặt lại mật khẩu</h1>
-    <p class="mt-1 text-sm text-ink-soft">Liên kết chỉ sử dụng được một lần và có hiệu lực trong 2 giờ.</p>
+    <span class="eyebrow mb-3">Bảo mật tài khoản</span>
+    <h1 class="text-[29px] font-extrabold tracking-[-.06em] text-ink">Đặt lại mật khẩu</h1>
+    <p class="mt-3 text-[13px] leading-7 text-ink-soft">
+      Liên kết chỉ sử dụng được một lần và có hiệu lực trong 2 giờ.
+    </p>
 
     <v-alert v-if="completed" class="mt-4" type="success" variant="tonal">
       Đã cập nhật mật khẩu. Vui lòng đăng nhập lại trên các thiết bị.
@@ -61,14 +64,33 @@ async function onSubmit() {
     </v-alert>
     <v-alert v-if="failure" class="mt-4" type="error" variant="tonal">{{ failure }}</v-alert>
 
-    <v-form v-if="token && !completed" ref="form" class="mt-6 flex flex-col gap-4" @submit.prevent="onSubmit">
-      <PasswordField v-model="password" autocomplete="new-password" label="Mật khẩu mới" :rules="passwordRules" />
-      <PasswordField v-model="confirmation" autocomplete="new-password" label="Nhập lại mật khẩu" :rules="confirmRules" />
-      <v-btn block color="primary" :loading="pending" :prepend-icon="KeyRound" type="submit">Đặt lại mật khẩu</v-btn>
+    <v-form
+      v-if="token && !completed"
+      ref="form"
+      class="mt-6 flex flex-col gap-4"
+      @submit.prevent="onSubmit"
+    >
+      <PasswordField
+        v-model="password"
+        autocomplete="new-password"
+        label="Mật khẩu mới"
+        :rules="newPasswordRules"
+      />
+      <PasswordField
+        v-model="confirmation"
+        autocomplete="new-password"
+        label="Nhập lại mật khẩu"
+        :rules="confirmRules"
+      />
+      <v-btn block color="primary" :loading="pending" :prepend-icon="KeyRound" type="submit"
+        >Đặt lại mật khẩu</v-btn
+      >
     </v-form>
 
     <div class="mt-6 text-center">
-      <RouterLink class="text-sm font-semibold text-brand hover:underline" to="/login">Về trang đăng nhập</RouterLink>
+      <RouterLink class="text-sm font-semibold text-brand hover:underline" to="/login"
+        >Về trang đăng nhập</RouterLink
+      >
     </div>
   </div>
 </template>

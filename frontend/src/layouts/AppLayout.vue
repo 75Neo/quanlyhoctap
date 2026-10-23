@@ -19,10 +19,10 @@ watch(mdAndUp, (isDesktop) => {
   <NavigationDrawer v-model="drawer" />
   <AppBar v-model:drawer="drawer" />
 
-  <v-main id="main-content" tabindex="-1">
-    <v-container class="py-6">
+  <v-main id="main-content" class="app-frame" tabindex="-1">
+    <div class="app-content">
       <AppBreadcrumbs />
       <slot />
-    </v-container>
+    </div>
   </v-main>
 </template>

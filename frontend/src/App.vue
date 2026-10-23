@@ -13,7 +13,11 @@ const layout = computed(() => (route.meta.layout === "auth" ? AuthLayout : AppLa
 <template>
   <v-app>
     <component :is="layout">
-      <RouterView />
+      <RouterView v-slot="{ Component }">
+        <Transition name="view" mode="out-in">
+          <component :is="Component" :key="route.path" />
+        </Transition>
+      </RouterView>
     </component>
   </v-app>
 </template>

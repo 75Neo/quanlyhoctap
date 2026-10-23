@@ -7,6 +7,7 @@ import { describeFailure } from "@/api/errors";
 import PasswordField from "@/components/PasswordField.vue";
 import { useSessionStore } from "@/stores/session";
 import { HOME_ROUTE } from "@/types/role";
+import { emailRules, loginPasswordRules } from "@/validation";
 
 definePage({ meta: { layout: "auth", public: true, title: "Đăng nhập" } });
 
@@ -19,13 +20,6 @@ const email = ref("");
 const password = ref("");
 const pending = ref(false);
 const failure = ref<string | null>(null);
-
-const emailRules = [
-  (value: string) => Boolean(value.trim()) || "Vui lòng nhập email.",
-  (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) || "Email không hợp lệ.",
-];
-
-const passwordRules = [(value: string) => Boolean(value) || "Vui lòng nhập mật khẩu."];
 
 /** Only an in-app path is accepted, so `?redirect=` cannot send the browser elsewhere. */
 function redirectTarget(): string {
@@ -55,9 +49,10 @@ async function onSubmit() {
 
 <template>
   <div>
-    <h1 class="text-xl font-bold tracking-tight text-ink">Đăng nhập</h1>
-    <p class="mt-1 text-sm text-ink-soft">
-      Dùng email nội bộ do nhà trường cấp để vào hệ thống.
+    <span class="eyebrow mb-3">Truy cập tài khoản</span>
+    <h1 class="text-[30px] font-extrabold tracking-[-.06em] text-ink">Chào mừng trở lại</h1>
+    <p class="mt-2 text-[13px] leading-7 text-ink-soft">
+      Đăng nhập bằng email được nhà trường cấp để tiếp tục.
     </p>
 
     <v-alert
@@ -70,17 +65,11 @@ async function onSubmit() {
       Đổi mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới.
     </v-alert>
 
-    <v-alert
-      v-if="failure"
-      class="mt-4"
-      density="comfortable"
-      type="error"
-      variant="tonal"
-    >
+    <v-alert v-if="failure" class="mt-4" density="comfortable" type="error" variant="tonal">
       {{ failure }}
     </v-alert>
 
-    <v-form ref="form" class="mt-6 flex flex-col gap-4" @submit.prevent="onSubmit">
+    <v-form ref="form" class="mt-8 flex flex-col gap-3" @submit.prevent="onSubmit">
       <v-text-field
         v-model="email"
         autocomplete="username"
@@ -94,7 +83,7 @@ async function onSubmit() {
         v-model="password"
         autocomplete="current-password"
         label="Mật khẩu"
-        :rules="passwordRules"
+        :rules="loginPasswordRules"
       />
 
       <div class="flex justify-end">
@@ -108,6 +97,7 @@ async function onSubmit() {
 
       <v-btn
         block
+        class="!mt-2"
         color="primary"
         :loading="pending"
         :prepend-icon="LogIn"

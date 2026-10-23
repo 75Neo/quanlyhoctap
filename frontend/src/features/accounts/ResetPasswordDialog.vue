@@ -6,6 +6,7 @@ import { assertOk, describeFailure } from "@/api/errors";
 import PasswordField from "@/components/PasswordField.vue";
 import { useReturnFocus } from "@/composables/useReturnFocus";
 import type { User } from "@/types/user";
+import { confirmPasswordRules, newPasswordRules } from "@/validation";
 
 const MESSAGES = {
   404: "Không tìm thấy tài khoản.",
@@ -26,15 +27,7 @@ const failure = ref<string | null>(null);
 
 const name = computed(() => props.account?.full_name ?? "");
 
-const passwordRules = [
-  (value: string) => Boolean(value) || "Vui lòng nhập mật khẩu mới.",
-  (value: string) => value.length >= 12 || "Mật khẩu phải có ít nhất 12 ký tự.",
-];
-
-const repeatedRules = [
-  (value: string) => Boolean(value) || "Vui lòng nhập lại mật khẩu.",
-  (value: string) => value === password.value || "Mật khẩu nhập lại không khớp.",
-];
+const repeatedRules = confirmPasswordRules(password, "Vui lòng nhập lại mật khẩu.");
 
 watch(open, (value) => {
   if (!value) return;
@@ -76,16 +69,11 @@ async function onSubmit() {
 
         <v-card-text class="flex flex-col gap-1">
           <p v-if="name" class="mb-3 text-sm text-ink-soft">
-            Mật khẩu mới cho <strong class="font-semibold text-ink">{{ name }}</strong>.
+            Mật khẩu mới cho <strong class="font-semibold text-ink">{{ name }}</strong
+            >.
           </p>
 
-          <v-alert
-            v-if="failure"
-            class="mb-3"
-            density="comfortable"
-            type="error"
-            variant="tonal"
-          >
+          <v-alert v-if="failure" class="mb-3" density="comfortable" type="error" variant="tonal">
             {{ failure }}
           </v-alert>
 
@@ -93,7 +81,7 @@ async function onSubmit() {
             v-model="password"
             autocomplete="new-password"
             label="Mật khẩu mới"
-            :rules="passwordRules"
+            :rules="newPasswordRules"
           />
           <PasswordField
             v-model="repeated"
@@ -102,9 +90,7 @@ async function onSubmit() {
             :rules="repeatedRules"
           />
 
-          <p class="text-xs text-ink-soft">
-            Người dùng sẽ phải đăng nhập lại trên mọi thiết bị.
-          </p>
+          <p class="text-xs text-ink-soft">Người dùng sẽ phải đăng nhập lại trên mọi thiết bị.</p>
         </v-card-text>
 
         <v-card-actions class="px-6 pb-4">

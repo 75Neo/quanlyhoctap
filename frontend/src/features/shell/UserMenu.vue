@@ -2,6 +2,7 @@
 import { KeyRound, LogOut } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
+import { describeFailure } from "@/api/errors";
 import { useSessionStore } from "@/stores/session";
 import { ROLE_LABELS } from "@/types/role";
 
@@ -9,6 +10,7 @@ const router = useRouter();
 const session = useSessionStore();
 
 const pending = ref(false);
+const failure = ref<string | null>(null);
 
 const displayName = computed(() => session.user?.full_name ?? "");
 const email = computed(() => session.user?.email ?? "");
@@ -25,8 +27,15 @@ const initials = computed(() =>
 
 async function signOut() {
   pending.value = true;
-  await session.signOut();
-  await router.push("/login");
+  failure.value = null;
+  try {
+    await session.signOut();
+    await router.push("/login");
+  } catch (error) {
+    failure.value = describeFailure(error);
+  } finally {
+    pending.value = false;
+  }
 }
 </script>
 
@@ -36,12 +45,15 @@ async function signOut() {
       <v-btn
         v-bind="activatorProps"
         :aria-label="`Tài khoản của ${displayName}`"
+        class="!h-11 !rounded-full !bg-[#f1f5ef] px-2"
         variant="text"
       >
-        <v-avatar aria-hidden="true" color="primary" size="32">
+        <v-avatar aria-hidden="true" color="primary" size="33">
           <span class="text-xs font-semibold">{{ initials }}</span>
         </v-avatar>
-        <span class="ml-2 hidden text-sm font-semibold sm:inline">{{ displayName }}</span>
+        <span class="ml-2 hidden max-w-40 truncate text-xs font-bold sm:inline">{{
+          displayName
+        }}</span>
       </v-btn>
     </template>
 
@@ -55,12 +67,10 @@ async function signOut() {
       <v-divider class="my-2" />
 
       <v-list-item :prepend-icon="KeyRound" title="Đổi mật khẩu" to="/change-password" />
-      <v-list-item
-        :disabled="pending"
-        :prepend-icon="LogOut"
-        title="Đăng xuất"
-        @click="signOut"
-      />
+      <v-list-item :disabled="pending" :prepend-icon="LogOut" title="Đăng xuất" @click="signOut" />
     </v-list>
   </v-menu>
+  <v-snackbar :model-value="Boolean(failure)" color="error" @update:model-value="failure = null">
+    {{ failure }}
+  </v-snackbar>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyRound } from "@lucide/vue";
+import { KeyRound, ShieldCheck } from "@lucide/vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import type { VForm } from "vuetify/components";
@@ -8,6 +8,7 @@ import { assertOk, describeFailure } from "@/api/errors";
 import PageHeader from "@/components/PageHeader.vue";
 import PasswordField from "@/components/PasswordField.vue";
 import { useSessionStore } from "@/stores/session";
+import { changedPasswordRules, confirmPasswordRules, currentPasswordRules } from "@/validation";
 
 definePage({ meta: { title: "Đổi mật khẩu" } });
 
@@ -26,18 +27,8 @@ const confirmPassword = ref("");
 const pending = ref(false);
 const failure = ref<string | null>(null);
 
-const currentRules = [(value: string) => Boolean(value) || "Vui lòng nhập mật khẩu hiện tại."];
-
-const newRules = [
-  (value: string) => Boolean(value) || "Vui lòng nhập mật khẩu mới.",
-  (value: string) => value.length >= 12 || "Mật khẩu phải có ít nhất 12 ký tự.",
-  (value: string) => value !== currentPassword.value || "Mật khẩu mới phải khác mật khẩu hiện tại.",
-];
-
-const confirmRules = [
-  (value: string) => Boolean(value) || "Vui lòng nhập lại mật khẩu mới.",
-  (value: string) => value === newPassword.value || "Mật khẩu nhập lại không khớp.",
-];
+const newRules = changedPasswordRules(currentPassword);
+const confirmRules = confirmPasswordRules(newPassword);
 
 async function onSubmit() {
   if (!form.value) return;
@@ -68,19 +59,21 @@ async function onSubmit() {
 
 <template>
   <div>
-    <PageHeader
-      description="Đổi mật khẩu dùng để đăng nhập vào hệ thống."
-      title="Đổi mật khẩu"
-    />
+    <PageHeader description="Đổi mật khẩu dùng để đăng nhập vào hệ thống." title="Đổi mật khẩu" />
 
-    <v-card class="max-w-xl p-6">
-      <v-alert
-        v-if="failure"
-        class="mb-4"
-        density="comfortable"
-        type="error"
-        variant="tonal"
-      >
+    <v-card class="surface-panel max-w-2xl p-6 sm:p-9" variant="flat">
+      <div class="mb-7 flex items-center gap-4 border-b border-line pb-7">
+        <span class="grid size-12 place-items-center rounded-2xl bg-[#e7f2ea] text-brand"
+          ><ShieldCheck :size="24" :stroke-width="1.7"
+        /></span>
+        <div>
+          <h2 class="text-base font-extrabold text-ink">Bảo mật tài khoản</h2>
+          <p class="mt-1 text-xs leading-5 text-ink-soft">
+            Chọn mật khẩu mạnh để bảo vệ thông tin cá nhân.
+          </p>
+        </div>
+      </div>
+      <v-alert v-if="failure" class="mb-4" density="comfortable" type="error" variant="tonal">
         {{ failure }}
       </v-alert>
 
@@ -89,7 +82,7 @@ async function onSubmit() {
           v-model="currentPassword"
           autocomplete="current-password"
           label="Mật khẩu hiện tại"
-          :rules="currentRules"
+          :rules="currentPasswordRules"
         />
 
         <PasswordField

@@ -1,4 +1,35 @@
-# frontend
+# Frontend
+
+## Development
+
+From the repository root, install dependencies with `just deps`, then run the
+backend on `http://localhost:8000` and the frontend with
+`pnpm --filter frontend dev` (`http://localhost:5173`). Copy `.env.example` to
+`frontend/.env` if you need a local override. Set
+`VITE_API_URL=http://localhost:8000` so requests go directly to FastAPI (for
+example, `/auth/me` becomes `http://localhost:8000/auth/me`). Vite does not proxy
+API requests.
+
+The backend handles cross-origin requests with CORS. For local HTTP, set
+`CORS_ORIGINS=["http://localhost:5173"]`,
+`AUTH_TRUSTED_ORIGINS=["http://localhost:5173"]`, and
+`AUTH_COOKIE_SECURE=false` in `backend/.env`. Use `localhost` for both servers
+so the `SameSite=Lax` session cookie works. In production, configure the
+deployed frontend origin in both backend lists and use HTTPS with
+`AUTH_COOKIE_SECURE=true`.
+
+Run `pnpm --filter frontend lint`, `pnpm --filter frontend format:check`, and
+`pnpm --filter frontend build` before committing. The build runs Vue/TypeScript
+checking. The formatter skips the generated API schema. Only implemented screens
+appear in the navigation; other backend modules still need frontend pages.
+
+## Fonts
+
+The UI uses Nunito Sans, optimized and self-hosted through the `fontless` Vite
+plugin. Font assets are generated under `dist/assets/_fonts` during build;
+there is no runtime Google Fonts stylesheet dependency. Configure the family,
+weights, and preload behavior in `vite.config.ts`, and the font stack in
+`src/assets/theme/tokens.css`.
 
 ## API types
 
@@ -20,21 +51,10 @@ responses come from the generated schema:
 const { data, error } = await api.GET("/auth/me");
 ```
 
-Set `VITE_API_URL` in `frontend/.env` (see `.env.example`) before starting Vite
-or building the app. It defaults to `/api`. Vite embeds the value in the browser
-bundle at build time, so it must not contain secrets.
-
-For the default same-origin `/api` URL, configure a web server to forward
-`/api/*` to the backend, remove the `/api` prefix, and preserve the original
-`Host` header. Vite's development server does not proxy API requests. An
-absolute URL on another origin also requires backend CORS, trusted-origin, and
-cookie settings.
-
-For local development with Vite at `http://localhost:5173`, set
-`CORS_ORIGINS=["http://localhost:5173"]` and
-`AUTH_TRUSTED_ORIGINS=["http://localhost:5173"]` in `backend/.env`.
-Set `AUTH_COOKIE_SECURE=false` for local HTTP only. Use `localhost` for both
-frontend and API URLs so the session cookie works with `SameSite=Lax`.
+`VITE_API_URL` defaults to `http://localhost:8000` and is embedded in the
+browser bundle at build time; never use it for secrets. For deployments, set it
+to the public API origin and configure matching CORS, trusted-origin, and cookie
+settings in the backend.
 
 ## Resources
 

@@ -4,6 +4,7 @@ import { ref } from "vue";
 import type { VForm } from "vuetify/components";
 import { api } from "@/api/client";
 import { assertOk, describeFailure } from "@/api/errors";
+import { emailRules } from "@/validation";
 
 definePage({ meta: { layout: "auth", public: true, title: "Khôi phục mật khẩu" } });
 
@@ -12,11 +13,6 @@ const form = ref<VForm | null>(null);
 const pending = ref(false);
 const sent = ref(false);
 const failure = ref<string | null>(null);
-
-const emailRules = [
-  (value: string) => Boolean(value) || "Vui lòng nhập email.",
-  (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || "Email không hợp lệ.",
-];
 
 async function onSubmit() {
   if (!form.value) return;
@@ -40,10 +36,11 @@ async function onSubmit() {
 
 <template>
   <div>
-    <h1 class="text-xl font-bold tracking-tight text-ink">Khôi phục mật khẩu</h1>
-    <p class="mt-1 text-sm text-ink-soft">
-      Gửi yêu cầu đến quản trị viên. Sau khi xác minh, quản trị viên sẽ gửi liên kết đặt lại mật khẩu
-      qua email chính thức của trường.
+    <span class="eyebrow mb-3">Bảo mật tài khoản</span>
+    <h1 class="text-[29px] font-extrabold tracking-[-.06em] text-ink">Khôi phục mật khẩu</h1>
+    <p class="mt-3 text-[13px] leading-7 text-ink-soft">
+      Gửi yêu cầu đến quản trị viên. Sau khi xác minh, quản trị viên sẽ gửi liên kết đặt lại mật
+      khẩu qua email chính thức của trường.
     </p>
 
     <v-alert v-if="sent" class="mt-4" type="success" variant="tonal" role="status">
@@ -62,7 +59,15 @@ async function onSubmit() {
         type="email"
       />
 
-      <v-btn block color="primary" :loading="pending" :prepend-icon="Send" size="large" type="submit" variant="flat">
+      <v-btn
+        block
+        color="primary"
+        :loading="pending"
+        :prepend-icon="Send"
+        size="large"
+        type="submit"
+        variant="flat"
+      >
         Gửi yêu cầu khôi phục
       </v-btn>
     </v-form>

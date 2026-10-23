@@ -9,6 +9,7 @@ import { useReturnFocus } from "@/composables/useReturnFocus";
 import { useSessionStore } from "@/stores/session";
 import { ROLES, ROLE_LABELS, type Role } from "@/types/role";
 import { USER_STATUSES, USER_STATUS_LABELS, type User, type UserStatus } from "@/types/user";
+import { accountPasswordRules, emailRules, fullNameRules } from "@/validation";
 
 const MESSAGES = {
   404: "Không tìm thấy tài khoản.",
@@ -47,19 +48,6 @@ const status = ref<UserStatus>("ACTIVE");
 const password = ref("");
 const pending = ref(false);
 const failure = ref<string | null>(null);
-
-const emailRules = [
-  (value: string) => Boolean(value.trim()) || "Vui lòng nhập email.",
-  (value: string) =>
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) || "Email không hợp lệ.",
-];
-
-const nameRules = [(value: string) => Boolean(value.trim()) || "Vui lòng nhập họ và tên."];
-
-const passwordRules = [
-  (value: string) => Boolean(value) || "Vui lòng nhập mật khẩu.",
-  (value: string) => value.length >= 12 || "Mật khẩu phải có ít nhất 12 ký tự.",
-];
 
 watch(open, (value) => {
   if (!value) return;
@@ -136,17 +124,11 @@ async function onSubmit() {
         </v-card-title>
 
         <v-card-text class="flex flex-col gap-1">
-          <v-alert
-            v-if="failure"
-            class="mb-3"
-            density="comfortable"
-            type="error"
-            variant="tonal"
-          >
+          <v-alert v-if="failure" class="mb-3" density="comfortable" type="error" variant="tonal">
             {{ failure }}
           </v-alert>
 
-          <v-text-field v-model="fullName" label="Họ và tên" :rules="nameRules" />
+          <v-text-field v-model="fullName" label="Họ và tên" :rules="fullNameRules" />
           <v-text-field
             v-model="email"
             autocomplete="off"
@@ -174,7 +156,7 @@ async function onSubmit() {
             v-model="password"
             autocomplete="new-password"
             label="Mật khẩu"
-            :rules="passwordRules"
+            :rules="accountPasswordRules"
           />
         </v-card-text>
 

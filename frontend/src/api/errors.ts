@@ -22,10 +22,7 @@ const MESSAGES: Record<number, string> = {
 const SERVER_MESSAGE = "Máy chủ gặp lỗi. Vui lòng thử lại sau.";
 const OFFLINE_MESSAGE = "Không kết nối được máy chủ. Kiểm tra lại kết nối mạng.";
 
-export function failureMessage(
-  status: number,
-  overrides: Record<number, string> = {},
-): string {
+export function failureMessage(status: number, overrides: Record<number, string> = {}): string {
   if (overrides[status]) return overrides[status];
   if (MESSAGES[status]) return MESSAGES[status];
   return status >= 500 ? SERVER_MESSAGE : `Yêu cầu thất bại (mã ${status}).`;
@@ -35,10 +32,7 @@ export function failureMessage(
  * `openapi-fetch` treats a 204 and a transport failure alike, so the status has to be
  * read from the response rather than from the `error` field.
  */
-export function assertOk(
-  response: Response,
-  overrides: Record<number, string> = {},
-): void {
+export function assertOk(response: Response, overrides: Record<number, string> = {}): void {
   if (!response.ok) {
     throw new ApiError(failureMessage(response.status, overrides), response.status);
   }

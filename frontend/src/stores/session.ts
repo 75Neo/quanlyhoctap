@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { useQueryCache } from "@pinia/colada";
 import { computed, ref } from "vue";
 import { api } from "@/api/client";
 import { ApiError, assertOk } from "@/api/errors";
@@ -13,11 +14,18 @@ const SIGN_IN_MESSAGES = {
 };
 
 export const useSessionStore = defineStore("session", () => {
+  const queryCache = useQueryCache();
   const user = ref<SessionUser | null>(null);
   /** Set once `/auth/me` has been asked, so the router guard runs it only once. */
   const restored = ref(false);
 
   const role = computed<Role | null>(() => user.value?.role ?? null);
+
+  /** Prevent private admin data from surviving a change of signed-in user. */
+  function clearPrivateCache() {
+    queryCache.cancelQueries({ key: ["admin"] });
+    for (const entry of queryCache.getEntries({ key: ["admin"] })) queryCache.remove(entry);
+  }
 
   async function fetchUser(): Promise<SessionUser> {
     const { data, response } = await api.GET("/auth/me");
@@ -39,21 +47,19 @@ export const useSessionStore = defineStore("session", () => {
   async function signIn(email: string, password: string): Promise<void> {
     const { response } = await api.POST("/auth/login", { body: { email, password } });
     assertOk(response, SIGN_IN_MESSAGES);
+    clearPrivateCache();
     user.value = await fetchUser();
     restored.value = true;
   }
 
   async function signOut(): Promise<void> {
-    try {
-      const { response } = await api.POST("/auth/logout");
-      assertOk(response);
-    } catch {
-      // The local session is dropped even when the server could not be reached.
-    }
-    user.value = null;
+    const { response } = await api.POST("/auth/logout");
+    assertOk(response);
+    clear();
   }
 
   function clear(): void {
+    clearPrivateCache();
     user.value = null;
   }
 

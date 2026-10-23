@@ -1,7 +1,7 @@
 import { createPinia } from "pinia";
 import { PiniaColada } from "@pinia/colada";
 import { createApp } from "vue";
-// Imported before main.css so Vuetify's cascade layers are declared first.
+// The first layer declaration lives in public/layers.css, loaded by index.html.
 import "vuetify/styles";
 import App from "./App.vue";
 import { vuetify } from "./plugins/vuetify";

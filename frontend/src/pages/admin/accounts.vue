@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Pencil, Plus, RotateCcw, UserCog } from "@lucide/vue";
-import { ref, watch } from "vue";
+import { Pencil, Plus, RotateCcw, RefreshCw, UserCog, UsersRound } from "@lucide/vue";
+import { useQuery, useQueryCache } from "@pinia/colada";
+import { computed, ref } from "vue";
 import { api } from "@/api/client";
-import { assertOk, describeFailure } from "@/api/errors";
+import { ApiError, assertOk, describeFailure } from "@/api/errors";
 import EmptyState from "@/components/EmptyState.vue";
 import ErrorState from "@/components/ErrorState.vue";
 import PageHeader from "@/components/PageHeader.vue";
@@ -31,12 +32,24 @@ const headers: Header[] = [
 
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short" });
 
-const items = ref<User[]>([]);
-const total = ref(0);
 const page = ref(1);
 const limit = ref(20);
-const pending = ref(false);
-const failure = ref<string | null>(null);
+const queryCache = useQueryCache();
+const { data, error, isLoading, refetch } = useQuery({
+  key: () => ["admin", "users", page.value, limit.value],
+  staleTime: 30_000,
+  query: async () => {
+    const { data, response } = await api.GET("/auth/users", {
+      params: { query: { page: page.value, limit: limit.value } },
+    });
+    assertOk(response);
+    if (!data) throw new ApiError("Không nhận được danh sách tài khoản.", response.status);
+    return data;
+  },
+});
+const items = computed<User[]>(() => data.value?.items ?? []);
+const total = computed(() => data.value?.total ?? 0);
+const failure = computed(() => (error.value ? describeFailure(error.value) : null));
 
 const formOpen = ref(false);
 const editing = ref<User | null>(null);
@@ -44,28 +57,6 @@ const passwordOpen = ref(false);
 const passwordTarget = ref<User | null>(null);
 const snackbar = ref(false);
 const notice = ref("");
-
-async function load() {
-  pending.value = true;
-  failure.value = null;
-  try {
-    const { data, response } = await api.GET("/auth/users", {
-      params: { query: { page: page.value, limit: limit.value } },
-    });
-    assertOk(response);
-    items.value = data?.items ?? [];
-    total.value = data?.total ?? 0;
-  } catch (error) {
-    failure.value = describeFailure(error);
-    items.value = [];
-    total.value = 0;
-  } finally {
-    pending.value = false;
-  }
-}
-
-watch([page, limit], load, { immediate: true });
-
 function startCreate() {
   editing.value = null;
   formOpen.value = true;
@@ -81,10 +72,11 @@ function startResetPassword(account: User) {
   passwordOpen.value = true;
 }
 
-async function onSaved(message: string) {
+function onSaved(message: string) {
   notice.value = message;
   snackbar.value = true;
-  await load();
+  // Refresh errors belong to the list query, not to the successful save action.
+  void queryCache.invalidateQueries({ key: ["admin", "users"] }).catch(() => {});
 }
 </script>
 
@@ -101,7 +93,26 @@ async function onSaved(message: string) {
       </template>
     </PageHeader>
 
-    <v-card>
+    <v-alert v-if="failure" class="mb-4" type="error" variant="tonal">{{ failure }}</v-alert>
+
+    <v-card class="data-panel">
+      <div class="panel-toolbar">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="panel-toolbar-icon"><UsersRound :size="18" :stroke-width="1.7" /></span>
+          <div>
+            <p class="panel-toolbar-title">Danh sách tài khoản</p>
+            <p class="panel-toolbar-subtitle">{{ total }} tài khoản trong hệ thống</p>
+          </div>
+        </div>
+        <v-btn
+          :prepend-icon="RefreshCw"
+          variant="text"
+          size="small"
+          :loading="isLoading"
+          @click="refetch()"
+          >Làm mới</v-btn
+        >
+      </div>
       <v-data-table-server
         v-model:items-per-page="limit"
         v-model:page="page"
@@ -109,7 +120,7 @@ async function onSaved(message: string) {
         :items="items"
         :items-length="total"
         :items-per-page-options="[10, 20, 50, 100]"
-        :loading="pending"
+        :loading="isLoading"
       >
         <template #item.role="{ item }">
           <v-chip label size="small" variant="tonal">{{ ROLE_LABELS[item.role] }}</v-chip>
@@ -118,7 +129,11 @@ async function onSaved(message: string) {
         <template #item.status="{ item }">
           <v-chip label size="small" variant="tonal">
             <template #prepend>
-              <span aria-hidden="true" class="size-2 rounded-full" :class="USER_STATUS_DOT[item.status]" />
+              <span
+                aria-hidden="true"
+                class="size-2 rounded-full"
+                :class="USER_STATUS_DOT[item.status]"
+              />
             </template>
             {{ USER_STATUS_LABELS[item.status] }}
           </v-chip>
@@ -150,7 +165,7 @@ async function onSaved(message: string) {
             v-if="failure"
             description="Không tải được danh sách tài khoản."
             :title="failure"
-            @retry="load"
+            @retry="refetch()"
           />
           <EmptyState
             v-else
