@@ -2,8 +2,14 @@ deps:
   pnpm install
   uv sync --all-packages
 
+setup:
+  cp -n .env.example .env
+  cp -n backend/.env.example backend/.env
+  cp -n frontend/.env.example frontend/.env
+  @echo "Env files ready. Next: just bootstrap"
+
 docker-up:
-  docker compose --env-file .env up -d
+  docker compose --env-file .env up -d --wait
 
 docker-down:
   docker compose down -v
@@ -28,6 +34,20 @@ migrate:
     echo "Migrating ${module}..."
     uv run alembic --name "module_${module}" upgrade head
   done
+
+seed:
+  cd backend && uv run --package backend python -m scripts.seed_admin
+
+bootstrap: setup deps
+  just docker-up
+  just migrate
+  just seed
+
+dev-backend:
+  cd backend && uv run uvicorn app.main:app --reload --port 8000
+
+dev-frontend:
+  pnpm --filter frontend dev --port 5173 --strictPort
 
 generate-api-types:
   pnpm --filter frontend generate:api-types
