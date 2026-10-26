@@ -12,7 +12,15 @@ migrate:
   #!/usr/bin/env bash
   set -euo pipefail
   cd backend
-  for module in auth academic course_class enrollment grading; do
+  # Order matters: later modules reference tables created by earlier ones.
+  modules=(auth academic course_class enrollment grading notification)
+  for section in $(grep -oP '^\[module_\K[^]]+' alembic.ini); do
+    if [[ " ${modules[*]} " != *" ${section} "* ]]; then
+      echo "alembic.ini configures '${section}' but this recipe does not migrate it" >&2
+      exit 1
+    fi
+  done
+  for module in "${modules[@]}"; do
     if ! compgen -G "app/modules/${module}/infrastructure/migrations/versions/*.py" >/dev/null; then
       echo "Missing migration revision for ${module}" >&2
       exit 1
