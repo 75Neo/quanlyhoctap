@@ -8,7 +8,7 @@ Learning management system ("Hệ thống quản lý học tập") for a univers
 
 - Backend (`backend/`, managed by uv): Python 3.14 (manifests allow >= 3.13), FastAPI, SQLModel/SQLAlchemy on PostgreSQL 18 via psycopg, Alembic (one environment per module), Redis 8 for sessions and short-lived state, Argon2 password hashing, `returns` for `Result` values, pydantic-settings, fastexcel for workbook import, pytest. Ruff and ty check the code.
 - Frontend (`frontend/`, managed by pnpm): Vue 3 + TypeScript, Vite, Vue Router 5 file-based routing, Pinia and Pinia Colada, VueUse, Vuetify 4 components styled with Tailwind CSS 4, Lucide icons, Valibot validation, `openapi-fetch` with types generated from the backend OpenAPI schema. Oxlint and Oxfmt lint and format; `vue-tsc` type-checks.
-- Tooling: `mise.toml` pins Node 24, pnpm 12, Python 3.14 and uv; `Justfile` holds the shared recipes; Docker Compose runs PostgreSQL and password-protected Redis.
+- Tooling: `mise.toml` pins Node 24, pnpm 12, Python 3.14 and uv; `Justfile` holds the shared recipes (`setup`, `bootstrap`, `dev-backend`, `dev-frontend`, `migrate`, `seed`, checks); Docker Compose runs PostgreSQL and password-protected Redis.
 
 ## Layout
 
@@ -27,9 +27,9 @@ Learning management system ("Hệ thống quản lý học tập") for a univers
 
 ## Rules
 
-- Install with `just deps` (or `uv sync --all-packages` / `pnpm install`). Compose override exposes PostgreSQL on 5432 and Redis on 6379.
+- First run: `just setup` creates the three `.env` files without overwriting, then `just bootstrap` installs both workspaces (`just deps`), starts Compose and waits for its health checks, migrates every module (`just migrate`) and seeds the admin (`just seed`); it is safe to re-run. Develop with `just dev-backend` (port 8000) and `just dev-frontend` (port 5173, `--strictPort`, because 5173 is the only trusted origin by default). Compose override exposes PostgreSQL on 5432 and Redis on 6379; `just docker-down` also drops the volumes.
 - Keep HTTP behaviour stable unless a change is requested; after backend API changes run `just generate-api-types` and commit the regenerated `frontend/shared/types/api.d.ts`.
 - Use `docs/er-diagram.mmd` and `docs/usecase-diagram.mmd` for domain alignment. Edit Mermaid only unless asked otherwise; leave PNG/Draw.io files unchanged and keep Mermaid free of `%%` comments.
-- Backend pytest suites live in `backend/tests/`; add new tests only when explicitly requested. Otherwise verify with focused lint, type, build and import checks.
+- Backend pytest suites live in `backend/tests/` and are configured in `backend/pyproject.toml`; run `uv run pytest` from `backend/`. Add new tests only when explicitly requested. Otherwise verify with focused lint, type, build and import checks.
 - Use current library documentation (Context7) for library or framework APIs rather than memory.
 - `README.md` at the root is the only README; keep it in Vietnamese and in sync with setup changes.

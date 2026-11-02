@@ -1,6 +1,6 @@
 # Hệ thống quản lý học tập
 
-Hệ thống quản lý đào tạo cho trường đại học, gồm API FastAPI và ứng dụng web Vue. Hệ thống phục vụ bốn vai trò:
+Hệ thống quản lý đào tạo cho Trường Đại học Khoa học, Đại học Huế (HUSC), gồm API FastAPI và ứng dụng web Vue. Hệ thống phục vụ bốn vai trò:
 
 - **Quản trị viên:** quản lý tài khoản, khoá/mở khoá truy cập, xử lý yêu cầu khôi phục mật khẩu.
 - **Cán bộ giáo vụ:** quản lý năm học, học kỳ, học phần, chương trình đào tạo, lớp học phần, phòng học, lịch học, lịch thi, đợt đăng ký và thông báo.
@@ -23,57 +23,80 @@ Backend là một *modular monolith* theo CQRS. Mỗi module (`auth`, `academic`
 
 ## Yêu cầu
 
-- [mise](https://mise.jdx.dev/) để cài đúng Node 24, pnpm 12, Python 3.14 và uv (hoặc tự cài các phiên bản này)
-- [just](https://just.systems/)
-- Docker và Docker Compose
+- Docker và plugin Compose
+- [uv](https://docs.astral.sh/uv/) cho backend
+- Node 24 và pnpm 12 cho frontend (`mise install` cài đúng các phiên bản trong `mise.toml`)
+- [just](https://just.systems/) (không bắt buộc, xem phần "Chạy không dùng just")
 
-## Chạy dự án ở máy cục bộ
+## Chạy nhanh
 
-1. Cài công cụ và thư viện:
+```sh
+just setup        # tạo các file .env từ file mẫu, không ghi đè file đã có
+just bootstrap    # cài thư viện, khởi động database, chạy migration, tạo tài khoản admin
+```
 
-   ```sh
-   mise install
-   just deps
-   ```
+Sau đó chạy hai server trong hai terminal riêng:
 
-2. Tạo các file cấu hình từ mẫu:
+```sh
+just dev-backend   # http://localhost:8000, tài liệu API tại /docs
+just dev-frontend  # http://localhost:5173
+```
 
-   ```sh
-   cp .env.example .env
-   cp backend/.env.example backend/.env
-   cp frontend/.env.example frontend/.env
-   ```
+`just bootstrap` chạy lại an toàn, vì migration và bước tạo admin đều bỏ qua phần đã có. Đăng nhập bằng `ADMIN_EMAIL` và `ADMIN_PASSWORD` trong `backend/.env` (hãy đổi mật khẩu mẫu), rồi tạo thêm tài khoản tại `/admin/accounts`.
 
-   - `.env` ở thư mục gốc chứa tài khoản PostgreSQL và mật khẩu Redis cho Compose. `DATABASE_URL` và `REDIS_URL` trong `backend/.env` phải khớp với các giá trị này.
-   - Khi chạy bằng HTTP ở máy cục bộ, giữ `AUTH_COOKIE_SECURE=false` và để `CORS_ORIGINS`, `AUTH_TRUSTED_ORIGINS` chứa `http://localhost:5173`. Dùng `localhost` cho cả hai ứng dụng để cookie phiên (`SameSite=Lax`) hoạt động.
-   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` dùng để tạo tài khoản quản trị đầu tiên; hãy đổi mật khẩu mẫu.
+## Dịch vụ và cổng
 
-3. Khởi động PostgreSQL, Redis và tạo bảng:
+| Dịch vụ | Cổng | Ghi chú |
+| --- | --- | --- |
+| API | 8000 | `just dev-backend` |
+| Web | 5173 | `just dev-frontend` |
+| PostgreSQL 18 | 5432 | mở qua `compose.override.yml` |
+| Redis 8 | 6379 | mở qua `compose.override.yml` |
 
-   ```sh
-   just docker-up
-   just migrate
-   ```
+## Cấu hình
 
-4. Tạo tài khoản quản trị:
+| File | Dùng cho |
+| --- | --- |
+| `.env` | Compose: tài khoản PostgreSQL và mật khẩu Redis |
+| `backend/.env` | API: database, Redis, CORS, chính sách cookie, tài khoản admin ban đầu |
+| `frontend/.env` | Web: `VITE_API_URL`, mặc định `http://localhost:8000` |
 
-   ```sh
-   cd backend && uv run --package backend python -m scripts.seed_admin
-   ```
+- `DATABASE_URL` và `REDIS_URL` trong `backend/.env` phải khớp với `.env` ở thư mục gốc.
+- Web gọi thẳng API kèm cookie, nên origin của web phải có trong cả `CORS_ORIGINS` lẫn `AUTH_TRUSTED_ORIGINS`. Khi chạy bản build ở origin khác (ví dụ `vite preview` ở cổng 4173), thêm origin đó vào cả hai danh sách rồi khởi động lại API.
+- Khi chạy HTTP ở máy cục bộ, giữ `AUTH_COOKIE_SECURE=false` và dùng `localhost` cho cả hai server để cookie phiên (`SameSite=Lax`) hoạt động.
 
-5. Chạy backend (http://localhost:8000, tài liệu API tại http://localhost:8000/docs):
+## Chạy không dùng just
 
-   ```sh
-   cd backend && uv run uvicorn app.main:app --reload --port 8000
-   ```
+```sh
+cp -n .env.example .env
+cp -n backend/.env.example backend/.env
+cp -n frontend/.env.example frontend/.env
+pnpm install && uv sync --all-packages
 
-6. Chạy frontend trong một terminal khác (http://localhost:5173):
+docker compose --env-file .env up -d --wait
 
-   ```sh
-   pnpm --filter frontend dev
-   ```
+cd backend
+for m in auth academic course_class enrollment grading notification; do
+  uv run alembic --name "module_${m}" upgrade head
+done
+uv run --package backend python -m scripts.seed_admin
+uv run uvicorn app.main:app --reload --port 8000
 
-Đăng nhập bằng tài khoản quản trị vừa tạo. Dừng PostgreSQL và Redis bằng `docker compose down`. Lệnh `just docker-down` cũng dừng nhưng **xoá luôn dữ liệu** (volume).
+pnpm --filter frontend dev --port 5173 --strictPort   # ở thư mục gốc, terminal khác
+```
+
+Backend đọc `.env` theo thư mục đang chạy, nên phải khởi động từ `backend/`. Frontend phải ở cổng 5173, vì mặc định API chỉ tin origin này.
+
+## Database
+
+Mỗi module có môi trường Alembic và bảng version riêng; `just migrate` chạy lần lượt tất cả theo đúng thứ tự phụ thuộc. Để làm mới database khi phát triển:
+
+```sh
+just docker-down   # dừng Compose và XOÁ dữ liệu (volume)
+just bootstrap
+```
+
+Chỉ muốn dừng mà giữ dữ liệu thì dùng `docker compose down`.
 
 ## Kiểm tra mã nguồn
 
@@ -90,11 +113,22 @@ Test tích hợp với PostgreSQL/Redis thật chỉ chạy khi đặt `RUN_BACK
 
 Sau khi sửa route hoặc schema của backend, chạy `just generate-api-types` để sinh lại `frontend/shared/types/api.d.ts`.
 
+## Xử lý sự cố
+
+| Hiện tượng | Nguyên nhân |
+| --- | --- |
+| Mọi thao tác ghi trả `403 {"detail":"Untrusted request origin"}` | Web không chạy ở origin được tin cậy. Vite tự chuyển sang 5174 khi 5173 bận, nên luôn dùng `--strictPort`. |
+| Đăng nhập xong vẫn bị `401` | Đang đặt `AUTH_COOKIE_SECURE=true` nhưng API chạy HTTP. Ở máy cục bộ hãy dùng `false`. |
+| `403 {"detail":"Account locked"}` | Tài khoản đang bị khoá; quản trị viên mở khoá tại `/admin/accounts`. |
+| `Can't locate revision identified by ...` | Database được tạo từ cấu trúc migration cũ. Chạy `just docker-down` rồi `just bootstrap`. |
+| Cổng đã bị chiếm | Tiến trình khác đang dùng 8000 hoặc 5173: `ss -ltnp \| grep -E ':8000\|:5173'`. |
+| API báo thiếu cấu hình khi khởi động | API không được chạy từ `backend/`, hoặc thiếu `.env`. Nên dùng `just dev-backend`. |
+
 ## Cấu trúc thư mục
 
 ```
 backend/    API FastAPI: app/core, app/shared, app/modules/<module>, tests, scripts
-frontend/   Ứng dụng Vue: app/ (pages, components, stores, utils, assets), shared/types
+frontend/   Ứng dụng Vue: app/pages (route theo file), app/components, app/stores, app/utils, shared/types (kiểu API sinh tự động)
 docs/       Sơ đồ ERD và use case (Mermaid)
 ```
 
