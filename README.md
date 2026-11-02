@@ -13,13 +13,13 @@ Giao diện web hiện có các màn hình: đăng nhập, quên và đặt lạ
 
 ## Công nghệ
 
-| Phần | Công nghệ |
-| --- | --- |
-| Backend | Python 3.14, FastAPI, SQLModel, Alembic, PostgreSQL 18, Redis 8, `returns`, Argon2, pytest, Ruff, ty |
+| Phần     | Công nghệ                                                                                                                                                             |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend  | Python 3.14, FastAPI, SQLModel, Alembic, PostgreSQL 18, Redis 8, `returns`, Argon2, pytest, Ruff, ty                                                                  |
 | Frontend | Vue 3, TypeScript, Vite, Vue Router 5 (định tuyến theo file), Pinia, Pinia Colada, VueUse, Vuetify 4, Tailwind CSS 4, Lucide, Valibot, `openapi-fetch`, Oxlint, Oxfmt |
-| Công cụ | uv (Python), pnpm (Node), mise, just, Docker Compose |
+| Công cụ  | uv (Python), pnpm (Node), mise, just, Docker Compose                                                                                                                  |
 
-Backend là một *modular monolith* theo CQRS. Mỗi module (`auth`, `academic`, `course_class`, `enrollment`, `grading`, `notification`, `student_portal`) sở hữu bảng dữ liệu, migration và API công khai riêng. Frontend gọi trực tiếp API bằng kiểu dữ liệu sinh từ OpenAPI của backend. Phiên đăng nhập lưu trong Redis và gửi qua cookie HttpOnly.
+Backend là một _modular monolith_ theo CQRS. Mỗi module (`auth`, `academic`, `course_class`, `enrollment`, `grading`, `notification`, `student_portal`) sở hữu bảng dữ liệu, migration và API công khai riêng. Frontend gọi trực tiếp API bằng kiểu dữ liệu sinh từ OpenAPI của backend. Phiên đăng nhập lưu trong Redis và gửi qua cookie HttpOnly.
 
 ## Yêu cầu
 
@@ -46,20 +46,20 @@ just dev-frontend  # http://localhost:5173
 
 ## Dịch vụ và cổng
 
-| Dịch vụ | Cổng | Ghi chú |
-| --- | --- | --- |
-| API | 8000 | `just dev-backend` |
-| Web | 5173 | `just dev-frontend` |
+| Dịch vụ       | Cổng | Ghi chú                       |
+| ------------- | ---- | ----------------------------- |
+| API           | 8000 | `just dev-backend`            |
+| Web           | 5173 | `just dev-frontend`           |
 | PostgreSQL 18 | 5432 | mở qua `compose.override.yml` |
-| Redis 8 | 6379 | mở qua `compose.override.yml` |
+| Redis 8       | 6379 | mở qua `compose.override.yml` |
 
 ## Cấu hình
 
-| File | Dùng cho |
-| --- | --- |
-| `.env` | Compose: tài khoản PostgreSQL và mật khẩu Redis |
-| `backend/.env` | API: database, Redis, CORS, chính sách cookie, tài khoản admin ban đầu |
-| `frontend/.env` | Web: `VITE_API_URL`, mặc định `http://localhost:8000` |
+| File            | Dùng cho                                                               |
+| --------------- | ---------------------------------------------------------------------- |
+| `.env`          | Compose: tài khoản PostgreSQL và mật khẩu Redis                        |
+| `backend/.env`  | API: database, Redis, CORS, chính sách cookie, tài khoản admin ban đầu |
+| `frontend/.env` | Web: `VITE_API_URL`, mặc định `http://localhost:8000`                  |
 
 - `DATABASE_URL` và `REDIS_URL` trong `backend/.env` phải khớp với `.env` ở thư mục gốc.
 - Web gọi thẳng API kèm cookie, nên origin của web phải có trong cả `CORS_ORIGINS` lẫn `AUTH_TRUSTED_ORIGINS`. Khi chạy bản build ở origin khác (ví dụ `vite preview` ở cổng 4173), thêm origin đó vào cả hai danh sách rồi khởi động lại API.
@@ -115,14 +115,14 @@ Sau khi sửa route hoặc schema của backend, chạy `just generate-api-types
 
 ## Xử lý sự cố
 
-| Hiện tượng | Nguyên nhân |
-| --- | --- |
+| Hiện tượng                                                       | Nguyên nhân                                                                                                |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Mọi thao tác ghi trả `403 {"detail":"Untrusted request origin"}` | Web không chạy ở origin được tin cậy. Vite tự chuyển sang 5174 khi 5173 bận, nên luôn dùng `--strictPort`. |
-| Đăng nhập xong vẫn bị `401` | Đang đặt `AUTH_COOKIE_SECURE=true` nhưng API chạy HTTP. Ở máy cục bộ hãy dùng `false`. |
-| `403 {"detail":"Account locked"}` | Tài khoản đang bị khoá; quản trị viên mở khoá tại `/admin/accounts`. |
-| `Can't locate revision identified by ...` | Database được tạo từ cấu trúc migration cũ. Chạy `just docker-down` rồi `just bootstrap`. |
-| Cổng đã bị chiếm | Tiến trình khác đang dùng 8000 hoặc 5173: `ss -ltnp \| grep -E ':8000\|:5173'`. |
-| API báo thiếu cấu hình khi khởi động | API không được chạy từ `backend/`, hoặc thiếu `.env`. Nên dùng `just dev-backend`. |
+| Đăng nhập xong vẫn bị `401`                                      | Đang đặt `AUTH_COOKIE_SECURE=true` nhưng API chạy HTTP. Ở máy cục bộ hãy dùng `false`.                     |
+| `403 {"detail":"Account locked"}`                                | Tài khoản đang bị khoá; quản trị viên mở khoá tại `/admin/accounts`.                                       |
+| `Can't locate revision identified by ...`                        | Database được tạo từ cấu trúc migration cũ. Chạy `just docker-down` rồi `just bootstrap`.                  |
+| Cổng đã bị chiếm                                                 | Tiến trình khác đang dùng 8000 hoặc 5173: `ss -ltnp \| grep -E ':8000\|:5173'`.                            |
+| API báo thiếu cấu hình khi khởi động                             | API không được chạy từ `backend/`, hoặc thiếu `.env`. Nên dùng `just dev-backend`.                         |
 
 ## Cấu trúc thư mục
 
