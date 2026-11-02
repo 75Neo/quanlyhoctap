@@ -11,7 +11,7 @@ from app.modules.course_class.infrastructure.persistence.mappers.sqlmodel_room_m
 from app.modules.course_class.infrastructure.persistence.models.sqlmodel_room import (
     SqlModelRoom,
 )
-from app.shared.resource_errors import StorageConflict
+from app.shared.errors import StorageConflict
 
 
 class SqlModelRoomRepository(RoomRepository):

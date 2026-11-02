@@ -13,7 +13,7 @@ from app.modules.auth.infrastructure.persistence.mappers.sqlmodel_lecturer_mappe
 from app.modules.auth.infrastructure.persistence.models.sqlmodel_lecturer import (
     SqlModelLecturer,
 )
-from app.shared.resource_errors import StorageConflict
+from app.shared.errors import StorageConflict
 
 
 class SqlModelLecturerProfileRepository(LecturerProfileRepository):

@@ -1,7 +1,6 @@
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-import vuetify from "vite-plugin-vuetify";
 import vueDevTools from "vite-plugin-vue-devtools";
 import VueRouter from "vue-router/vite";
 import tailwindcss from "@tailwindcss/vite";
@@ -9,10 +8,8 @@ import { fontless } from "fontless";
 
 export default defineConfig({
   plugins: [
-    VueRouter(),
+    VueRouter({ routesFolder: "app/pages" }),
     vue(),
-    // `vite-plugin-vuetify` asserts that it is registered after `@vitejs/plugin-vue`.
-    vuetify(),
     vueDevTools(),
     tailwindcss(),
     fontless({
@@ -32,7 +29,9 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "@": fileURLToPath(new URL("./app", import.meta.url)),
+      "~": fileURLToPath(new URL("./app", import.meta.url)),
+      "#shared": fileURLToPath(new URL("./shared", import.meta.url)),
     },
   },
 });

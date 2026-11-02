@@ -4,9 +4,11 @@ from dataclasses import dataclass, replace
 from datetime import date
 from typing import TYPE_CHECKING
 
+from returns.pipeline import is_successful
+from returns.result import Failure, Result, Success
+
 from app.modules.academic.domain.entities.errors import CalendarRuleViolation
 from app.modules.academic.domain.types import SemesterStatus
-from app.shared.result import Err, Ok, Result
 
 if TYPE_CHECKING:
     from .academic_year import AcademicYear
@@ -24,23 +26,23 @@ class Semester:
 
     def validate(self) -> Result[Semester, CalendarRuleViolation]:
         if self.semester_no < 1:
-            return Err(CalendarRuleViolation("Semester number must be positive"))
+            return Failure(CalendarRuleViolation("Semester number must be positive"))
         if not self.name.strip():
-            return Err(CalendarRuleViolation("Semester name cannot be blank"))
+            return Failure(CalendarRuleViolation("Semester name cannot be blank"))
         if self.start_date >= self.end_date:
-            return Err(
+            return Failure(
                 CalendarRuleViolation("Semester start_date must precede end_date")
             )
-        return Ok(self)
+        return Success(self)
 
     def ensure_within(self, year: AcademicYear) -> Result[None, CalendarRuleViolation]:
         if self.start_date < year.start_date or self.end_date > year.end_date:
-            return Err(
+            return Failure(
                 CalendarRuleViolation(
                     "Semester dates must fall within the academic year"
                 )
             )
-        return Ok(None)
+        return Success(None)
 
     def revise(
         self,
@@ -61,15 +63,15 @@ class Semester:
             status=self.status if status is None else status,
         )
         checked = updated.validate()
-        if checked.is_err():
+        if not is_successful(checked):
             return checked
         within = updated.ensure_within(year)
-        if within.is_err():
+        if not is_successful(within):
             return within.map(lambda _: updated)
         order = list(SemesterStatus)
         if order.index(updated.status) not in (
             order.index(self.status),
             order.index(self.status) + 1,
         ):
-            return Err(CalendarRuleViolation("Invalid semester status transition"))
-        return Ok(updated)
+            return Failure(CalendarRuleViolation("Invalid semester status transition"))
+        return Success(updated)

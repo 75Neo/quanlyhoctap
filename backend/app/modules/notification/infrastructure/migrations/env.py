@@ -4,7 +4,7 @@ from logging.config import fileConfig
 
 from alembic import context
 from app.core.config import app_config
-from app.modules.notification.infrastructure.models import (
+from app.modules.notification.infrastructure.persistence.models import (
     SqlModelNotification,
     SqlModelNotificationRecipient,
 )

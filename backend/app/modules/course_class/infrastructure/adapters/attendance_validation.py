@@ -2,11 +2,11 @@ from collections.abc import Mapping
 from typing import Any
 from uuid import UUID
 
+from returns.pipeline import is_successful
+from returns.result import Success
 from sqlmodel import Session, col, select
 
-from app.modules.auth.application.use_cases.get_lecturer_profile import (
-    GetLecturerProfileUseCase,
-)
+from app.modules.auth.api import GetLecturerProfile, GetLecturerProfileHandler
 from app.modules.course_class.domain.types import (
     ClassSessionStatus,
     CourseClassStatus,
@@ -21,11 +21,11 @@ from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_c
 from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_course_class_repository import (
     SqlModelCourseClassRepository,
 )
-from app.modules.enrollment.application.use_cases.enrollments_get_enrollment import (
-    GetEnrollmentUseCase,
+from app.modules.enrollment.api import (
+    EnrollmentStatus,
+    GetEnrollment,
+    GetEnrollmentHandler,
 )
-from app.modules.enrollment.domain.types import EnrollmentStatus
-from app.shared.result import Ok
 
 
 def lecturer_teaches_session(
@@ -38,8 +38,8 @@ def lecturer_teaches_session(
 def validate_attendance(
     session: Session,
     values: Mapping[str, Any],
-    enrollment_get: GetEnrollmentUseCase,
-    lecturer_get: GetLecturerProfileUseCase,
+    enrollment_get: GetEnrollmentHandler,
+    lecturer_get: GetLecturerProfileHandler,
 ) -> str | None:
     class_session = None
     enrollment = None
@@ -50,10 +50,10 @@ def validate_attendance(
             return "class_session_id references a missing or incompatible class_session"
     value = values.get("enrollment_id")
     if value is not None:
-        result = enrollment_get.execute((str(value),))
-        if not isinstance(result, Ok):
+        result = enrollment_get.handle(GetEnrollment((str(value),)))
+        if not is_successful(result):
             return "enrollment_id references a missing or incompatible enrollment"
-        enrollment = result.value
+        enrollment = result.unwrap()
     if (
         class_session is not None
         and enrollment is not None
@@ -85,7 +85,9 @@ def validate_attendance(
             return "attendance cannot be changed for a cancelled or finalized class"
     value = values.get("marked_by")
     if value is not None:
-        exists = isinstance(lecturer_get.execute((str(value),)), Ok)
+        exists = isinstance(
+            lecturer_get.handle(GetLecturerProfile((str(value),))), Success
+        )
         if not exists:
             return "marked_by references a missing or incompatible lecturer"
     return None

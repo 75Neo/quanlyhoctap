@@ -4,9 +4,9 @@ from app.modules.auth.infrastructure.adapters.security_password import (
     needs_rehash,
     verify_password,
 )
-from app.shared.result import Ok
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
+from returns.result import Success
 from tests.helpers import expect_err, expect_ok
 
 
@@ -18,9 +18,9 @@ def test_hash_password_uses_argon2id_and_fresh_salts() -> None:
     second_hash = expect_ok(second)
     assert first_hash.startswith("$argon2id$")
     assert first_hash != second_hash
-    assert verify_password("correct-password", first_hash) == Ok(True)
-    assert verify_password("correct-password", second_hash) == Ok(True)
-    assert needs_rehash(first_hash) == Ok(False)
+    assert verify_password("correct-password", first_hash) == Success(True)
+    assert verify_password("correct-password", second_hash) == Success(True)
+    assert needs_rehash(first_hash) == Success(False)
 
 
 def test_verify_password_rejects_wrong_password() -> None:
@@ -46,5 +46,5 @@ def test_needs_rehash_detects_outdated_parameters() -> None:
         "correct-password"
     )
 
-    assert verify_password("correct-password", old_hash) == Ok(True)
-    assert needs_rehash(old_hash) == Ok(True)
+    assert verify_password("correct-password", old_hash) == Success(True)
+    assert needs_rehash(old_hash) == Success(True)

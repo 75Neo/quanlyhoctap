@@ -1,3 +1,10 @@
-from .models import Notification, NotificationStatus, NotificationType
+from .models import InboxItem, Notification, NotificationStatus, NotificationType
+from .repositories import NotificationRepository
 
-__all__ = ["Notification", "NotificationStatus", "NotificationType"]
+__all__ = [
+    "InboxItem",
+    "Notification",
+    "NotificationRepository",
+    "NotificationStatus",
+    "NotificationType",
+]

@@ -21,7 +21,7 @@ from app.modules.course_class.infrastructure.persistence.mappers.sqlmodel_course
 from app.modules.course_class.infrastructure.persistence.models.sqlmodel_course_class import (
     SqlModelCourseClass,
 )
-from app.shared.resource_errors import StorageConflict
+from app.shared.errors import StorageConflict
 
 
 class SqlModelCourseClassRepository(CourseClassRepository):

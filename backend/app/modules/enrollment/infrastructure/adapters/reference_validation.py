@@ -5,28 +5,21 @@ from uuid import UUID
 
 from sqlmodel import Session, col, func, select
 
-from app.modules.academic.domain.types import CourseStatus
-from app.modules.academic.infrastructure.persistence.models.sqlmodel_course import (
+from app.modules.academic.api import (
+    CourseStatus,
     SqlModelCourse,
-)
-from app.modules.academic.infrastructure.persistence.models.sqlmodel_course_prerequisite import (
     SqlModelCoursePrerequisite,
 )
-from app.modules.auth.domain.types import StudentStatus
-from app.modules.auth.infrastructure.persistence.models.sqlmodel_student import (
+from app.modules.auth.api import (
     SqlModelStudent,
-)
-from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_student_profile_repository import (
     SqlModelStudentProfileRepository,
+    StudentStatus,
 )
-from app.modules.course_class.domain.types import CourseClassStatus, GradingStatus
-from app.modules.course_class.infrastructure.persistence.models.sqlmodel_attendance import (
+from app.modules.course_class.api import (
+    CourseClassStatus,
+    GradingStatus,
     SqlModelAttendance,
-)
-from app.modules.course_class.infrastructure.persistence.models.sqlmodel_course_class import (
     SqlModelCourseClass,
-)
-from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_course_class_repository import (
     SqlModelCourseClassRepository,
 )
 from app.modules.enrollment.domain.types import (
@@ -43,9 +36,7 @@ from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_registrat
 from app.modules.enrollment.infrastructure.persistence.repositories.sqlmodel_registration_period_repository import (
     SqlModelRegistrationPeriodRepository,
 )
-from app.modules.grading.infrastructure.persistence.models.sqlmodel_grade import (
-    SqlModelGrade,
-)
+from app.modules.grading.api import SqlModelGrade
 
 
 def validate_enrollment(session: Session, values: Mapping[str, Any]) -> str | None:

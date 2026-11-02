@@ -9,7 +9,7 @@ from uuid import uuid4
 from redis import Redis
 from redis.exceptions import RedisError, WatchError
 
-from app.modules.auth.application.use_cases.password_recovery import (
+from app.modules.auth.application.ports import (
     RecoveryStoreUnavailable,
     RecoveryTicket,
 )

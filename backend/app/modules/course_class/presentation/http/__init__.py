@@ -1,12 +1,14 @@
-from app.modules.course_class.presentation.http.attendance_router import (
+"""HTTP adapters of the course_class module; only the routers are exported."""
+
+from app.modules.course_class.presentation.http.attendance.router import (
     attendance_router,
 )
-from app.modules.course_class.presentation.http.classes_router import (
+from app.modules.course_class.presentation.http.classes.router import (
     course_class_router,
     teaching_assignment_router,
 )
-from app.modules.course_class.presentation.http.rooms_router import room_router
-from app.modules.course_class.presentation.http.schedules_router import (
+from app.modules.course_class.presentation.http.rooms.router import room_router
+from app.modules.course_class.presentation.http.schedules.router import (
     class_schedule_router,
     class_session_router,
     exam_schedule_router,

@@ -3,11 +3,10 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
+from returns.result import Success
 from sqlmodel import Session, col, select
 
-from app.modules.academic.application.use_cases.calendar_get_semester import (
-    GetSemesterUseCase,
-)
+from app.modules.academic.api import GetSemester, GetSemesterHandler
 from app.modules.enrollment.domain.types import RegistrationPeriodStatus
 from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_enrollment import (
     SqlModelEnrollment,
@@ -15,15 +14,14 @@ from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_enrollmen
 from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_registration_period import (
     SqlModelRegistrationPeriod,
 )
-from app.shared.result import Ok
 
 
 def validate_registration_period(
-    session: Session, values: Mapping[str, Any], semester_get: GetSemesterUseCase
+    session: Session, values: Mapping[str, Any], semester_get: GetSemesterHandler
 ) -> str | None:
     value = values.get("semester_id")
     if value is not None:
-        exists = isinstance(semester_get.execute(str(value)), Ok)
+        exists = isinstance(semester_get.handle(GetSemester(str(value))), Success)
         if not exists:
             return "semester_id references a missing or incompatible semester"
     dates = (values.get("start_at"), values.get("end_at"), values.get("cancel_until"))

@@ -3,12 +3,8 @@ from uuid import UUID
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, col, func, select
 
-from app.modules.course_class.infrastructure.persistence.models.sqlmodel_teaching_assignment import (
-    SqlModelTeachingAssignment,
-)
-from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_enrollment import (
-    SqlModelEnrollment,
-)
+from app.modules.course_class.api import SqlModelTeachingAssignment
+from app.modules.enrollment.api import SqlModelEnrollment
 from app.modules.grading.domain.entities.grade import Grade
 from app.modules.grading.domain.repositories.grade_repository import GradeRepository
 from app.modules.grading.infrastructure.persistence.mappers.sqlmodel_grade_mapper import (
@@ -17,7 +13,7 @@ from app.modules.grading.infrastructure.persistence.mappers.sqlmodel_grade_mappe
 from app.modules.grading.infrastructure.persistence.models.sqlmodel_grade import (
     SqlModelGrade,
 )
-from app.shared.resource_errors import StorageConflict
+from app.shared.errors import StorageConflict
 
 
 class SqlModelGradeRepository(GradeRepository):

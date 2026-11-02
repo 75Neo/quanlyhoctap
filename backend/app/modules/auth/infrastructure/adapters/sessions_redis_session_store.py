@@ -2,9 +2,9 @@
 
 from redis import Redis
 from redis.exceptions import RedisError, WatchError
+from returns.result import Failure, Result, Success
 
 from app.core.sessions import AuthenticationUnavailable, AuthSession
-from app.shared.result import Err, Ok, Result
 
 
 class RedisSessionStore:
@@ -14,9 +14,9 @@ class RedisSessionStore:
     def get_version(self, user_id: str) -> Result[int, AuthenticationUnavailable]:
         try:
             value = self.client.get(f"auth:user:{user_id}:version")
-            return Ok(int(value) if value is not None else 0)
+            return Success(int(value) if value is not None else 0)
         except RedisError:
-            return Err(AuthenticationUnavailable())
+            return Failure(AuthenticationUnavailable())
 
     def create(
         self, token_hash: str, session: AuthSession, ttl_seconds: int
@@ -31,7 +31,7 @@ class RedisSessionStore:
                         pipe.watch(version_key)
                         version = int(pipe.get(version_key) or 0)
                         if version != session.version:
-                            return Ok(False)
+                            return Success(False)
                         now = self.client.time()[0]
                         pipe.multi()
                         pipe.hset(
@@ -49,11 +49,11 @@ class RedisSessionStore:
                         pipe.expire(index_key, ttl_seconds, nx=True)
                         pipe.expire(index_key, ttl_seconds, gt=True)
                         pipe.execute()
-                        return Ok(True)
+                        return Success(True)
                     except WatchError:
                         continue
         except RedisError:
-            return Err(AuthenticationUnavailable())
+            return Failure(AuthenticationUnavailable())
 
     def get(
         self, token_hash: str
@@ -63,8 +63,8 @@ class RedisSessionStore:
             if not data or int(data["version"]) != int(
                 self.client.get(f"auth:user:{data['user_id']}:version") or 0
             ):
-                return Ok(None)
-            return Ok(
+                return Success(None)
+            return Success(
                 AuthSession(
                     str(data["user_id"]),
                     str(data["credential_fingerprint"]),
@@ -72,7 +72,7 @@ class RedisSessionStore:
                 )
             )
         except RedisError:
-            return Err(AuthenticationUnavailable())
+            return Failure(AuthenticationUnavailable())
 
     def delete(
         self, token_hash: str, user_id: str
@@ -82,9 +82,9 @@ class RedisSessionStore:
                 pipe.delete(f"auth:session:{token_hash}")
                 pipe.zrem(f"auth:user:{user_id}:sessions", token_hash)
                 pipe.execute()
-            return Ok(None)
+            return Success(None)
         except RedisError:
-            return Err(AuthenticationUnavailable())
+            return Failure(AuthenticationUnavailable())
 
     def revoke_all(self, user_id: str) -> Result[None, AuthenticationUnavailable]:
         index_key = f"auth:user:{user_id}:sessions"
@@ -100,8 +100,8 @@ class RedisSessionStore:
                             pipe.delete(*(f"auth:session:{token}" for token in tokens))
                         pipe.delete(index_key)
                         pipe.execute()
-                        return Ok(None)
+                        return Success(None)
                     except WatchError:
                         continue
         except RedisError:
-            return Err(AuthenticationUnavailable())
+            return Failure(AuthenticationUnavailable())

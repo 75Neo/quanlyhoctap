@@ -11,20 +11,14 @@ from redis import Redis
 from redis.exceptions import RedisError
 from sqlmodel import Session, col, select
 
-from app.modules.auth.infrastructure.persistence.models.sqlmodel_student import (
-    SqlModelStudent,
-)
-from app.modules.course_class.domain.types import CourseClassStatus, GradingStatus
-from app.modules.course_class.infrastructure.persistence.models.sqlmodel_course_class import (
+from app.modules.auth.api import SqlModelStudent
+from app.modules.course_class.api import (
+    CourseClassStatus,
+    GradingStatus,
     SqlModelCourseClass,
-)
-from app.modules.course_class.infrastructure.persistence.models.sqlmodel_teaching_assignment import (
     SqlModelTeachingAssignment,
 )
-from app.modules.enrollment.domain.types import EnrollmentStatus
-from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_enrollment import (
-    SqlModelEnrollment,
-)
+from app.modules.enrollment.api import EnrollmentStatus, SqlModelEnrollment
 from app.modules.grading.application.grade_import import (
     GradeImportInvalid,
     GradeImportUnavailable,
@@ -41,7 +35,7 @@ TOKEN_PREFIX = "grading:import:"
 TOKEN_TTL = 900
 
 
-class GradeImportGateway:
+class SqlModelGradeImportGateway:
     def __init__(self, session: Session, redis: Redis):
         self.session = session
         self.redis = redis

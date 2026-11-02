@@ -1,6 +1,7 @@
 from typing import Never
 
-from app.shared.result import Result
+from returns.pipeline import is_successful
+from returns.result import Result
 
 
 def _reject_persisted(error: object) -> Never:
@@ -9,4 +10,6 @@ def _reject_persisted(error: object) -> Never:
 
 def from_persisted[T, E](result: Result[T, E]) -> T:
     """Reject corrupt persisted records at the infrastructure boundary."""
-    return result.match(ok=lambda value: value, err=_reject_persisted)
+    if is_successful(result):
+        return result.unwrap()
+    return _reject_persisted(result.failure())

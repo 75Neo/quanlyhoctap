@@ -1,8 +1,11 @@
 from typing import NoReturn
 
 from fastapi import HTTPException
+from returns.pipeline import is_successful
+from returns.result import Result
 
-from app.modules.auth.application.use_cases.errors import (
+from app.modules.auth.application.errors import (
+    AccountLocked,
     AuthenticationUnavailable,
     AuthError,
     EmailAlreadyExists,
@@ -16,12 +19,13 @@ from app.modules.auth.application.use_cases.errors import (
     SelfUpdateForbidden,
     UserNotFound,
 )
-from app.shared.result import Result
 
 
 def unwrap_result[T, E: AuthError](result: Result[T, E]) -> T:
     """Translate application error values into HTTP failures only at this boundary."""
-    return result.match(ok=lambda value: value, err=_raise_http_error)
+    if is_successful(result):
+        return result.unwrap()
+    return _raise_http_error(result.failure())
 
 
 def _raise_http_error(error: AuthError) -> NoReturn:
@@ -30,6 +34,12 @@ def _raise_http_error(error: AuthError) -> NoReturn:
             raise HTTPException(
                 status_code=401,
                 detail="Invalid credentials",
+                headers={"Cache-Control": "no-store"},
+            )
+        case AccountLocked():
+            raise HTTPException(
+                status_code=403,
+                detail="Account locked",
                 headers={"Cache-Control": "no-store"},
             )
         case InvalidSession():

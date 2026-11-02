@@ -15,7 +15,7 @@ from app.modules.enrollment.infrastructure.persistence.mappers.sqlmodel_registra
 from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_registration_period import (
     SqlModelRegistrationPeriod,
 )
-from app.shared.resource_errors import StorageConflict
+from app.shared.errors import StorageConflict
 
 
 class SqlModelRegistrationPeriodRepository(RegistrationPeriodRepository):

@@ -3,9 +3,11 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 
+from returns.pipeline import is_successful
+from returns.result import Failure, Result, Success
+
 from app.modules.academic.domain.entities.errors import CurriculumRuleViolation
 from app.modules.academic.domain.types import CurriculumStatus
-from app.shared.result import Err, Ok, Result
 
 
 @dataclass
@@ -25,31 +27,31 @@ class Curriculum:
 
     def validate(self) -> Result[Curriculum, CurriculumRuleViolation]:
         if not 1 <= len(self.code) <= 30:
-            return Err(
+            return Failure(
                 CurriculumRuleViolation(
                     "Curriculum code must contain 1 to 30 characters"
                 )
             )
         if not 1 <= len(self.name) <= 150:
-            return Err(
+            return Failure(
                 CurriculumRuleViolation(
                     "Curriculum name must contain 1 to 150 characters"
                 )
             )
         if not 1 <= self.version_no <= 32767:
-            return Err(CurriculumRuleViolation("Invalid curriculum version"))
+            return Failure(CurriculumRuleViolation("Invalid curriculum version"))
         if not 0 <= self.total_credits <= 32767:
-            return Err(
+            return Failure(
                 CurriculumRuleViolation("Curriculum credits exceed the allowed range")
             )
-        return Ok(self)
+        return Success(self)
 
     def ensure_draft(self) -> Result[None, CurriculumRuleViolation]:
         if self.status is not CurriculumStatus.DRAFT:
-            return Err(
+            return Failure(
                 CurriculumRuleViolation("Only draft curriculums can be modified")
             )
-        return Ok(None)
+        return Success(None)
 
     def revise(
         self,
@@ -67,7 +69,7 @@ class Curriculum:
             or courses_changed
         ):
             draft = self.ensure_draft()
-            if draft.is_err():
+            if not is_successful(draft):
                 return draft.map(lambda _: self)
         if status is not None and status is not self.status:
             allowed = {
@@ -75,14 +77,14 @@ class Curriculum:
                 CurriculumStatus.ACTIVE: CurriculumStatus.ARCHIVED,
             }
             if allowed.get(self.status) is not status:
-                return Err(
+                return Failure(
                     CurriculumRuleViolation("Invalid curriculum status transition")
                 )
             effective_credits = (
                 self.total_credits if total_credits is None else total_credits
             )
             if status is CurriculumStatus.ACTIVE and not effective_credits:
-                return Err(
+                return Failure(
                     CurriculumRuleViolation("Cannot activate an empty curriculum")
                 )
         return replace(

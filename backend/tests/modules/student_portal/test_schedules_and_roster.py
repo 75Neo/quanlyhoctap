@@ -10,8 +10,11 @@ import pytest
 from app.modules.auth.domain.entities.user import User
 from app.modules.auth.domain.types import Role
 from app.modules.course_class.domain.types import ClassSessionStatus
-from app.modules.student_portal.infrastructure.queries import StudentPortalQueries
-from app.modules.student_portal.presentation.http import router as portal_http
+from app.modules.student_portal.infrastructure.read_models import (
+    SqlModelStudentPortalReader,
+)
+from app.modules.student_portal.module import student_portal_queries
+from app.modules.student_portal.presentation.http.portal import router as portal_http
 from fastapi import HTTPException, Response
 
 
@@ -35,7 +38,7 @@ def test_recurring_schedule_uses_iso_weekdays():
         ],
     ]
     session.exec.side_effect = [Mock(all=Mock(return_value=items)) for items in results]
-    query = StudentPortalQueries(session)
+    query = SqlModelStudentPortalReader(session)
     query.class_ids = Mock(return_value=[class_id])
     events = query.events(
         str(uuid4()), False, date(2026, 10, 19), date(2026, 10, 25), False
@@ -79,7 +82,7 @@ def test_cancelled_session_overrides_recurring_slot():
         ],
     ]
     session.exec.side_effect = [Mock(all=Mock(return_value=items)) for items in results]
-    query = StudentPortalQueries(session)
+    query = SqlModelStudentPortalReader(session)
     query.class_ids = Mock(return_value=[class_id])
     events = query.events(str(lecturer_id), True, day, day, False)
     assert len(events) == 1
@@ -89,7 +92,7 @@ def test_cancelled_session_overrides_recurring_slot():
 
 def test_student_without_eligible_classes_has_no_events():
     session = Mock()
-    query = StudentPortalQueries(session)
+    query = SqlModelStudentPortalReader(session)
     query.class_ids = Mock(return_value=[])
     assert (
         query.events(str(uuid4()), False, date(2026, 10, 19), date(2026, 10, 25), False)
@@ -102,7 +105,7 @@ def test_unassigned_lecturer_cannot_export_roster():
     session = Mock()
     session.get.side_effect = [object(), None]
     with pytest.raises(PermissionError):
-        StudentPortalQueries(session).roster(uuid4(), str(uuid4()), False)
+        SqlModelStudentPortalReader(session).roster(uuid4(), str(uuid4()), False)
     session.exec.assert_not_called()
 
 
@@ -118,7 +121,7 @@ def test_date_window_limits_to_ninety_days():
         assert error.value.status_code == 422
 
 
-def test_roster_export_utf8_bom_and_csv_formula_escaping(monkeypatch):
+def test_roster_export_utf8_bom_and_csv_formula_escaping():
     query = Mock()
     query.roster.return_value = [
         {
@@ -128,10 +131,11 @@ def test_roster_export_utf8_bom_and_csv_formula_escaping(monkeypatch):
             "status": "REGISTERED",
         }
     ]
-    monkeypatch.setattr(portal_http, "StudentPortalQueries", lambda _session: query)
     user = cast(User, SimpleNamespace(id=str(uuid4()), role=Role.LECTURER))
     class_id = uuid4()
-    response = portal_http.export_class_roster(class_id, user, Mock())
+    response = portal_http.export_class_roster(
+        class_id, user, student_portal_queries(query)
+    )
     body = bytes(response.body)
     assert body.startswith(b"\xef\xbb\xbf")
     records = list(csv.reader(StringIO(body.decode("utf-8-sig"))))
@@ -141,7 +145,7 @@ def test_roster_export_utf8_bom_and_csv_formula_escaping(monkeypatch):
     assert response.headers["cache-control"] == "no-store"
 
 
-def test_class_roster_json_returns_typed_students_without_caching(monkeypatch):
+def test_class_roster_json_returns_typed_students_without_caching():
     query = Mock()
     query.roster.return_value = [
         {
@@ -151,21 +155,23 @@ def test_class_roster_json_returns_typed_students_without_caching(monkeypatch):
             "status": "REGISTERED",
         }
     ]
-    monkeypatch.setattr(portal_http, "StudentPortalQueries", lambda _session: query)
     user = cast(User, SimpleNamespace(id=str(uuid4()), role=Role.LECTURER))
     class_id = uuid4()
     response = Response()
-    rows = portal_http.get_class_roster(class_id, user, Mock(), response)
+    rows = portal_http.get_class_roster(
+        class_id, user, student_portal_queries(query), response
+    )
     assert [row.student_code for row in rows] == ["SV001"]
     assert response.headers["cache-control"] == "no-store"
     query.roster.assert_called_once_with(class_id, user.id, False)
 
 
-def test_class_roster_json_rejects_unassigned_lecturer(monkeypatch):
+def test_class_roster_json_rejects_unassigned_lecturer():
     query = Mock()
     query.roster.side_effect = PermissionError("Lecturer is not assigned")
-    monkeypatch.setattr(portal_http, "StudentPortalQueries", lambda _session: query)
     user = cast(User, SimpleNamespace(id=str(uuid4()), role=Role.LECTURER))
     with pytest.raises(HTTPException) as error:
-        portal_http.get_class_roster(uuid4(), user, Mock(), Response())
+        portal_http.get_class_roster(
+            uuid4(), user, student_portal_queries(query), Response()
+        )
     assert error.value.status_code == 403

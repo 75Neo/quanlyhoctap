@@ -5,11 +5,10 @@ from datetime import date
 from typing import Any
 from uuid import UUID
 
+from returns.pipeline import is_successful
 from sqlmodel import Session, col, or_, select
 
-from app.modules.auth.application.use_cases.get_lecturer_profile import (
-    GetLecturerProfileUseCase,
-)
+from app.modules.auth.api import GetLecturerProfile, GetLecturerProfileHandler
 from app.modules.course_class.domain.types import (
     ClassSessionStatus,
     CourseClassStatus,
@@ -253,7 +252,7 @@ def validate_class_schedule(session: Session, values: Mapping[str, Any]) -> str 
 
 
 def validate_class_session(
-    session: Session, values: Mapping[str, Any], lecturer_get: GetLecturerProfileUseCase
+    session: Session, values: Mapping[str, Any], lecturer_get: GetLecturerProfileHandler
 ) -> str | None:
     if values.get("id") is not None:
         stored = session.get(SqlModelClassSession, UUID(str(values["id"])))
@@ -304,7 +303,7 @@ def validate_class_session(
     ):
         return "session date must match the recurring class schedule"
     lecturer_id = str(values["lecturer_id"])
-    if lecturer_get.execute((lecturer_id,)).is_err():
+    if not is_successful(lecturer_get.handle(GetLecturerProfile((lecturer_id,)))):
         return "lecturer_id references a missing lecturer"
     if (
         SqlModelTeachingAssignmentRepository(

@@ -15,7 +15,7 @@ from app.modules.course_class.infrastructure.persistence.mappers.sqlmodel_teachi
 from app.modules.course_class.infrastructure.persistence.models.sqlmodel_teaching_assignment import (
     SqlModelTeachingAssignment,
 )
-from app.shared.resource_errors import StorageConflict
+from app.shared.errors import StorageConflict
 
 
 class SqlModelTeachingAssignmentRepository(TeachingAssignmentRepository):

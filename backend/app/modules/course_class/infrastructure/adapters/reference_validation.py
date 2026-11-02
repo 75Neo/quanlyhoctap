@@ -2,18 +2,18 @@ from collections.abc import Mapping
 from typing import Any
 from uuid import UUID
 
+from returns.pipeline import is_successful
+from returns.result import Success
 from sqlmodel import Session, col, func, select
 
-from app.modules.academic.application.use_cases.calendar_get_semester import (
-    GetSemesterUseCase,
+from app.modules.academic.api import (
+    CourseStatus,
+    GetCourse,
+    GetCourseHandler,
+    GetSemester,
+    GetSemesterHandler,
 )
-from app.modules.academic.application.use_cases.courses_get_course import (
-    GetCourseUseCase,
-)
-from app.modules.academic.domain.types import CourseStatus
-from app.modules.auth.application.use_cases.get_lecturer_profile import (
-    GetLecturerProfileUseCase,
-)
+from app.modules.auth.api import GetLecturerProfile, GetLecturerProfileHandler
 from app.modules.course_class.domain.types import CourseClassStatus, GradingStatus
 from app.modules.course_class.infrastructure.persistence.models.sqlmodel_class_schedule import (
     SqlModelClassSchedule,
@@ -36,36 +36,32 @@ from app.modules.course_class.infrastructure.persistence.models.sqlmodel_teachin
 from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_course_class_repository import (
     SqlModelCourseClassRepository,
 )
-from app.modules.enrollment.domain.types import EnrollmentStatus
-from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_enrollment import (
-    SqlModelEnrollment,
-)
-from app.modules.grading.infrastructure.persistence.models.sqlmodel_grade_component import (
-    SqlModelGradeComponent,
-)
-from app.shared.result import Ok
+from app.modules.enrollment.api import EnrollmentStatus, SqlModelEnrollment
+from app.modules.grading.api import SqlModelGradeComponent
 
 
 def validate_course_class(
     session: Session,
     values: Mapping[str, Any],
-    course_get: GetCourseUseCase,
-    semester_get: GetSemesterUseCase,
-    lecturer_get: GetLecturerProfileUseCase,
+    course_get: GetCourseHandler,
+    semester_get: GetSemesterHandler,
+    lecturer_get: GetLecturerProfileHandler,
 ) -> str | None:
     value = values.get("course_id")
     if value is not None:
-        course = course_get.execute(str(value))
-        if not isinstance(course, Ok) or course.value.status != CourseStatus.ACTIVE:
+        course = course_get.handle(GetCourse(str(value)))
+        if not is_successful(course) or course.unwrap().status != CourseStatus.ACTIVE:
             return "course_id must reference an active course"
     value = values.get("semester_id")
     if value is not None:
-        exists = isinstance(semester_get.execute(str(value)), Ok)
+        exists = isinstance(semester_get.handle(GetSemester(str(value))), Success)
         if not exists:
             return "semester_id references a missing or incompatible semester"
     value = values.get("finalized_by")
     if value is not None:
-        exists = isinstance(lecturer_get.execute((str(value),)), Ok)
+        exists = isinstance(
+            lecturer_get.handle(GetLecturerProfile((str(value),))), Success
+        )
         if not exists:
             return "finalized_by references a missing or incompatible lecturer"
     if values.get("id") is not None:
@@ -137,7 +133,7 @@ def validate_course_class(
 
 
 def validate_teaching_assignment(
-    session: Session, values: Mapping[str, Any], lecturer_get: GetLecturerProfileUseCase
+    session: Session, values: Mapping[str, Any], lecturer_get: GetLecturerProfileHandler
 ) -> str | None:
     value = values.get("course_class_id")
     if value is not None:
@@ -150,7 +146,9 @@ def validate_teaching_assignment(
             return "course_class_id references a missing or incompatible course_class"
     value = values.get("lecturer_id")
     if value is not None:
-        exists = isinstance(lecturer_get.execute((str(value),)), Ok)
+        exists = isinstance(
+            lecturer_get.handle(GetLecturerProfile((str(value),))), Success
+        )
         if not exists:
             return "lecturer_id references a missing or incompatible lecturer"
     return None

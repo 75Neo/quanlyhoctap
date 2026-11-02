@@ -1,3 +1,1 @@
-from .service import NotificationService
-
-__all__ = ["NotificationService"]
+"""Notification commands, queries and their policies."""

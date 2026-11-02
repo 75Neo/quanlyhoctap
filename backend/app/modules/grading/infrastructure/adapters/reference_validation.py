@@ -5,22 +5,15 @@ from uuid import UUID
 
 from sqlmodel import Session, col, func, select
 
-from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_lecturer_profile_repository import (
-    SqlModelLecturerProfileRepository,
-)
-from app.modules.course_class.domain.types import CourseClassStatus, GradingStatus
-from app.modules.course_class.infrastructure.persistence.models.sqlmodel_course_class import (
+from app.modules.auth.api import SqlModelLecturerProfileRepository
+from app.modules.course_class.api import (
+    CourseClassStatus,
+    GradingStatus,
     SqlModelCourseClass,
-)
-from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_course_class_repository import (
     SqlModelCourseClassRepository,
-)
-from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_teaching_assignment_repository import (
     SqlModelTeachingAssignmentRepository,
 )
-from app.modules.enrollment.infrastructure.persistence.repositories.sqlmodel_enrollment_repository import (
-    SqlModelEnrollmentRepository,
-)
+from app.modules.enrollment.api import SqlModelEnrollmentRepository
 from app.modules.grading.domain.types.grading_scale import (
     MAX_SCORE,
     is_required_component,

@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from returns.result import Failure, Result, Success
+
 from app.modules.academic.domain.entities.errors import CurriculumRuleViolation
-from app.shared.result import Err, Ok, Result
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,9 +20,11 @@ class CurriculumCourse:
 
     def validate(self) -> Result[CurriculumCourse, CurriculumRuleViolation]:
         if not 1 <= self.recommended_semester <= 32767:
-            return Err(CurriculumRuleViolation("Recommended semester must be positive"))
+            return Failure(
+                CurriculumRuleViolation("Recommended semester must be positive")
+            )
         if len(self.course_group) > 50:
-            return Err(
+            return Failure(
                 CurriculumRuleViolation("Course group cannot exceed 50 characters")
             )
-        return Ok(self)
+        return Success(self)

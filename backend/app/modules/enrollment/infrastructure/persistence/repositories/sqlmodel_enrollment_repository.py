@@ -13,7 +13,7 @@ from app.modules.enrollment.infrastructure.persistence.mappers.sqlmodel_enrollme
 from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_enrollment import (
     SqlModelEnrollment,
 )
-from app.shared.resource_errors import StorageConflict
+from app.shared.errors import StorageConflict
 
 
 class SqlModelEnrollmentRepository(EnrollmentRepository):

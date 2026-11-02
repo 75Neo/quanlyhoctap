@@ -14,7 +14,7 @@ from app.modules.grading.application.grade_import import (
 )
 from app.modules.grading.infrastructure.adapters import grade_import as import_adapter
 from app.modules.grading.infrastructure.adapters.grade_import import (
-    GradeImportGateway,
+    SqlModelGradeImportGateway,
 )
 
 
@@ -67,7 +67,7 @@ def test_missing_student_code_is_rejected():
 @pytest.fixture
 def gateway():
     session, redis = Mock(), Mock()
-    result = GradeImportGateway(session, redis)
+    result = SqlModelGradeImportGateway(session, redis)
     result._access = Mock()
     result._validate = Mock(
         return_value=[
@@ -99,7 +99,9 @@ def test_preview_rejects_xlsx_with_missing_headers(gateway, monkeypatch):
     sheet = Mock(total_height=1, selected_columns=[SimpleNamespace(name="score")])
     reader = Mock()
     reader.load_sheet.return_value = sheet
-    monkeypatch.setattr(import_adapter.fastexcel, "read_excel", Mock(return_value=reader))
+    monkeypatch.setattr(
+        import_adapter.fastexcel, "read_excel", Mock(return_value=reader)
+    )
     with pytest.raises(GradeImportInvalid) as error:
         gateway.preview(uuid4(), str(uuid4()), b"xlsx-file")
     assert "Expected headers" in error.value.errors[0]["detail"]
@@ -117,7 +119,9 @@ def test_preview_creates_single_use_token_for_valid_rows(gateway, monkeypatch):
     sheet.to_arrow.return_value.to_pylist.return_value = [row("7.5")]
     reader = Mock()
     reader.load_sheet.return_value = sheet
-    monkeypatch.setattr(import_adapter.fastexcel, "read_excel", Mock(return_value=reader))
+    monkeypatch.setattr(
+        import_adapter.fastexcel, "read_excel", Mock(return_value=reader)
+    )
     class_id, actor = uuid4(), str(uuid4())
     response = gateway.preview(class_id, actor, b"xlsx-file")
     assert response["valid_rows"] == 1
@@ -172,7 +176,7 @@ def test_cannot_import_cancelled_or_finalized_class(status, grading):
         else object()
     )
     with pytest.raises(GradeImportInvalid):
-        GradeImportGateway(session, Mock())._access(class_id, actor)
+        SqlModelGradeImportGateway(session, Mock())._access(class_id, actor)
 
 
 def test_only_assigned_lecturer_can_import():
@@ -186,4 +190,4 @@ def test_only_assigned_lecturer_can_import():
         else None
     )
     with pytest.raises(PermissionError):
-        GradeImportGateway(session, Mock())._access(class_id, actor)
+        SqlModelGradeImportGateway(session, Mock())._access(class_id, actor)

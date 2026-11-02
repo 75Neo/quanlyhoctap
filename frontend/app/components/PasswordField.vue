@@ -1,0 +1,43 @@
+<script setup lang="ts">
+import AppButton from "@/components/ui/AppButton.vue";
+import { VTextField } from "vuetify/components/VTextField";
+import { useToggle } from "@vueuse/core";
+import { Eye, EyeOff, Lock } from "@lucide/vue";
+
+const model = defineModel<string>({ required: true });
+
+defineProps<{
+  label: string;
+  autocomplete: string;
+  rules?: ((value: string) => boolean | string)[];
+}>();
+
+const [visible, toggle] = useToggle(false);
+</script>
+
+<template>
+  <VTextField
+    v-model="model"
+    :autocomplete="autocomplete"
+    :label="label"
+    :prepend-inner-icon="Lock"
+    :rules="rules"
+    :type="visible ? 'text' : 'password'"
+    color="primary"
+    density="comfortable"
+    rounded="lg"
+    variant="outlined"
+  >
+    <template #append-inner>
+      <AppButton
+        :aria-label="visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+        :aria-pressed="visible"
+        density="comfortable"
+        :icon="visible ? EyeOff : Eye"
+        size="small"
+        @click="toggle()"
+        tone="text"
+      />
+    </template>
+  </VTextField>
+</template>

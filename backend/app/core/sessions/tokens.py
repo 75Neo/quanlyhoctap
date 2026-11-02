@@ -4,7 +4,7 @@ import hashlib
 import re
 import secrets
 
-from app.shared.result import Err, Ok, Result
+from returns.result import Failure, Result, Success
 
 from .errors import InvalidSession
 
@@ -19,5 +19,5 @@ def credential_fingerprint(password_hash: str) -> str:
 
 def token_hash(token: str) -> Result[str, InvalidSession]:
     if re.fullmatch(r"[A-Za-z0-9_-]{43}", token) is None:
-        return Err(InvalidSession())
-    return Ok(hashlib.sha256(token.encode()).hexdigest())
+        return Failure(InvalidSession())
+    return Success(hashlib.sha256(token.encode()).hexdigest())

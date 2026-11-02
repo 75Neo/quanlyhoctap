@@ -13,7 +13,7 @@ from app.modules.grading.infrastructure.persistence.mappers.sqlmodel_grade_compo
 from app.modules.grading.infrastructure.persistence.models.sqlmodel_grade_component import (
     SqlModelGradeComponent,
 )
-from app.shared.resource_errors import StorageConflict
+from app.shared.errors import StorageConflict
 
 
 class SqlModelGradeComponentRepository(GradeComponentRepository):

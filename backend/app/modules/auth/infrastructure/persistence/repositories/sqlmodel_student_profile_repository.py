@@ -13,7 +13,7 @@ from app.modules.auth.infrastructure.persistence.mappers.sqlmodel_student_mapper
 from app.modules.auth.infrastructure.persistence.models.sqlmodel_student import (
     SqlModelStudent,
 )
-from app.shared.resource_errors import StorageConflict
+from app.shared.errors import StorageConflict
 
 
 class SqlModelStudentProfileRepository(StudentProfileRepository):

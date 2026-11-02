@@ -1,11 +1,10 @@
 from collections.abc import Mapping
 from typing import Any
 
+from returns.result import Success
 from sqlmodel import Session
 
-from app.modules.academic.application.use_cases.curriculums_get_curriculum import (
-    GetCurriculumUseCase,
-)
+from app.modules.academic.api import GetCurriculum, GetCurriculumHandler
 from app.modules.auth.domain.types import Role
 from app.modules.auth.infrastructure.persistence.repositories import (
     SqlModelUserRepository,
@@ -16,11 +15,10 @@ from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_lecturer_
 from app.modules.auth.infrastructure.persistence.repositories.sqlmodel_student_profile_repository import (
     SqlModelStudentProfileRepository,
 )
-from app.shared.result import Ok
 
 
 def validate_student(
-    session: Session, values: Mapping[str, Any], curriculum_get: GetCurriculumUseCase
+    session: Session, values: Mapping[str, Any], curriculum_get: GetCurriculumHandler
 ) -> str | None:
     value = values.get("user_id")
     if value is not None:
@@ -30,7 +28,7 @@ def validate_student(
             return "user_id references a missing or incompatible student_user"
     value = values.get("curriculum_id")
     if value is not None:
-        exists = isinstance(curriculum_get.execute(str(value)), Ok)
+        exists = isinstance(curriculum_get.handle(GetCurriculum(str(value))), Success)
         if not exists:
             return "curriculum_id references a missing or incompatible curriculum"
     return None

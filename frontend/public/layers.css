@@ -1,3 +1,1 @@
-/* Loaded from index.html before Vite's styles so Vuetify 4 and Tailwind 4
-   have a deterministic cascade, including in production builds. */
 @layer vuetify-core, vuetify-components, vuetify-overrides, vuetify-utilities, theme, base, components, utilities, vuetify-final;

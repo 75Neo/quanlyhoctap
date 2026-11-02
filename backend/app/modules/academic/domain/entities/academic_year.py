@@ -4,13 +4,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 
+from returns.pipeline import is_successful
+from returns.result import Failure, Result, Success
+
 from app.modules.academic.domain.entities.errors import CalendarRuleViolation
 from app.modules.academic.domain.entities.semester import Semester
 from app.modules.academic.domain.types import (
     AcademicYearStatus,
     SemesterStatus,
 )
-from app.shared.result import Err, Ok, Result
 
 
 @dataclass
@@ -30,16 +32,16 @@ class AcademicYear:
             or not 1000 <= self.end_year <= 9999
             or self.code != f"{self.start_year:04d}-{self.end_year:04d}"
         ):
-            return Err(
+            return Failure(
                 CalendarRuleViolation(
                     "Academic year code must match its start and end years"
                 )
             )
         if self.start_date >= self.end_date:
-            return Err(
+            return Failure(
                 CalendarRuleViolation("Academic year start_date must precede end_date")
             )
-        return Ok(self)
+        return Success(self)
 
     def revise(
         self,
@@ -62,23 +64,25 @@ class AcademicYear:
             status=self.status if status is None else status,
         )
         checked = updated.validate()
-        if checked.is_err():
+        if not is_successful(checked):
             return checked
         order = list(AcademicYearStatus)
         if order.index(updated.status) not in (
             order.index(self.status),
             order.index(self.status) + 1,
         ):
-            return Err(CalendarRuleViolation("Invalid academic year status transition"))
+            return Failure(
+                CalendarRuleViolation("Invalid academic year status transition")
+            )
         if any(
             semester.start_date < updated.start_date
             or semester.end_date > updated.end_date
             for semester in semesters
         ):
-            return Err(
+            return Failure(
                 CalendarRuleViolation("Academic year dates exclude existing semesters")
             )
-        return Ok(updated)
+        return Success(updated)
 
     def plan_semester(
         self,
@@ -90,7 +94,7 @@ class AcademicYear:
         end_date: date,
     ) -> Result[Semester, CalendarRuleViolation]:
         if self.status == AcademicYearStatus.CLOSED:
-            return Err(
+            return Failure(
                 CalendarRuleViolation("Cannot create a semester in a closed year")
             )
         semester = Semester(
@@ -102,7 +106,7 @@ class AcademicYear:
             end_date=end_date,
             status=SemesterStatus.PLANNED,
         )
-        return semester.validate().and_then(
+        return semester.validate().bind(
             lambda valid: valid.ensure_within(self).map(lambda _: valid)
         )
 
@@ -110,7 +114,7 @@ class AcademicYear:
         self, semesters: Sequence[Semester]
     ) -> Result[None, CalendarRuleViolation]:
         if semesters:
-            return Err(
+            return Failure(
                 CalendarRuleViolation("Cannot delete an academic year with semesters")
             )
-        return Ok(None)
+        return Success(None)

@@ -5,24 +5,18 @@ from uuid import UUID
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, col, select
 
-from app.modules.course_class.domain.entities.course_class import CourseClass
-from app.modules.course_class.domain.types import GradingStatus
-from app.modules.course_class.infrastructure.persistence.mappers.sqlmodel_course_class_mapper import (
-    SqlModelCourseClassMapper,
-)
-from app.modules.course_class.infrastructure.persistence.models.sqlmodel_course_class import (
+from app.modules.course_class.api import (
+    CourseClass,
+    GradingStatus,
     SqlModelCourseClass,
-)
-from app.modules.course_class.infrastructure.persistence.repositories.sqlmodel_teaching_assignment_repository import (
+    SqlModelCourseClassMapper,
     SqlModelTeachingAssignmentRepository,
 )
-from app.modules.enrollment.domain.entities.enrollment import Enrollment
-from app.modules.enrollment.domain.types import EnrollmentStatus
-from app.modules.enrollment.infrastructure.persistence.mappers.sqlmodel_enrollment_mapper import (
-    SqlModelEnrollmentMapper,
-)
-from app.modules.enrollment.infrastructure.persistence.models.sqlmodel_enrollment import (
+from app.modules.enrollment.api import (
+    Enrollment,
+    EnrollmentStatus,
     SqlModelEnrollment,
+    SqlModelEnrollmentMapper,
 )
 from app.modules.grading.domain.entities.grade import Grade
 from app.modules.grading.domain.entities.grade_component import GradeComponent
@@ -38,7 +32,7 @@ from app.modules.grading.infrastructure.persistence.models.sqlmodel_grade import
 from app.modules.grading.infrastructure.persistence.models.sqlmodel_grade_component import (
     SqlModelGradeComponent,
 )
-from app.shared.resource_errors import StorageConflict
+from app.shared.errors import StorageConflict
 
 
 class SqlModelGradeFinalizationGateway:

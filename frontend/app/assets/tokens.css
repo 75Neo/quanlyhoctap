@@ -1,0 +1,63 @@
+:root {
+  --font-family: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --v-font-body: var(--font-family);
+  --v-font-heading: var(--font-family);
+
+  --v-theme-background: 244, 246, 242;
+  --v-theme-on-background: 20, 40, 38;
+  --v-theme-surface: 255, 255, 255;
+  --v-theme-on-surface: 20, 40, 38;
+  --v-theme-surface-light: 238, 242, 237;
+  --v-theme-on-surface-light: 20, 40, 38;
+  --v-theme-surface-variant: 47, 64, 60;
+  --v-theme-on-surface-variant: 238, 242, 237;
+  --v-theme-primary: 31, 96, 91;
+  --v-theme-on-primary: 255, 255, 255;
+  --v-theme-secondary: 53, 95, 114;
+  --v-theme-on-secondary: 255, 255, 255;
+  --v-theme-info: 49, 103, 129;
+  --v-theme-on-info: 255, 255, 255;
+  --v-theme-success: 43, 114, 87;
+  --v-theme-on-success: 255, 255, 255;
+  --v-theme-warning: 157, 108, 42;
+  --v-theme-on-warning: 255, 255, 255;
+  --v-theme-error: 177, 76, 67;
+  --v-theme-on-error: 255, 255, 255;
+  --v-theme-on-dark: 255, 255, 255;
+  --v-theme-on-light: 0, 0, 0;
+  --v-theme-overlay-multiplier: 1;
+
+  --v-border-color: 20, 40, 38;
+  --v-border-opacity: 0.14;
+  --v-shadow-color: 17, 56, 52;
+  --v-high-emphasis-opacity: 0.9;
+  --v-medium-emphasis-opacity: 0.64;
+  --v-disabled-opacity: 0.38;
+  --v-idle-opacity: 0.04;
+  --v-hover-opacity: 0.04;
+  --v-focus-opacity: 0.12;
+  --v-selected-opacity: 0.08;
+  --v-activated-opacity: 0.12;
+  --v-pressed-opacity: 0.12;
+  --v-dragged-opacity: 0.08;
+  --v-elevation-overlay-color: black;
+
+  --canvas: 244, 246, 242;
+  --ink: 20, 40, 38;
+  --ink-soft: 93, 110, 105;
+  --ink-mute: 139, 154, 148;
+  --line: 226, 233, 226;
+  --brand-50: 239, 246, 241;
+  --brand-100: 220, 237, 227;
+  --brand-200: 185, 220, 199;
+  --brand-300: 143, 197, 166;
+  --brand-500: 79, 149, 118;
+  --brand-700: 31, 96, 91;
+  --brand-800: 24, 77, 72;
+  --brand-900: 17, 56, 52;
+  --amber-soft: 247, 237, 223;
+
+  --control-radius: 0.625rem;
+  --card-radius: 1.5rem;
+  --panel-shadow: 0 24px 60px -48px rgba(var(--brand-700), 0.45);
+}

@@ -8,14 +8,15 @@ from app.core.sessions.tokens import (
     generate_session_token,
     token_hash,
 )
-from app.shared.result import Err, Ok
+from returns.pipeline import is_successful
+from returns.result import Failure, Success
 
 
 def test_generate_session_token() -> None:
     token = generate_session_token()
 
     assert re.fullmatch(r"[A-Za-z0-9_-]{43}", token)
-    assert token_hash(token).is_ok()
+    assert is_successful(token_hash(token))
 
 
 def test_credential_fingerprint() -> None:
@@ -27,7 +28,7 @@ def test_credential_fingerprint() -> None:
 
 @pytest.mark.parametrize("token", ["A" * 43, "-_" * 21 + "a"])
 def test_token_hash_accepts_valid_tokens(token: str) -> None:
-    assert token_hash(token) == Ok(hashlib.sha256(token.encode()).hexdigest())
+    assert token_hash(token) == Success(hashlib.sha256(token.encode()).hexdigest())
 
 
 @pytest.mark.parametrize(
@@ -44,4 +45,4 @@ def test_token_hash_accepts_valid_tokens(token: str) -> None:
     ],
 )
 def test_token_hash_rejects_invalid_tokens(token: str) -> None:
-    assert token_hash(token) == Err(InvalidSession())
+    assert token_hash(token) == Failure(InvalidSession())

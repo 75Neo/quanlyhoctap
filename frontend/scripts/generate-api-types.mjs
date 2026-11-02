@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import openapiTS, { astToString } from "openapi-typescript";
 
 const backendDirectory = fileURLToPath(new URL("../../backend/", import.meta.url));
-const output = new URL("../src/api/schema.d.ts", import.meta.url);
+const output = new URL("../shared/types/api.d.ts", import.meta.url);
 const check = process.argv[2] === "--check";
 
 const schemaJson = execFileSync(
@@ -33,7 +33,7 @@ if (check) {
     process.exitCode = 1;
   }
 } else {
-  await mkdir(new URL("../src/api/", import.meta.url), { recursive: true });
+  await mkdir(new URL("../shared/types/", import.meta.url), { recursive: true });
   await writeFile(output, generated);
-  console.log("Generated frontend/src/api/schema.d.ts");
+  console.log("Generated frontend/shared/types/api.d.ts");
 }

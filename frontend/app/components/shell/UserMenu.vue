@@ -1,0 +1,92 @@
+<script setup lang="ts">
+import AppButton from "@/components/ui/AppButton.vue";
+import { VAvatar } from "vuetify/components/VAvatar";
+import { VCard } from "vuetify/components/VCard";
+import { VDivider } from "vuetify/components/VDivider";
+import { VList, VListItem } from "vuetify/components/VList";
+import { VMenu } from "vuetify/components/VMenu";
+import { VSnackbar } from "vuetify/components/VSnackbar";
+import { ChevronDown, KeyRound, LogOut } from "@lucide/vue";
+import { computed } from "vue";
+import { useRouter } from "vue-router";
+import { useAction } from "@/composables/useAction";
+import { useSessionStore } from "@/stores/session";
+import { ROLE_LABELS } from "#shared/types/role";
+
+const router = useRouter();
+const session = useSessionStore();
+
+const displayName = computed(() => session.user?.full_name ?? "");
+const roleLabel = computed(() => (session.role ? ROLE_LABELS[session.role] : ""));
+const initials = computed(() =>
+  displayName.value
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(-2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join(""),
+);
+
+const signOut = useAction(async () => {
+  await session.signOut();
+  await router.push("/login");
+});
+</script>
+
+<template>
+  <VMenu location="bottom end" offset="8">
+    <template #activator="{ props: activatorProps }">
+      <AppButton
+        v-bind="activatorProps"
+        :aria-label="`Tài khoản của ${displayName}`"
+        class="h-11 rounded-full bg-brand-50 pr-3 pl-1.5"
+        tone="text"
+      >
+        <VAvatar aria-hidden="true" class="bg-brand text-on-primary" size="32">
+          <span class="text-xs font-bold">{{ initials }}</span>
+        </VAvatar>
+        <span class="ml-2 hidden max-w-40 truncate text-left sm:block">
+          <span class="block text-xs font-extrabold text-ink">{{ displayName }}</span>
+          <span class="block text-[10px] font-semibold text-ink-mute">{{ roleLabel }}</span>
+        </span>
+        <ChevronDown aria-hidden="true" class="ml-1 text-ink-mute" :size="16" />
+      </AppButton>
+    </template>
+
+    <VCard class="min-w-72 rounded-2xl border border-line p-2" variant="flat">
+      <div class="flex items-center gap-3 px-3 py-3">
+        <VAvatar aria-hidden="true" class="bg-brand-100 text-brand-800" size="40">
+          <span class="text-sm font-extrabold">{{ initials }}</span>
+        </VAvatar>
+        <div class="min-w-0">
+          <p class="truncate text-sm font-extrabold text-ink">{{ displayName }}</p>
+          <p class="truncate text-xs text-ink-mute">{{ session.user?.email }}</p>
+        </div>
+      </div>
+      <VDivider class="my-1" />
+      <VList class="p-0" density="comfortable">
+        <VListItem
+          v-if="!session.isLocked"
+          class="rounded-lg text-sm"
+          :prepend-icon="KeyRound"
+          title="Đổi mật khẩu"
+          to="/change-password"
+        />
+        <VListItem
+          class="rounded-lg text-sm text-error"
+          :disabled="signOut.pending.value"
+          :prepend-icon="LogOut"
+          title="Đăng xuất"
+          @click="signOut.run()"
+        />
+      </VList>
+    </VCard>
+  </VMenu>
+  <VSnackbar
+    class="[&_.v-snackbar__wrapper]:rounded-control"
+    location="bottom end"
+    :model-value="Boolean(signOut.failure.value)"
+  >
+    {{ signOut.failure.value }}
+  </VSnackbar>
+</template>

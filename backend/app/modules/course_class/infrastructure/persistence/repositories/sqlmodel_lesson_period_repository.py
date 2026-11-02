@@ -11,7 +11,7 @@ from app.modules.course_class.infrastructure.persistence.mappers.sqlmodel_lesson
 from app.modules.course_class.infrastructure.persistence.models.sqlmodel_lesson_period import (
     SqlModelLessonPeriod,
 )
-from app.shared.resource_errors import StorageConflict
+from app.shared.errors import StorageConflict
 
 
 class SqlModelLessonPeriodRepository(LessonPeriodRepository):

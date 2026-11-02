@@ -50,14 +50,18 @@ def db():
     with engine.connect() as connection:
         outer_transaction = connection.begin()
         try:
-            with Session(bind=connection, join_transaction_mode="create_savepoint") as session:
+            with Session(
+                bind=connection, join_transaction_mode="create_savepoint"
+            ) as session:
                 yield session
         finally:
             outer_transaction.rollback()
     engine.dispose()
 
 
-def _class(*, course_id: UUID | None = None, semester_id: UUID | None = None) -> CourseClass:
+def _class(
+    *, course_id: UUID | None = None, semester_id: UUID | None = None
+) -> CourseClass:
     now = datetime.now(UTC)
     return CourseClass(
         id=str(uuid4()),
@@ -111,22 +115,30 @@ def test_atomic_creation_stages_schedules_and_default_grades(db: Session):
     entity = _class()
     schedule = _schedule_room_and_periods(db, entity.id)
     repo = SqlModelCourseClassRepository(
-        db, stage_defaults=stage_default_components, validate_schedule=validate_class_schedule
+        db,
+        stage_defaults=stage_default_components,
+        validate_schedule=validate_class_schedule,
     )
 
     created = repo.add_with_schedules(entity, [schedule])
 
     assert created.id == entity.id
     assert db.get(SqlModelClassSchedule, UUID(schedule.id)) is not None
-    assert db.exec(
-        select(func.count())
-        .select_from(SqlModelGradeComponent)
-        .where(col(SqlModelGradeComponent.course_class_id) == UUID(entity.id))
-    ).one() > 0
+    assert (
+        db.exec(
+            select(func.count())
+            .select_from(SqlModelGradeComponent)
+            .where(col(SqlModelGradeComponent.course_class_id) == UUID(entity.id))
+        ).one()
+        > 0
+    )
     assert repo.count(entity.course_id, entity.semester_id, "DRAFT", "test-") == 1
-    assert [item.id for item in repo.list_page(
-        1, 10, entity.course_id, entity.semester_id, "DRAFT", "TEST-"
-    )] == [entity.id]
+    assert [
+        item.id
+        for item in repo.list_page(
+            1, 10, entity.course_id, entity.semester_id, "DRAFT", "TEST-"
+        )
+    ] == [entity.id]
     assert repo.count(entity.course_id, entity.semester_id, "OPEN", "TEST-") == 0
     assert repo.count(str(uuid4()), entity.semester_id, "DRAFT", "TEST-") == 0
 
@@ -145,7 +157,9 @@ def test_bad_second_schedule_rolls_back_everything(db: Session):
         end_date=schedule.end_date,
     )
     repo = SqlModelCourseClassRepository(
-        db, stage_defaults=stage_default_components, validate_schedule=validate_class_schedule
+        db,
+        stage_defaults=stage_default_components,
+        validate_schedule=validate_class_schedule,
     )
 
     with pytest.raises(ValueError, match="already has a class schedule"):
@@ -153,8 +167,11 @@ def test_bad_second_schedule_rolls_back_everything(db: Session):
 
     assert db.get(SqlModelCourseClass, UUID(entity.id)) is None
     assert db.get(SqlModelClassSchedule, UUID(schedule.id)) is None
-    assert db.exec(
-        select(func.count())
-        .select_from(SqlModelGradeComponent)
-        .where(col(SqlModelGradeComponent.course_class_id) == UUID(entity.id))
-    ).one() == 0
+    assert (
+        db.exec(
+            select(func.count())
+            .select_from(SqlModelGradeComponent)
+            .where(col(SqlModelGradeComponent.course_class_id) == UUID(entity.id))
+        ).one()
+        == 0
+    )

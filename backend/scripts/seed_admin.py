@@ -59,10 +59,7 @@ def main() -> int:
                 print("Admin already exists; no changes made.")
                 return 0
 
-            password_hash = hash_password(password).match(
-                ok=lambda value: value,
-                err=lambda _: None,
-            )
+            password_hash = hash_password(password).value_or(None)
             if password_hash is None:
                 print("Could not hash admin password.", file=sys.stderr)
                 return 1

@@ -13,7 +13,7 @@ from app.modules.course_class.infrastructure.persistence.mappers.sqlmodel_class_
 from app.modules.course_class.infrastructure.persistence.models.sqlmodel_class_schedule import (
     SqlModelClassSchedule,
 )
-from app.shared.resource_errors import StorageConflict
+from app.shared.errors import StorageConflict
 
 
 class SqlModelClassScheduleRepository(ClassScheduleRepository):

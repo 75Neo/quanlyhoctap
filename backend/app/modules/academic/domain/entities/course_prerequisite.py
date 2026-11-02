@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from returns.result import Failure, Result, Success
+
 from app.modules.academic.domain.entities.errors import CourseRuleViolation
-from app.shared.result import Err, Ok, Result
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,7 +20,7 @@ class CoursePrerequisite:
     def validate(self) -> Result[CoursePrerequisite, CourseRuleViolation]:
         grade = self.minimum_grade
         if grade not in {"A", "B", "C", "D", "F"}:
-            return Err(CourseRuleViolation("Minimum grade must be A, B, C, D or F"))
+            return Failure(CourseRuleViolation("Minimum grade must be A, B, C, D or F"))
         if self.course_id == self.prerequisite_course_id:
-            return Err(CourseRuleViolation("A course cannot require itself"))
-        return Ok(self)
+            return Failure(CourseRuleViolation("A course cannot require itself"))
+        return Success(self)

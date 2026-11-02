@@ -4,16 +4,21 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from sqlmodel import Session
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.cors import CORSMiddleware
 
+from app.container import AppContainer, LifespanState
 from app.core.config import AppConfig, app_config
 from app.core.database import create_database_engine
 from app.core.redis import create_redis_client
-from app.modules.academic.bootstrap import (
-    build_calendar_use_cases,
-    build_course_use_cases,
-    build_curriculum_use_cases,
+from app.modules.academic.module import (
+    build_calendar_commands,
+    build_calendar_queries,
+    build_course_commands,
+    build_course_queries,
+    build_curriculum_commands,
+    build_curriculum_queries,
 )
 from app.modules.academic.presentation.http import (
     academic_year_router,
@@ -21,30 +26,44 @@ from app.modules.academic.presentation.http import (
     curriculum_router,
     semester_router,
 )
-from app.modules.auth.bootstrap import (
-    build_auth_use_cases,
-    build_lecturer_profile_use_cases,
-    build_student_profile_use_cases,
-)
 from app.modules.auth.infrastructure.adapters import (
     Argon2PasswordService,
     RedisSessionStore,
 )
+from app.modules.auth.module import (
+    build_auth_commands,
+    build_auth_queries,
+    build_lecturer_profile_commands,
+    build_lecturer_profile_queries,
+    build_recovery_commands,
+    build_recovery_queries,
+    build_student_curriculum_usage,
+    build_student_profile_commands,
+    build_student_profile_queries,
+)
 from app.modules.auth.presentation.http import (
     auth_router,
     lecturer_router,
+    recovery_router,
     student_router,
 )
-from app.modules.auth.presentation.http.recovery_router import recovery_router
-from app.modules.course_class.bootstrap import (
-    build_attendance_use_cases,
-    build_class_schedule_use_cases,
-    build_class_session_use_cases,
-    build_course_class_use_cases,
-    build_exam_schedule_use_cases,
-    build_lesson_period_use_cases,
-    build_room_use_cases,
-    build_teaching_assignment_use_cases,
+from app.modules.course_class.module import (
+    build_attendance_commands,
+    build_attendance_queries,
+    build_class_schedule_commands,
+    build_class_schedule_queries,
+    build_class_session_commands,
+    build_class_session_queries,
+    build_course_class_commands,
+    build_course_class_queries,
+    build_exam_schedule_commands,
+    build_exam_schedule_queries,
+    build_lesson_period_commands,
+    build_lesson_period_queries,
+    build_room_commands,
+    build_room_queries,
+    build_teaching_assignment_commands,
+    build_teaching_assignment_queries,
 )
 from app.modules.course_class.presentation.http import (
     attendance_router,
@@ -56,35 +75,40 @@ from app.modules.course_class.presentation.http import (
     room_router,
     teaching_assignment_router,
 )
-from app.modules.enrollment.bootstrap import (
-    build_enrollment_use_cases,
-    build_registration_period_use_cases,
+from app.modules.enrollment.module import (
+    build_enrollment_commands,
+    build_enrollment_queries,
+    build_registration_period_commands,
+    build_registration_period_queries,
 )
 from app.modules.enrollment.presentation.http import (
     enrollment_router,
     registration_period_router,
     student_enrollment_router,
 )
-from app.modules.grading.bootstrap import (
-    build_grade_component_use_cases,
-    build_grade_use_cases,
+from app.modules.grading.module import (
+    build_grade_commands,
+    build_grade_component_commands,
+    build_grade_component_queries,
+    build_grade_import_commands,
+    build_grade_import_queries,
+    build_grade_queries,
 )
-from app.modules.grading.presentation.http import grade_component_router, grade_router
-from app.modules.grading.presentation.http.import_router import import_router
-from app.modules.notification.bootstrap import build_notification_service
+from app.modules.grading.presentation.http import (
+    grade_component_router,
+    grade_router,
+    import_router,
+)
+from app.modules.notification.module import (
+    build_notification_commands,
+    build_notification_queries,
+)
 from app.modules.notification.presentation.http import notification_router
-from app.modules.notification.presentation.http.router import (
-    NotificationError,
-    notification_error_handler,
-)
-from app.modules.student_portal.presentation.http.router import (
+from app.modules.student_portal.module import build_student_portal_queries
+from app.modules.student_portal.presentation.http import (
     lecturer_schedule_router,
     roster_export_router,
     student_portal_router,
-)
-from app.resources import (
-    AppResources,
-    LifespanState,
 )
 
 
@@ -99,57 +123,94 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
             passwords = await run_in_threadpool(Argon2PasswordService)
             sessions = RedisSessionStore(redis_client)
 
+            # Cross-module collaborators are wired here, so no module builds another.
+            def lecturer_get(session: Session):
+                return build_lecturer_profile_queries(session).get
+
+            def semester_get(session: Session):
+                return build_calendar_queries(session).get_semester
+
             yield {
-                "resources": AppResources(
+                "container": AppContainer(
                     config=settings,
                     database_engine=engine,
                     redis_client=redis_client,
-                    room_use_cases=build_room_use_cases,
-                    course_class_use_cases=lambda session: build_course_class_use_cases(
-                        session,
-                        build_course_use_cases(session).get_course,
-                        build_calendar_use_cases(session).get_semester,
-                        build_lecturer_profile_use_cases(session).get,
+                    curriculum_commands=lambda session: build_curriculum_commands(
+                        session, build_student_curriculum_usage(session)
                     ),
-                    teaching_assignment_use_cases=lambda session: (
-                        build_teaching_assignment_use_cases(
-                            session, build_lecturer_profile_use_cases(session).get
+                    curriculum_queries=build_curriculum_queries,
+                    course_commands=build_course_commands,
+                    course_queries=build_course_queries,
+                    academic_calendar_commands=build_calendar_commands,
+                    academic_calendar_queries=build_calendar_queries,
+                    student_profile_commands=lambda session: (
+                        build_student_profile_commands(
+                            session, build_curriculum_queries(session).get_curriculum
                         )
                     ),
-                    lesson_period_use_cases=build_lesson_period_use_cases,
-                    class_schedule_use_cases=build_class_schedule_use_cases,
-                    class_session_use_cases=lambda session: (
-                        build_class_session_use_cases(
-                            session, build_lecturer_profile_use_cases(session).get
-                        )
-                    ),
-                    exam_schedule_use_cases=build_exam_schedule_use_cases,
-                    registration_period_use_cases=lambda session: (
-                        build_registration_period_use_cases(
-                            session, build_calendar_use_cases(session).get_semester
-                        )
-                    ),
-                    enrollment_use_cases=build_enrollment_use_cases,
-                    attendance_use_cases=lambda session: build_attendance_use_cases(
-                        session,
-                        build_enrollment_use_cases(session).get,
-                        build_lecturer_profile_use_cases(session).get,
-                    ),
-                    grade_component_use_cases=build_grade_component_use_cases,
-                    grade_use_cases=build_grade_use_cases,
-                    notification_use_cases=build_notification_service,
-                    student_profile_use_cases=lambda session: (
-                        build_student_profile_use_cases(
-                            session, build_curriculum_use_cases(session).get_curriculum
-                        )
-                    ),
-                    lecturer_profile_use_cases=build_lecturer_profile_use_cases,
-                    auth_use_cases=lambda session: build_auth_use_cases(
+                    student_profile_queries=build_student_profile_queries,
+                    lecturer_profile_commands=build_lecturer_profile_commands,
+                    lecturer_profile_queries=build_lecturer_profile_queries,
+                    auth_commands=lambda session: build_auth_commands(
                         session, sessions, passwords, settings
                     ),
-                    curriculum_use_cases=build_curriculum_use_cases,
-                    calendar_use_cases=build_calendar_use_cases,
-                    course_use_cases=build_course_use_cases,
+                    auth_queries=lambda session: build_auth_queries(session, sessions),
+                    recovery_commands=lambda session: build_recovery_commands(
+                        session, sessions, passwords
+                    ),
+                    recovery_queries=lambda _session: build_recovery_queries(sessions),
+                    room_commands=build_room_commands,
+                    room_queries=build_room_queries,
+                    course_class_commands=lambda session: build_course_class_commands(
+                        session,
+                        build_course_queries(session).get_course,
+                        semester_get(session),
+                        lecturer_get(session),
+                    ),
+                    course_class_queries=build_course_class_queries,
+                    teaching_assignment_commands=lambda session: (
+                        build_teaching_assignment_commands(
+                            session, lecturer_get(session)
+                        )
+                    ),
+                    teaching_assignment_queries=build_teaching_assignment_queries,
+                    lesson_period_commands=build_lesson_period_commands,
+                    lesson_period_queries=build_lesson_period_queries,
+                    class_schedule_commands=build_class_schedule_commands,
+                    class_schedule_queries=build_class_schedule_queries,
+                    class_session_commands=lambda session: build_class_session_commands(
+                        session, lecturer_get(session)
+                    ),
+                    class_session_queries=build_class_session_queries,
+                    exam_schedule_commands=build_exam_schedule_commands,
+                    exam_schedule_queries=build_exam_schedule_queries,
+                    attendance_commands=lambda session: build_attendance_commands(
+                        session,
+                        build_enrollment_queries(session).get,
+                        lecturer_get(session),
+                    ),
+                    attendance_queries=build_attendance_queries,
+                    registration_period_commands=lambda session: (
+                        build_registration_period_commands(
+                            session, semester_get(session)
+                        )
+                    ),
+                    registration_period_queries=build_registration_period_queries,
+                    enrollment_commands=build_enrollment_commands,
+                    enrollment_queries=build_enrollment_queries,
+                    grade_component_commands=build_grade_component_commands,
+                    grade_component_queries=build_grade_component_queries,
+                    grade_commands=build_grade_commands,
+                    grade_queries=build_grade_queries,
+                    notification_commands=build_notification_commands,
+                    notification_queries=build_notification_queries,
+                    student_portal_queries=build_student_portal_queries,
+                    grade_import_commands=lambda session: build_grade_import_commands(
+                        session, redis_client
+                    ),
+                    grade_import_queries=lambda session: build_grade_import_queries(
+                        session, redis_client
+                    ),
                 )
             }
         finally:
@@ -192,7 +253,6 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     application.include_router(student_portal_router)
     application.include_router(lecturer_schedule_router)
     application.include_router(roster_export_router)
-    application.add_exception_handler(NotificationError, notification_error_handler)
     return application
 
 
