@@ -1,21 +1,14 @@
 <script setup lang="ts">
-import AppButton from "@/components/ui/AppButton.vue";
-import { VCard } from "vuetify/components/VCard";
-import { VChip } from "vuetify/components/VChip";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  CalendarDays,
-  KeyRound,
-  ShieldCheck,
-  UserCog,
-} from "@lucide/vue";
+import { ArrowUpRight, ShieldCheck } from "@lucide/vue";
 import { computed } from "vue";
 import AccountLockedNotice from "@/components/account/AccountLockedNotice.vue";
+import LecturerDashboard from "@/components/dashboard/LecturerDashboard.vue";
+import StaffDashboard from "@/components/dashboard/StaffDashboard.vue";
+import StudentDashboard from "@/components/dashboard/StudentDashboard.vue";
 import PageHeader from "@/components/PageHeader.vue";
+import AppButton from "@/components/ui/AppButton.vue";
 import { useSessionStore } from "@/stores/session";
-import { ROLE_LABELS } from "#shared/types/role";
+import { ROLE_LABELS, type Role } from "#shared/types/role";
 
 definePage({ meta: { title: "Tổng quan" } });
 
@@ -31,131 +24,62 @@ const greeting = computed(() => {
   return "Chào buổi tối";
 });
 
-const adminTools = [
-  {
-    title: "Tài khoản",
-    description: "Tạo tài khoản, phân quyền và khoá truy cập khi cần.",
-    to: "/admin/accounts",
-    icon: UserCog,
-    label: "Quản lý truy cập",
-  },
-  {
-    title: "Khôi phục mật khẩu",
-    description: "Xác minh và cấp liên kết đặt lại mật khẩu.",
-    to: "/admin/password-recovery",
-    icon: KeyRound,
-    label: "Bảo mật tài khoản",
-  },
-];
+const PRIMARY_ACTION: Record<Role, { title: string; to: string }> = {
+  ADMIN: { title: "Quản lý tài khoản", to: "/admin/accounts" },
+  ACADEMIC_AFFAIRS: { title: "Lớp học phần", to: "/academic/course-classes" },
+  LECTURER: { title: "Lịch giảng dạy", to: "/teaching/schedule" },
+  STUDENT: { title: "Đăng ký học phần", to: "/student/registration" },
+};
+const TAGLINE: Record<Role, string> = {
+  ADMIN: "Quản lý tài khoản, hồ sơ và thông báo của toàn trường.",
+  ACADEMIC_AFFAIRS: "Theo dõi lớp học phần, đợt đăng ký và danh mục đào tạo.",
+  LECTURER: "Lịch dạy hôm nay, lớp phụ trách và bảng điểm của bạn.",
+  STUDENT: "Lịch học, kết quả và tiến độ đào tạo của bạn ở cùng một nơi.",
+};
+const action = computed(() => (session.role ? PRIMARY_ACTION[session.role] : null));
 </script>
 
 <template>
   <div>
-    <PageHeader
-      :description="`Không gian làm việc dành cho ${roleLabel.toLowerCase()}.`"
-      eyebrow="Bảng điều khiển"
-      title="Tổng quan"
-    >
-      <template #actions>
-        <VChip
-          class="rounded-control font-bold text-primary"
-          :prepend-icon="ShieldCheck"
-          variant="tonal"
-        >
-          {{ roleLabel }}
-        </VChip>
-      </template>
-    </PageHeader>
-
+    <PageHeader v-if="session.isLocked" eyebrow="Bảng điều khiển" title="Tổng quan" />
     <AccountLockedNotice v-if="session.isLocked" />
 
     <div v-else class="grid gap-8">
       <section
-        class="relative isolate overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,var(--color-brand-900),var(--color-brand-700))] p-8 text-white sm:p-12"
+        class="relative isolate flex flex-col gap-6 overflow-hidden rounded-[1.75rem] bg-[linear-gradient(120deg,var(--color-brand-900),var(--color-brand-700))] px-6 py-7 text-white sm:px-10 sm:py-9 lg:flex-row lg:items-center lg:justify-between"
       >
         <div
           aria-hidden="true"
-          class="pointer-events-none absolute -top-40 -right-16 -z-10 size-[32rem] rounded-full border border-white/15 shadow-[0_0_0_60px_rgb(255_255_255/0.04),0_0_0_130px_rgb(255_255_255/0.03)]"
+          class="pointer-events-none absolute -top-24 right-0 -z-10 size-[22rem] rounded-full border border-white/15 shadow-[0_0_0_48px_rgb(255_255_255/0.04),0_0_0_100px_rgb(255_255_255/0.03)]"
         />
-        <p
-          class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[11px] font-bold tracking-[0.16em] text-brand-100 uppercase"
-        >
-          <CalendarDays aria-hidden="true" :size="14" /> Cổng đào tạo số
-        </p>
-        <h2
-          class="mt-6 max-w-2xl text-4xl leading-tight font-extrabold tracking-[-0.035em] sm:text-5xl"
-        >
-          {{ greeting }},<br />
-          <span class="text-brand-200">{{ firstName }}.</span>
-        </h2>
-        <p class="mt-4 max-w-lg text-[15px] leading-7 text-white/75">
-          Mọi công cụ cần thiết để quản lý và theo dõi công việc học tập của bạn đều ở đây.
-        </p>
+        <div class="min-w-0">
+          <p
+            class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-brand-100 uppercase"
+          >
+            <ShieldCheck aria-hidden="true" :size="14" /> {{ roleLabel }}
+          </p>
+          <h1 class="mt-4 text-3xl leading-tight font-extrabold tracking-[-0.035em] sm:text-4xl">
+            {{ greeting }}, <span class="text-brand-200">{{ firstName }}.</span>
+          </h1>
+          <p class="mt-2 max-w-xl text-sm leading-6 text-white/75">
+            {{ TAGLINE[session.role ?? "STUDENT"] }}
+          </p>
+        </div>
         <AppButton
-          v-if="session.role === 'ADMIN'"
+          v-if="action"
           :append-icon="ArrowUpRight"
-          class="mt-8 bg-white text-brand-800"
+          class="shrink-0 self-start bg-white text-brand-800 lg:self-center"
           size="large"
-          to="/admin/accounts"
+          :to="action.to"
           tone="plain"
         >
-          Quản lý tài khoản
+          {{ action.title }}
         </AppButton>
       </section>
 
-      <section v-if="session.role === 'ADMIN'">
-        <div class="mb-5 flex items-end justify-between gap-4">
-          <h2 class="text-xl font-extrabold tracking-[-0.03em] text-ink">Công cụ quản trị</h2>
-          <span class="hidden text-xs text-ink-mute sm:block">Chọn chức năng bạn cần</span>
-        </div>
-        <div class="grid gap-5 md:grid-cols-2">
-          <VCard
-            v-for="tool in adminTools"
-            :key="tool.to"
-            class="group rounded-3xl border border-line bg-card p-6 transition-shadow duration-300 hover:shadow-[0_24px_60px_-40px_rgb(31_96_91/0.5)] sm:p-7"
-            :to="tool.to"
-            variant="flat"
-          >
-            <div class="mb-8 flex items-start justify-between">
-              <span class="grid size-13 place-items-center rounded-2xl bg-brand-50 text-brand-700">
-                <component :is="tool.icon" aria-hidden="true" :size="24" :stroke-width="1.6" />
-              </span>
-              <ArrowUpRight
-                aria-hidden="true"
-                class="text-ink-mute transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
-                :size="20"
-              />
-            </div>
-            <p class="text-[11px] font-extrabold tracking-[0.16em] text-brand-500 uppercase">
-              {{ tool.label }}
-            </p>
-            <h3 class="mt-1 text-xl font-extrabold tracking-[-0.03em] text-ink">
-              {{ tool.title }}
-            </h3>
-            <p class="mt-2 text-sm leading-7 text-ink-soft">{{ tool.description }}</p>
-          </VCard>
-        </div>
-      </section>
-
-      <VCard
-        v-else
-        class="flex flex-col items-start gap-4 rounded-3xl border border-line bg-card p-7 sm:p-9"
-        variant="flat"
-      >
-        <span class="grid size-13 place-items-center rounded-2xl bg-brand-50 text-brand-700">
-          <BookOpen aria-hidden="true" :size="24" :stroke-width="1.6" />
-        </span>
-        <h2 class="text-xl font-extrabold tracking-tight text-ink">
-          Không gian đang được hoàn thiện
-        </h2>
-        <p class="max-w-xl text-sm leading-7 text-ink-soft">
-          Các chức năng học tập và đào tạo dành cho {{ roleLabel.toLowerCase() }} sẽ sớm được cập
-          nhật. Bạn có thể quản lý tài khoản cá nhân trong lúc này.
-        </p>
-        <AppButton :append-icon="ArrowRight" to="/change-password" tone="tonal">
-          Bảo mật tài khoản
-        </AppButton>
-      </VCard>
+      <StudentDashboard v-if="session.role === 'STUDENT'" />
+      <LecturerDashboard v-else-if="session.role === 'LECTURER'" />
+      <StaffDashboard v-else />
     </div>
   </div>
 </template>

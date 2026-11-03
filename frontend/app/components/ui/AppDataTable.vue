@@ -8,7 +8,10 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "@lucide/vue";
+import type { LucideIcon } from "@lucide/vue";
 import { computed } from "vue";
+import EmptyState from "@/components/EmptyState.vue";
+import ErrorState from "@/components/ErrorState.vue";
 import { VDataTableServer } from "vuetify/components/VDataTable";
 import { VPagination } from "vuetify/components/VPagination";
 import { VSelect } from "vuetify/components/VSelect";
@@ -30,9 +33,24 @@ const props = withDefaults(
     total: number;
     loading?: boolean;
     limitOptions?: number[];
+    failure?: string | null;
+    emptyTitle?: string;
+    emptyDescription?: string;
+    emptyIcon?: LucideIcon;
+    itemValue?: string;
   }>(),
-  { loading: false, limitOptions: () => [10, 20, 50, 100] },
+  {
+    loading: false,
+    limitOptions: () => [10, 20, 50, 100],
+    failure: null,
+    emptyTitle: "Chưa có dữ liệu",
+    emptyDescription: undefined,
+    emptyIcon: undefined,
+    itemValue: "id",
+  },
 );
+
+defineEmits<{ retry: [] }>();
 
 type Slots = { [K in `item.${string}`]?: (props: { item: T }) => unknown } & {
   "no-data"?: () => unknown;
@@ -66,6 +84,7 @@ function onLimit(value: number) {
     :items="items"
     :items-length="total"
     :items-per-page="limit"
+    :item-value="itemValue"
     :loading="loading"
     :page="page"
     :sort-asc-icon="ArrowUp"
@@ -73,6 +92,20 @@ function onLimit(value: number) {
   >
     <template v-for="name in slotNames" #[name]="slotProps">
       <slot :name="name" v-bind="slotProps as { item: T }" />
+    </template>
+    <template v-if="!slots['no-data']" #no-data>
+      <ErrorState
+        v-if="failure"
+        description="Không tải được dữ liệu."
+        :title="failure"
+        @retry="$emit('retry')"
+      />
+      <EmptyState
+        v-else-if="!loading"
+        :description="emptyDescription"
+        :icon="emptyIcon"
+        :title="emptyTitle"
+      />
     </template>
   </VDataTableServer>
 

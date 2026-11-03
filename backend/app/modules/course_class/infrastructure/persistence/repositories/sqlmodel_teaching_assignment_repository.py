@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy import ColumnElement
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, col, func, select
 
@@ -32,8 +33,16 @@ class SqlModelTeachingAssignmentRepository(TeachingAssignmentRepository):
             SqlModelTeachingAssignmentMapper.to_domain(row) if row is not None else None
         )
 
-    def list_page(self, page: int, limit: int) -> list[TeachingAssignment]:
-        statement = select(SqlModelTeachingAssignment)
+    def list_page(
+        self,
+        page: int,
+        limit: int,
+        course_class_id: str | None = None,
+        lecturer_id: str | None = None,
+    ) -> list[TeachingAssignment]:
+        statement = select(SqlModelTeachingAssignment).where(
+            *self._filters(course_class_id, lecturer_id)
+        )
         statement = statement.order_by(col(SqlModelTeachingAssignment.course_class_id))
         statement = statement.order_by(col(SqlModelTeachingAssignment.lecturer_id))
         statement = statement.offset((page - 1) * limit).limit(limit)
@@ -42,10 +51,25 @@ class SqlModelTeachingAssignmentRepository(TeachingAssignmentRepository):
             for row in self.session.exec(statement)
         ]
 
-    def count(self) -> int:
+    def count(
+        self, course_class_id: str | None = None, lecturer_id: str | None = None
+    ) -> int:
         return self.session.exec(
-            select(func.count()).select_from(SqlModelTeachingAssignment)
+            select(func.count())
+            .select_from(SqlModelTeachingAssignment)
+            .where(*self._filters(course_class_id, lecturer_id))
         ).one()
+
+    @staticmethod
+    def _filters(
+        course_class_id: str | None, lecturer_id: str | None
+    ) -> list[ColumnElement[bool]]:
+        filters: list[ColumnElement[bool]] = []
+        if course_class_id is not None:
+            filters.append(col(SqlModelTeachingAssignment.course_class_id) == UUID(course_class_id))
+        if lecturer_id is not None:
+            filters.append(col(SqlModelTeachingAssignment.lecturer_id) == UUID(lecturer_id))
+        return filters
 
     def add(self, entity: TeachingAssignment) -> TeachingAssignment:
         row = SqlModelTeachingAssignmentMapper.to_model(entity)

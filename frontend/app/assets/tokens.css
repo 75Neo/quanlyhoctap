@@ -1,5 +1,5 @@
 :root {
-  --font-family: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --font-family: "Inter", "Segoe UI", system-ui, sans-serif;
   --v-font-body: var(--font-family);
   --v-font-heading: var(--font-family);
 

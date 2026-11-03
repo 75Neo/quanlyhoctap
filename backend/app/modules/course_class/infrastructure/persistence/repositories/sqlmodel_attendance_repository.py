@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy import ColumnElement
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, col, func, select
 
@@ -31,7 +32,13 @@ class SqlModelAttendanceRepository(AttendanceRepository):
         )
         return SqlModelAttendanceMapper.to_domain(row) if row is not None else None
 
-    def list_page(self, page: int, limit: int, lecturer_id: str) -> list[Attendance]:
+    def list_page(
+        self,
+        page: int,
+        limit: int,
+        lecturer_id: str,
+        class_session_id: str | None = None,
+    ) -> list[Attendance]:
         statement = (
             select(SqlModelAttendance)
             .join(
@@ -39,7 +46,7 @@ class SqlModelAttendanceRepository(AttendanceRepository):
                 col(SqlModelAttendance.class_session_id)
                 == col(SqlModelClassSession.id),
             )
-            .where(SqlModelClassSession.lecturer_id == UUID(lecturer_id))
+            .where(*self._filters(lecturer_id, class_session_id))
         )
         statement = statement.order_by(col(SqlModelAttendance.class_session_id))
         statement = statement.order_by(col(SqlModelAttendance.enrollment_id))
@@ -49,7 +56,7 @@ class SqlModelAttendanceRepository(AttendanceRepository):
             for row in self.session.exec(statement)
         ]
 
-    def count(self, lecturer_id: str) -> int:
+    def count(self, lecturer_id: str, class_session_id: str | None = None) -> int:
         return self.session.exec(
             select(func.count())
             .select_from(SqlModelAttendance)
@@ -58,8 +65,19 @@ class SqlModelAttendanceRepository(AttendanceRepository):
                 col(SqlModelAttendance.class_session_id)
                 == col(SqlModelClassSession.id),
             )
-            .where(SqlModelClassSession.lecturer_id == UUID(lecturer_id))
+            .where(*self._filters(lecturer_id, class_session_id))
         ).one()
+
+    @staticmethod
+    def _filters(
+        lecturer_id: str, class_session_id: str | None
+    ) -> list[ColumnElement[bool]]:
+        filters = [col(SqlModelClassSession.lecturer_id) == UUID(lecturer_id)]
+        if class_session_id is not None:
+            filters.append(
+                col(SqlModelAttendance.class_session_id) == UUID(class_session_id)
+            )
+        return filters
 
     def add(self, entity: Attendance) -> Attendance:
         row = SqlModelAttendanceMapper.to_model(entity)

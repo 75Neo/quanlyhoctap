@@ -133,8 +133,13 @@ def list_class_schedule(
     queries: ClassScheduleQueriesDependency,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    course_class_id: UUID | None = None,
 ) -> ClassScheduleListResponse:
-    listed = queries.list_page.handle(ListClassSchedules(page, limit))
+    listed = queries.list_page.handle(
+        ListClassSchedules(
+            page, limit, str(course_class_id) if course_class_id else None
+        )
+    )
     return ClassScheduleListResponse(
         items=[ClassScheduleResponse.model_validate(item) for item in listed.items],
         page=page,
@@ -205,8 +210,13 @@ def list_class_session(
     queries: ClassSessionQueriesDependency,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    course_class_id: UUID | None = None,
 ) -> ClassSessionListResponse:
-    listed = queries.list_page.handle(ListClassSessions(page, limit))
+    listed = queries.list_page.handle(
+        ListClassSessions(
+            page, limit, str(course_class_id) if course_class_id else None
+        )
+    )
     return ClassSessionListResponse(
         items=[ClassSessionResponse.model_validate(item) for item in listed.items],
         page=page,
@@ -277,8 +287,13 @@ def list_exam_schedule(
     queries: ExamScheduleQueriesDependency,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    course_class_id: UUID | None = None,
 ) -> ExamScheduleListResponse:
-    listed = queries.list_page.handle(ListExamSchedules(page, limit))
+    listed = queries.list_page.handle(
+        ListExamSchedules(
+            page, limit, str(course_class_id) if course_class_id else None
+        )
+    )
     return ExamScheduleListResponse(
         items=[ExamScheduleResponse.model_validate(item) for item in listed.items],
         page=page,

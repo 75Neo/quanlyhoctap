@@ -15,6 +15,8 @@ from app.shared.pagination import Page
 class ListTeachingAssignments:
     page: int
     limit: int
+    course_class_id: str | None = None
+    lecturer_id: str | None = None
 
 
 class ListTeachingAssignmentsHandler:
@@ -23,6 +25,8 @@ class ListTeachingAssignmentsHandler:
 
     def handle(self, query: ListTeachingAssignments) -> Page[TeachingAssignment]:
         return Page(
-            items=self.repository.list_page(query.page, query.limit),
-            total=self.repository.count(),
+            items=self.repository.list_page(
+                query.page, query.limit, query.course_class_id, query.lecturer_id
+            ),
+            total=self.repository.count(query.course_class_id, query.lecturer_id),
         )

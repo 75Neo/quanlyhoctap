@@ -2,6 +2,8 @@ import { PiniaColada } from "@pinia/colada";
 import { createPinia } from "pinia";
 import { createApp } from "vue";
 import { createVuetify } from "vuetify";
+import * as components from "vuetify/components";
+import * as directives from "vuetify/directives";
 import { vi } from "vuetify/locale";
 import "vuetify/styles";
 import App from "./app.vue";
@@ -16,7 +18,14 @@ const app = createApp(App);
 
 app.use(createPinia());
 app.use(PiniaColada);
-app.use(createVuetify({ theme: false, locale: { locale: "vi", messages: { vi } } }));
+app.use(
+  createVuetify({
+    components,
+    directives,
+    theme: false,
+    locale: { locale: "vi", messages: { vi } },
+  }),
+);
 app.use(router);
 
 onAccountLocked(async () => {

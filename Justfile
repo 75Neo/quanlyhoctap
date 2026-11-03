@@ -64,3 +64,6 @@ format-python:
 
 clean-pycache:
   find backend -type d -name __pycache__ -prune -exec rm -rf -- {} +
+
+format-frontend:
+  pnpm --filter frontend format

@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { GraduationCap } from "@lucide/vue";
 
-withDefaults(defineProps<{ inverted?: boolean }>(), { inverted: false });
+withDefaults(defineProps<{ inverted?: boolean; compact?: boolean }>(), {
+  inverted: false,
+  compact: false,
+});
 </script>
 
 <template>
@@ -15,7 +18,7 @@ withDefaults(defineProps<{ inverted?: boolean }>(), { inverted: false });
     >
       <GraduationCap class="size-6" :stroke-width="1.7" />
     </span>
-    <span aria-hidden="true" class="hidden min-w-0 sm:block">
+    <span v-if="!compact" aria-hidden="true" class="hidden min-w-0 sm:block">
       <span
         class="block truncate text-[15px] leading-tight font-extrabold tracking-tight"
         :class="inverted ? 'text-white' : 'text-ink'"

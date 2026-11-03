@@ -1,0 +1,150 @@
+<script setup lang="ts">
+import { CircleCheck, CircleDashed, RefreshCw, Route } from "@lucide/vue";
+import { useQuery } from "@pinia/colada";
+import { computed } from "vue";
+import { VProgressLinear } from "vuetify/components/VProgressLinear";
+import DataPanel from "@/components/DataPanel.vue";
+import ErrorState from "@/components/ErrorState.vue";
+import PageHeader from "@/components/PageHeader.vue";
+import AppButton from "@/components/ui/AppButton.vue";
+import AppTable from "@/components/ui/AppTable.vue";
+import StatusChip from "@/components/ui/StatusChip.vue";
+import { api } from "@/utils/api";
+import { describeFailure, unwrap } from "@/utils/api-errors";
+import { formatNumber } from "@/utils/format";
+
+definePage({ meta: { roles: ["STUDENT"], title: "Tiến độ đào tạo" } });
+
+const query = useQuery({
+  key: ["my", "learning-progress", "curriculum"],
+  query: () =>
+    unwrap(api.GET("/my/learning-progress/curriculum"), {
+      404: "Bạn chưa được gán chương trình đào tạo. Liên hệ phòng đào tạo.",
+    }),
+});
+const failure = computed(() => (query.error.value ? describeFailure(query.error.value) : null));
+const progress = computed(() => query.data.value?.curriculum);
+const courses = computed(() =>
+  [...(query.data.value?.courses ?? [])].sort(
+    (a, b) =>
+      a.recommended_semester - b.recommended_semester || a.course_code.localeCompare(b.course_code),
+  ),
+);
+const stats = computed(() => {
+  const value = progress.value;
+  if (!value) return [];
+  return [
+    { label: "Tín chỉ tích luỹ", value: `${value.earned_credits} / ${value.total_credits}` },
+    { label: "Còn lại", value: value.remaining_credits },
+    {
+      label: "Bắt buộc đã đạt",
+      value: `${value.required_completed_credits} / ${value.required_credits}`,
+    },
+    { label: "Tự chọn đã đạt", value: value.elective_completed_credits },
+  ];
+});
+
+const headers = [
+  { title: "Học kỳ", key: "recommended_semester" },
+  { title: "Học phần", key: "course_name" },
+  { title: "Tín chỉ", key: "credits", align: "end" as const },
+  { title: "Loại", key: "is_required" },
+  { title: "Nhóm", key: "course_group" },
+  { title: "Tình trạng", key: "completed" },
+];
+</script>
+
+<template>
+  <div>
+    <PageHeader
+      description="Mức độ hoàn thành chương trình đào tạo dựa trên các học phần bạn đã đạt."
+      eyebrow="Học tập"
+      title="Tiến độ đào tạo"
+    >
+      <template #actions>
+        <AppButton
+          :loading="query.isLoading.value"
+          :prepend-icon="RefreshCw"
+          @click="query.refetch()"
+          tone="text"
+          >Làm mới</AppButton
+        >
+      </template>
+    </PageHeader>
+
+    <ErrorState v-if="failure" :title="failure" @retry="query.refetch()" />
+    <template v-else-if="progress">
+      <section class="mb-6 rounded-3xl border border-line bg-card p-5 sm:p-7">
+        <p class="text-[11px] font-extrabold tracking-[0.12em] text-ink-mute uppercase">
+          Chương trình
+        </p>
+        <p class="mt-1 text-xl font-extrabold text-ink">{{ progress.name }}</p>
+        <div class="mt-5 flex items-center gap-4">
+          <VProgressLinear
+            :aria-label="`Hoàn thành ${formatNumber(progress.completion_percentage)}%`"
+            bg-color="primary"
+            class="flex-1 rounded-full"
+            color="primary"
+            height="12"
+            :model-value="progress.completion_percentage"
+            rounded
+          />
+          <span class="text-lg font-extrabold text-brand-800"
+            >{{ formatNumber(progress.completion_percentage) }}%</span
+          >
+        </div>
+        <dl class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div v-for="stat in stats" :key="stat.label">
+            <dt class="text-[11px] font-extrabold tracking-[0.12em] text-ink-mute uppercase">
+              {{ stat.label }}
+            </dt>
+            <dd class="mt-1 text-xl font-extrabold text-ink">{{ stat.value }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <DataPanel
+        :icon="Route"
+        :subtitle="`${courses.filter((item) => item.completed).length} / ${courses.length} học phần đã đạt`"
+        title="Học phần trong chương trình"
+      >
+        <AppTable
+          :empty-icon="Route"
+          empty-title="Chương trình chưa có học phần"
+          :headers="headers"
+          item-value="course_id"
+          :items="courses"
+          :loading="query.isLoading.value"
+        >
+          <template #item.recommended_semester="{ item }"
+            >HK {{ item.recommended_semester }}</template
+          >
+          <template #item.course_name="{ item }">
+            <span class="font-semibold text-ink"
+              >{{ item.course_code }} · {{ item.course_name }}</span
+            >
+          </template>
+          <template #item.is_required="{ item }">{{
+            item.is_required ? "Bắt buộc" : "Tự chọn"
+          }}</template>
+          <template #item.course_group="{ item }">{{ item.course_group || "—" }}</template>
+          <template #item.completed="{ item }">
+            <span
+              v-if="item.completed"
+              class="inline-flex items-center gap-1 font-bold text-success"
+            >
+              <CircleCheck aria-hidden="true" :size="15" /> Đã đạt
+            </span>
+            <span v-else class="inline-flex items-center gap-1 text-ink-mute">
+              <CircleDashed aria-hidden="true" :size="15" /> Chưa đạt
+            </span>
+          </template>
+        </AppTable>
+      </DataPanel>
+    </template>
+    <StatusChip
+      v-else-if="query.isLoading.value"
+      :status="{ label: 'Đang tải…', tone: 'neutral' }"
+    />
+  </div>
+</template>

@@ -83,7 +83,7 @@ const signOut = useAction(async () => {
     </VCard>
   </VMenu>
   <VSnackbar
-    class="[&_.v-snackbar__wrapper]:rounded-control"
+    class="[&_.v-snackbar\_\_wrapper]:rounded-control"
     location="bottom end"
     :model-value="Boolean(signOut.failure.value)"
   >

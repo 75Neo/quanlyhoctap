@@ -149,6 +149,8 @@ def test_class_roster_json_returns_typed_students_without_caching():
     query = Mock()
     query.roster.return_value = [
         {
+            "enrollment_id": str(uuid4()),
+            "student_id": str(uuid4()),
             "student_code": "SV001",
             "full_name": "An Nguyen",
             "email": "an@example.com",

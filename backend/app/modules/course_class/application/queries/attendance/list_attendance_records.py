@@ -14,6 +14,7 @@ class ListAttendanceRecords:
     page: int
     limit: int
     lecturer_id: str
+    class_session_id: str | None = None
 
 
 class ListAttendanceRecordsHandler:
@@ -22,6 +23,8 @@ class ListAttendanceRecordsHandler:
 
     def handle(self, query: ListAttendanceRecords) -> Page[Attendance]:
         return Page(
-            items=self.repository.list_page(query.page, query.limit, query.lecturer_id),
-            total=self.repository.count(query.lecturer_id),
+            items=self.repository.list_page(
+                query.page, query.limit, query.lecturer_id, query.class_session_id
+            ),
+            total=self.repository.count(query.lecturer_id, query.class_session_id),
         )

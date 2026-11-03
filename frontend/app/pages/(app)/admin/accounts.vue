@@ -3,9 +3,10 @@ import AppButton from "@/components/ui/AppButton.vue";
 import AppDataTable from "@/components/ui/AppDataTable.vue";
 import { VAvatar } from "vuetify/components/VAvatar";
 import { VSnackbar } from "vuetify/components/VSnackbar";
-import { Pencil, Plus, RefreshCw, RotateCcw, UserCog, UsersRound } from "@lucide/vue";
+import { Eye, Pencil, Plus, RefreshCw, RotateCcw, UserCog, UsersRound } from "@lucide/vue";
 import { useQuery, useQueryCache } from "@pinia/colada";
 import { computed, ref } from "vue";
+import AccountDetailDialog from "@/components/accounts/AccountDetailDialog.vue";
 import AccountFormDialog from "@/components/accounts/AccountFormDialog.vue";
 import ResetPasswordDialog from "@/components/accounts/ResetPasswordDialog.vue";
 import DataPanel from "@/components/DataPanel.vue";
@@ -52,6 +53,8 @@ const formOpen = ref(false);
 const editing = ref<User | null>(null);
 const passwordOpen = ref(false);
 const passwordTarget = ref<User | null>(null);
+const detailOpen = ref(false);
+const detailId = ref<string | null>(null);
 const notice = ref("");
 
 function initials(name: string) {
@@ -71,6 +74,11 @@ function startCreate() {
 function startEdit(account: User) {
   editing.value = account;
   formOpen.value = true;
+}
+
+function showDetail(account: User) {
+  detailId.value = account.id;
+  detailOpen.value = true;
 }
 
 function startResetPassword(account: User) {
@@ -162,6 +170,13 @@ function onSaved(message: string) {
         <template #item.actions="{ item }">
           <div class="flex justify-end gap-1">
             <AppButton
+              :aria-label="`Xem chi tiết tài khoản ${item.full_name}`"
+              :icon="Eye"
+              size="small"
+              @click="showDetail(item)"
+              tone="text"
+            />
+            <AppButton
               :aria-label="`Sửa tài khoản ${item.full_name}`"
               :icon="Pencil"
               size="small"
@@ -197,9 +212,10 @@ function onSaved(message: string) {
 
     <AccountFormDialog v-model="formOpen" :account="editing" @saved="onSaved" />
     <ResetPasswordDialog v-model="passwordOpen" :account="passwordTarget" @saved="onSaved" />
+    <AccountDetailDialog v-model="detailOpen" :user-id="detailId" />
 
     <VSnackbar
-      class="[&_.v-snackbar__wrapper]:rounded-control"
+      class="[&_.v-snackbar\_\_wrapper]:rounded-control"
       location="bottom end"
       :model-value="Boolean(notice)"
       :timeout="4000"

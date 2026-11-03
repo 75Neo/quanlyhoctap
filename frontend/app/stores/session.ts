@@ -22,8 +22,8 @@ export const useSessionStore = defineStore("session", () => {
   const isLocked = computed(() => user.value?.status === "LOCKED");
 
   function clearPrivateCache() {
-    queryCache.cancelQueries({ key: ["admin"] });
-    for (const entry of queryCache.getEntries({ key: ["admin"] })) queryCache.remove(entry);
+    queryCache.cancelQueries();
+    for (const entry of queryCache.getEntries()) queryCache.remove(entry);
   }
 
   async function fetchUser(): Promise<SessionUser> {

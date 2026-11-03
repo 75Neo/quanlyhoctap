@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy import ColumnElement
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, col, func, select
 
@@ -24,8 +25,10 @@ class SqlModelExamScheduleRepository(ExamScheduleRepository):
         row = self.session.get(SqlModelExamSchedule, UUID(id))
         return SqlModelExamScheduleMapper.to_domain(row) if row is not None else None
 
-    def list_page(self, page: int, limit: int) -> list[ExamSchedule]:
-        statement = select(SqlModelExamSchedule)
+    def list_page(
+        self, page: int, limit: int, course_class_id: str | None = None
+    ) -> list[ExamSchedule]:
+        statement = select(SqlModelExamSchedule).where(*self._filters(course_class_id))
         statement = statement.order_by(col(SqlModelExamSchedule.id))
         statement = statement.offset((page - 1) * limit).limit(limit)
         return [
@@ -33,10 +36,18 @@ class SqlModelExamScheduleRepository(ExamScheduleRepository):
             for row in self.session.exec(statement)
         ]
 
-    def count(self) -> int:
+    def count(self, course_class_id: str | None = None) -> int:
         return self.session.exec(
-            select(func.count()).select_from(SqlModelExamSchedule)
+            select(func.count())
+            .select_from(SqlModelExamSchedule)
+            .where(*self._filters(course_class_id))
         ).one()
+
+    @staticmethod
+    def _filters(course_class_id: str | None) -> list[ColumnElement[bool]]:
+        if course_class_id is None:
+            return []
+        return [col(SqlModelExamSchedule.course_class_id) == UUID(course_class_id)]
 
     def add(self, entity: ExamSchedule) -> ExamSchedule:
         row = SqlModelExamScheduleMapper.to_model(entity)

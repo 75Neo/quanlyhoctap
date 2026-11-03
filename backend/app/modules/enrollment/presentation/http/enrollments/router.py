@@ -139,8 +139,13 @@ def list_enrollment(
     queries: EnrollmentQueriesDependency,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    course_class_id: UUID | None = None,
 ) -> EnrollmentListResponse:
-    listed = queries.list_page.handle(ListEnrollments(page, limit))
+    listed = queries.list_page.handle(
+        ListEnrollments(
+            page, limit, str(course_class_id) if course_class_id else None
+        )
+    )
     return EnrollmentListResponse(
         items=[EnrollmentResponse.model_validate(item) for item in listed.items],
         page=page,

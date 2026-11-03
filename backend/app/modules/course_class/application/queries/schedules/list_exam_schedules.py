@@ -13,6 +13,7 @@ from app.shared.pagination import Page
 class ListExamSchedules:
     page: int
     limit: int
+    course_class_id: str | None = None
 
 
 class ListExamSchedulesHandler:
@@ -21,6 +22,8 @@ class ListExamSchedulesHandler:
 
     def handle(self, query: ListExamSchedules) -> Page[ExamSchedule]:
         return Page(
-            items=self.repository.list_page(query.page, query.limit),
-            total=self.repository.count(),
+            items=self.repository.list_page(
+                query.page, query.limit, query.course_class_id
+            ),
+            total=self.repository.count(query.course_class_id),
         )

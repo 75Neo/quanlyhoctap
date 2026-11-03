@@ -1,15 +1,19 @@
 <script setup lang="ts">
 import { VMain } from "vuetify/components/VMain";
+import { VSnackbar } from "vuetify/components/VSnackbar";
 import { syncRef } from "@vueuse/core";
 import { ref } from "vue";
 import { useDisplay } from "vuetify";
 import AppBar from "@/components/shell/AppBar.vue";
 import AppBreadcrumbs from "@/components/shell/AppBreadcrumbs.vue";
 import NavigationDrawer from "@/components/shell/NavigationDrawer.vue";
+import { useNoticeStore } from "@/stores/notice";
 
 const { mdAndUp } = useDisplay();
 const drawer = ref(mdAndUp.value);
 syncRef(mdAndUp, drawer, { direction: "ltr" });
+
+const notice = useNoticeStore();
 </script>
 
 <template>
@@ -28,8 +32,8 @@ syncRef(mdAndUp, drawer, { direction: "ltr" });
     class="min-h-dvh bg-canvas bg-[radial-gradient(circle_at_100%_0%,var(--color-brand-50),transparent_36rem)] focus:outline-none"
     tabindex="-1"
   >
-    <div class="mx-auto w-full max-w-7xl px-4 pt-6 pb-20 sm:px-8 md:pt-10 lg:px-10">
-      <AppBreadcrumbs />
+    <div class="mx-auto w-full max-w-7xl px-4 pt-6 pb-20 sm:px-8 md:pt-8 lg:px-10">
+      <AppBreadcrumbs class="md:hidden" />
       <RouterView v-slot="{ Component, route }">
         <Transition
           mode="out-in"
@@ -41,4 +45,14 @@ syncRef(mdAndUp, drawer, { direction: "ltr" });
       </RouterView>
     </div>
   </VMain>
+
+  <VSnackbar
+    class="[&_.v-snackbar\_\_wrapper]:rounded-control"
+    location="bottom end"
+    :model-value="Boolean(notice.message)"
+    :timeout="4000"
+    @update:model-value="notice.dismiss()"
+  >
+    {{ notice.message }}
+  </VSnackbar>
 </template>

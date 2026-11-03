@@ -17,7 +17,7 @@ export default defineConfig({
       priority: ["fontsource"],
       families: [
         {
-          name: "Nunito Sans",
+          name: "Inter",
           provider: "fontsource",
           weights: [400, 500, 600, 700, 800],
           styles: ["normal"],

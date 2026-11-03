@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy import ColumnElement
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, col, func, select
 
@@ -35,8 +36,10 @@ class SqlModelEnrollmentRepository(EnrollmentRepository):
         ).first()
         return SqlModelEnrollmentMapper.to_domain(row) if row is not None else None
 
-    def list_page(self, page: int, limit: int) -> list[Enrollment]:
-        statement = select(SqlModelEnrollment)
+    def list_page(
+        self, page: int, limit: int, course_class_id: str | None = None
+    ) -> list[Enrollment]:
+        statement = select(SqlModelEnrollment).where(*self._filters(course_class_id))
         statement = statement.order_by(col(SqlModelEnrollment.id))
         statement = statement.offset((page - 1) * limit).limit(limit)
         return [
@@ -44,10 +47,18 @@ class SqlModelEnrollmentRepository(EnrollmentRepository):
             for row in self.session.exec(statement)
         ]
 
-    def count(self) -> int:
+    def count(self, course_class_id: str | None = None) -> int:
         return self.session.exec(
-            select(func.count()).select_from(SqlModelEnrollment)
+            select(func.count())
+            .select_from(SqlModelEnrollment)
+            .where(*self._filters(course_class_id))
         ).one()
+
+    @staticmethod
+    def _filters(course_class_id: str | None) -> list[ColumnElement[bool]]:
+        if course_class_id is None:
+            return []
+        return [col(SqlModelEnrollment.course_class_id) == UUID(course_class_id)]
 
     def list_student_page(
         self, student_id: str, page: int, limit: int

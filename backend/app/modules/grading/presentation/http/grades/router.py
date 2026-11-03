@@ -99,9 +99,17 @@ def list_grade(
     user: CurrentUser,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    course_class_id: UUID | None = None,
 ) -> GradeListResponse:
     lecturer_id = user.id if user.role == Role.LECTURER else None
-    listed = queries.list_page.handle(ListGrades(page, limit, lecturer_id))
+    listed = queries.list_page.handle(
+        ListGrades(
+            page,
+            limit,
+            lecturer_id,
+            str(course_class_id) if course_class_id else None,
+        )
+    )
     return GradeListResponse(
         items=[GradeResponse.model_validate(item) for item in listed.items],
         page=page,

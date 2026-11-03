@@ -76,6 +76,8 @@ class CalendarEvent(BaseModel):
 
 
 class ClassRosterStudent(BaseModel):
+    enrollment_id: str
+    student_id: str
     student_code: str
     full_name: str
     email: str

@@ -2,6 +2,7 @@ from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, col, func, select
+from sqlmodel.sql.expression import SelectOfScalar
 
 from app.modules.course_class.api import SqlModelTeachingAssignment
 from app.modules.enrollment.api import SqlModelEnrollment
@@ -12,6 +13,9 @@ from app.modules.grading.infrastructure.persistence.mappers.sqlmodel_grade_mappe
 )
 from app.modules.grading.infrastructure.persistence.models.sqlmodel_grade import (
     SqlModelGrade,
+)
+from app.modules.grading.infrastructure.persistence.models.sqlmodel_grade_component import (
+    SqlModelGradeComponent,
 )
 from app.shared.errors import StorageConflict
 
@@ -29,22 +33,13 @@ class SqlModelGradeRepository(GradeRepository):
         return SqlModelGradeMapper.to_domain(row) if row is not None else None
 
     def list_page(
-        self, page: int, limit: int, lecturer_id: str | None = None
+        self,
+        page: int,
+        limit: int,
+        lecturer_id: str | None = None,
+        course_class_id: str | None = None,
     ) -> list[Grade]:
-        statement = select(SqlModelGrade)
-        if lecturer_id is not None:
-            statement = (
-                statement.join(
-                    SqlModelEnrollment,
-                    col(SqlModelEnrollment.id) == col(SqlModelGrade.enrollment_id),
-                )
-                .join(
-                    SqlModelTeachingAssignment,
-                    col(SqlModelTeachingAssignment.course_class_id)
-                    == col(SqlModelEnrollment.course_class_id),
-                )
-                .where(col(SqlModelTeachingAssignment.lecturer_id) == UUID(lecturer_id))
-            )
+        statement = self._scoped(select(SqlModelGrade), lecturer_id, course_class_id)
         statement = statement.order_by(col(SqlModelGrade.enrollment_id))
         statement = statement.order_by(col(SqlModelGrade.grade_component_id))
         statement = statement.offset((page - 1) * limit).limit(limit)
@@ -52,8 +47,22 @@ class SqlModelGradeRepository(GradeRepository):
             SqlModelGradeMapper.to_domain(row) for row in self.session.exec(statement)
         ]
 
-    def count(self, lecturer_id: str | None = None) -> int:
-        statement = select(func.count()).select_from(SqlModelGrade)
+    def count(
+        self, lecturer_id: str | None = None, course_class_id: str | None = None
+    ) -> int:
+        statement = self._scoped(
+            select(func.count()).select_from(SqlModelGrade),
+            lecturer_id,
+            course_class_id,
+        )
+        return self.session.exec(statement).one()
+
+    @staticmethod
+    def _scoped[T](
+        statement: SelectOfScalar[T],
+        lecturer_id: str | None,
+        course_class_id: str | None,
+    ) -> SelectOfScalar[T]:
         if lecturer_id is not None:
             statement = (
                 statement.join(
@@ -67,7 +76,12 @@ class SqlModelGradeRepository(GradeRepository):
                 )
                 .where(col(SqlModelTeachingAssignment.lecturer_id) == UUID(lecturer_id))
             )
-        return self.session.exec(statement).one()
+        if course_class_id is not None:
+            statement = statement.join(
+                SqlModelGradeComponent,
+                col(SqlModelGradeComponent.id) == col(SqlModelGrade.grade_component_id),
+            ).where(col(SqlModelGradeComponent.course_class_id) == UUID(course_class_id))
+        return statement
 
     def add(self, entity: Grade) -> Grade:
         row = SqlModelGradeMapper.to_model(entity)

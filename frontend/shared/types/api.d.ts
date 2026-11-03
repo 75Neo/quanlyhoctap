@@ -1585,6 +1585,10 @@ export interface components {
         };
         /** ClassRosterStudent */
         ClassRosterStudent: {
+            /** Enrollment Id */
+            enrollment_id: string;
+            /** Student Id */
+            student_id: string;
             /** Student Code */
             student_code: string;
             /** Full Name */
@@ -5209,6 +5213,8 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                course_class_id?: string | null;
+                lecturer_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -5496,6 +5502,7 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                course_class_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -5656,6 +5663,7 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                course_class_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -5816,6 +5824,7 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                course_class_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -6198,6 +6207,7 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                course_class_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -6487,6 +6497,7 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                class_session_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -6812,6 +6823,7 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                course_class_id?: string | null;
             };
             header?: never;
             path?: never;

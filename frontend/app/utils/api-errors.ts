@@ -36,3 +36,39 @@ export function assertOk(response: Response, overrides: Record<number, string> =
 export function describeFailure(failure: unknown): string {
   return failure instanceof ApiError ? failure.message : OFFLINE_MESSAGE;
 }
+
+type Messages = Record<number, string>;
+
+export async function unwrap<T>(
+  call: Promise<{ data?: T; response: Response }>,
+  messages: Messages = {},
+): Promise<T> {
+  const { data, response } = await call;
+  assertOk(response, messages);
+  if (data === undefined) throw new ApiError("Máy chủ không trả về dữ liệu.", response.status);
+  return data;
+}
+
+export async function ensure(
+  call: Promise<{ response: Response }>,
+  messages: Messages = {},
+): Promise<void> {
+  const { response } = await call;
+  assertOk(response, messages);
+}
+
+export interface PageResult<T> {
+  items: T[];
+  total: number;
+}
+
+export const MAX_PAGE_SIZE = 100;
+
+export async function fetchAll<T>(load: (page: number) => Promise<PageResult<T>>): Promise<T[]> {
+  const items: T[] = [];
+  for (let page = 1; ; page += 1) {
+    const result = await load(page);
+    items.push(...result.items);
+    if (result.items.length === 0 || items.length >= result.total) return items;
+  }
+}

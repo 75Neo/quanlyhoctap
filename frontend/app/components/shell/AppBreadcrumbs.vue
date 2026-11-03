@@ -1,32 +1,47 @@
 <script setup lang="ts">
 import { VBreadcrumbs } from "vuetify/components/VBreadcrumbs";
+import { ChevronRight } from "@lucide/vue";
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useSessionStore } from "@/stores/session";
-import { navigationFor } from "@/utils/navigation";
+import { matchNavigation } from "@/utils/navigation";
+
+const props = withDefaults(defineProps<{ inline?: boolean }>(), { inline: false });
 
 const route = useRoute();
 const session = useSessionStore();
 
+const match = computed(() =>
+  session.role ? matchNavigation(session.role, session.isLocked, route.path) : null,
+);
+
 const items = computed(() => {
-  if (!session.role) return [];
-  for (const group of navigationFor(session.role, session.isLocked)) {
-    const item = group.items.find((entry) => entry.to === route.path);
-    if (!item) continue;
-    const trail = group.title && group.title !== item.title ? [{ title: group.title }] : [];
-    return [...trail, { title: item.title, to: item.to }].map((crumb, index, all) => ({
-      ...crumb,
-      disabled: index === all.length - 1,
-    }));
+  if (!match.value) return route.meta.title ? [{ title: route.meta.title, disabled: true }] : [];
+  const { group, item } = match.value;
+  const trail: { title: string; to?: string }[] = [];
+  if (group.title && group.title !== item.title) trail.push({ title: group.title });
+  trail.push({ title: item.title, to: item.to });
+  if (route.path !== item.to && route.meta.title && route.meta.title !== item.title) {
+    trail.push({ title: route.meta.title });
   }
-  return [];
+  return trail.map((crumb, index, all) => ({ ...crumb, disabled: index === all.length - 1 }));
 });
+
+const visible = computed(() => items.value.length > (props.inline ? 0 : 1));
 </script>
 
 <template>
   <VBreadcrumbs
-    v-if="items.length > 1"
-    class="mb-3 px-0 text-xs font-semibold text-ink-mute"
+    v-if="visible"
+    :class="
+      inline
+        ? 'min-w-0 flex-nowrap p-0 text-sm font-semibold text-ink-mute [&_.v-breadcrumbs-item--disabled]:font-extrabold [&_.v-breadcrumbs-item--disabled]:text-ink [&_.v-breadcrumbs-item--disabled]:opacity-100'
+        : 'mb-3 px-0 text-xs font-semibold text-ink-mute'
+    "
     :items="items"
-  />
+  >
+    <template #divider>
+      <ChevronRight aria-hidden="true" :size="14" />
+    </template>
+  </VBreadcrumbs>
 </template>

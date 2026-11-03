@@ -63,8 +63,16 @@ def list_attendance(
     user: CurrentUser,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    class_session_id: UUID | None = None,
 ) -> AttendanceListResponse:
-    listed = queries.list_page.handle(ListAttendanceRecords(page, limit, user.id))
+    listed = queries.list_page.handle(
+        ListAttendanceRecords(
+            page,
+            limit,
+            user.id,
+            str(class_session_id) if class_session_id else None,
+        )
+    )
     return AttendanceListResponse(
         items=[AttendanceResponse.model_validate(item) for item in listed.items],
         page=page,

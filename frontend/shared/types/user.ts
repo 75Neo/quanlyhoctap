@@ -16,3 +16,12 @@ export const USER_STATUS_DOT: Record<UserStatus, string> = {
   LOCKED: "bg-warning",
   DISABLED: "bg-error",
 };
+
+export const USER_STATUS: Record<
+  UserStatus,
+  { label: string; tone: "success" | "warning" | "error" }
+> = {
+  ACTIVE: { label: USER_STATUS_LABELS.ACTIVE, tone: "success" },
+  LOCKED: { label: USER_STATUS_LABELS.LOCKED, tone: "warning" },
+  DISABLED: { label: USER_STATUS_LABELS.DISABLED, tone: "error" },
+};

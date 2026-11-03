@@ -13,6 +13,7 @@ from app.shared.pagination import Page
 class ListEnrollments:
     page: int
     limit: int
+    course_class_id: str | None = None
 
 
 class ListEnrollmentsHandler:
@@ -21,8 +22,10 @@ class ListEnrollmentsHandler:
 
     def handle(self, query: ListEnrollments) -> Page[Enrollment]:
         return Page(
-            items=self.repository.list_page(query.page, query.limit),
-            total=self.repository.count(),
+            items=self.repository.list_page(
+                query.page, query.limit, query.course_class_id
+            ),
+            total=self.repository.count(query.course_class_id),
         )
 
     def execute_student(

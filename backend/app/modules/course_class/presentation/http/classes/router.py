@@ -167,8 +167,17 @@ def list_teaching_assignment(
     queries: TeachingAssignmentQueriesDependency,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    course_class_id: UUID | None = None,
+    lecturer_id: UUID | None = None,
 ) -> TeachingAssignmentListResponse:
-    listed = queries.list_page.handle(ListTeachingAssignments(page, limit))
+    listed = queries.list_page.handle(
+        ListTeachingAssignments(
+            page,
+            limit,
+            course_class_id=str(course_class_id) if course_class_id else None,
+            lecturer_id=str(lecturer_id) if lecturer_id else None,
+        )
+    )
     return TeachingAssignmentListResponse(
         items=[
             TeachingAssignmentResponse.model_validate(item) for item in listed.items

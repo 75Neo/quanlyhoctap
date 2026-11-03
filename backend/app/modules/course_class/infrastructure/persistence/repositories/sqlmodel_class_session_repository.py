@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy import ColumnElement
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, col, func, select
 
@@ -24,8 +25,10 @@ class SqlModelClassSessionRepository(ClassSessionRepository):
         row = self.session.get(SqlModelClassSession, UUID(id))
         return SqlModelClassSessionMapper.to_domain(row) if row is not None else None
 
-    def list_page(self, page: int, limit: int) -> list[ClassSession]:
-        statement = select(SqlModelClassSession)
+    def list_page(
+        self, page: int, limit: int, course_class_id: str | None = None
+    ) -> list[ClassSession]:
+        statement = select(SqlModelClassSession).where(*self._filters(course_class_id))
         statement = statement.order_by(col(SqlModelClassSession.id))
         statement = statement.offset((page - 1) * limit).limit(limit)
         return [
@@ -33,10 +36,18 @@ class SqlModelClassSessionRepository(ClassSessionRepository):
             for row in self.session.exec(statement)
         ]
 
-    def count(self) -> int:
+    def count(self, course_class_id: str | None = None) -> int:
         return self.session.exec(
-            select(func.count()).select_from(SqlModelClassSession)
+            select(func.count())
+            .select_from(SqlModelClassSession)
+            .where(*self._filters(course_class_id))
         ).one()
+
+    @staticmethod
+    def _filters(course_class_id: str | None) -> list[ColumnElement[bool]]:
+        if course_class_id is None:
+            return []
+        return [col(SqlModelClassSession.course_class_id) == UUID(course_class_id)]
 
     def add(self, entity: ClassSession) -> ClassSession:
         row = SqlModelClassSessionMapper.to_model(entity)

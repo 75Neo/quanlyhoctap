@@ -279,6 +279,8 @@ class SqlModelStudentPortalReader:
         )
         return [
             {
+                "enrollment_id": str(e.id),
+                "student_id": str(s.user_id),
                 "student_code": s.student_code,
                 "full_name": u.full_name,
                 "email": u.email,
