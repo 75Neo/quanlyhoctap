@@ -1,6 +1,6 @@
 """Composition root for the FastAPI application and its runtime resources."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -116,7 +116,7 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     settings = config if config is not None else app_config
 
     @asynccontextmanager
-    async def lifespan(application: FastAPI) -> AsyncIterator[LifespanState]:
+    async def lifespan(application: FastAPI) -> AsyncGenerator[LifespanState]:
         engine = create_database_engine(str(settings.database_url))
         redis_client = create_redis_client(str(settings.redis_url))
         try:
