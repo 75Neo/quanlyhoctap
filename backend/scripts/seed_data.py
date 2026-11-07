@@ -197,7 +197,7 @@ def seed_auth(
     # Admin
     admin_id = add_user(Role.ADMIN, "admin@hocvien.edu.vn", "Nguyễn Văn Admin")
 
-    # Academic affairs
+    # Academic affair
     aa_id = add_user(
         Role.ACADEMIC_AFFAIRS, "aa@hocvien.edu.vn", "Trần Văn Phòng Đào Tạo"
     )
