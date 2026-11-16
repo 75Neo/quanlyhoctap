@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import AppAlert from "@/components/ui/AppAlert.vue";
-import AppButton from "@/components/ui/AppButton.vue";
-import { VForm } from "vuetify/components/VForm";
-import { VTextField } from "vuetify/components/VTextField";
 import { LogIn, Mail } from "@lucide/vue";
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { VForm } from "vuetify/components/VForm";
+import { VTextField } from "vuetify/components/VTextField";
+
+import { HOME_ROUTE } from "#shared/types/role";
 import AppEyebrow from "@/components/AppEyebrow.vue";
 import PasswordField from "@/components/PasswordField.vue";
+import AppAlert from "@/components/ui/AppAlert.vue";
+import AppButton from "@/components/ui/AppButton.vue";
 import { useAction } from "@/composables/useAction";
 import { useSessionStore } from "@/stores/session";
 import { emailRules, loginPasswordRules } from "@/utils/validation";
-import { HOME_ROUTE } from "#shared/types/role";
 
 definePage({ meta: { title: "Đăng nhập" } });
 
@@ -43,8 +44,8 @@ async function onSubmit() {
 <template>
   <div>
     <AppEyebrow>Truy cập tài khoản</AppEyebrow>
-    <h1 class="mt-3 text-3xl font-extrabold tracking-[-0.05em] text-ink">Chào mừng trở lại</h1>
-    <p class="mt-2 text-sm leading-7 text-ink-soft">
+    <h1 class="text-ink mt-3 text-3xl font-extrabold tracking-[-0.05em]">Chào mừng trở lại</h1>
+    <p class="text-ink-soft mt-2 text-sm leading-7">
       Đăng nhập bằng email được nhà trường cấp để tiếp tục.
     </p>
 
@@ -76,7 +77,7 @@ async function onSubmit() {
       />
 
       <RouterLink
-        class="-mt-1 self-end rounded text-sm font-semibold text-brand hover:underline"
+        class="text-brand -mt-1 self-end rounded text-sm font-semibold hover:underline"
         to="/forgot-password"
       >
         Quên mật khẩu?

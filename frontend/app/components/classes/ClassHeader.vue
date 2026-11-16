@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
+
+import { COURSE_CLASS_STATUS, GRADING_STATUS, type CourseClass } from "#shared/types/scheduling";
 import StatusChip from "@/components/ui/StatusChip.vue";
 import { useCourses, useSemesters } from "@/composables/useCatalog";
 import { formatDateTime } from "@/utils/format";
-import { COURSE_CLASS_STATUS, GRADING_STATUS, type CourseClass } from "#shared/types/scheduling";
 
 const props = defineProps<{ courseClass: CourseClass; studentCount?: number }>();
 
@@ -30,20 +31,20 @@ const facts = computed(() => [
 </script>
 
 <template>
-  <section class="mb-6 rounded-3xl border border-line bg-card p-5 sm:p-7">
+  <section class="border-line bg-card mb-6 rounded-3xl border p-5 sm:p-7">
     <div class="flex flex-wrap items-center gap-2">
       <StatusChip :status="COURSE_CLASS_STATUS[courseClass.status]" />
       <StatusChip :status="GRADING_STATUS[courseClass.grading_status]" />
-      <span v-if="courseClass.finalized_at" class="text-xs text-ink-mute">
+      <span v-if="courseClass.finalized_at" class="text-ink-mute text-xs">
         Chốt điểm lúc {{ formatDateTime(courseClass.finalized_at) }}
       </span>
     </div>
     <dl class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <div v-for="fact in facts" :key="fact.label">
-        <dt class="text-[11px] font-extrabold tracking-[0.12em] text-ink-mute uppercase">
+        <dt class="text-ink-mute text-[11px] font-extrabold tracking-[0.12em] uppercase">
           {{ fact.label }}
         </dt>
-        <dd class="mt-1 text-sm font-semibold text-ink">{{ fact.value }}</dd>
+        <dd class="text-ink mt-1 text-sm font-semibold">{{ fact.value }}</dd>
       </div>
     </dl>
   </section>

@@ -5,6 +5,8 @@ import { VCard, VCardActions, VCardText, VCardTitle } from "vuetify/components/V
 import { VDialog } from "vuetify/components/VDialog";
 import { VFileInput } from "vuetify/components/VFileInput";
 import { VSpacer } from "vuetify/components/VGrid";
+
+import type { GradeImportIssue, GradeImportPreview } from "#shared/types/grading";
 import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import { useAction } from "@/composables/useAction";
@@ -12,7 +14,6 @@ import { useReturnFocus } from "@/composables/useReturnFocus";
 import { api } from "@/utils/api";
 import { ApiError, assertOk, failureMessage, unwrap } from "@/utils/api-errors";
 import { downloadBlob } from "@/utils/download";
-import type { GradeImportIssue, GradeImportPreview } from "#shared/types/grading";
 
 const MESSAGES = {
   403: "Bạn không phụ trách lớp này.",
@@ -118,11 +119,11 @@ watch(file, () => {
     :persistent="confirm.pending.value"
     scrollable
   >
-    <VCard class="rounded-3xl bg-card p-2 sm:p-3" variant="flat">
-      <VCardTitle :id="titleId" class="pt-5 text-xl font-extrabold tracking-[-0.03em] text-ink">
+    <VCard class="bg-card rounded-3xl p-2 sm:p-3" variant="flat">
+      <VCardTitle :id="titleId" class="text-ink pt-5 text-xl font-extrabold tracking-[-0.03em]">
         Nhập điểm từ tệp
       </VCardTitle>
-      <VCardText class="flex flex-col gap-4 pt-4 text-sm leading-6 text-ink-soft">
+      <VCardText class="text-ink-soft flex flex-col gap-4 pt-4 text-sm leading-6">
         <ol class="list-decimal space-y-1 pl-5">
           <li>
             Tải tệp mẫu của lớp {{ classCode }} (mỗi dòng là một sinh viên và một thành phần điểm).

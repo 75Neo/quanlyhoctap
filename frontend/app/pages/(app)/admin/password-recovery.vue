@@ -1,12 +1,4 @@
 <script setup lang="ts">
-import AppAlert from "@/components/ui/AppAlert.vue";
-import AppButton from "@/components/ui/AppButton.vue";
-import AppDataTable from "@/components/ui/AppDataTable.vue";
-import { VCard, VCardActions, VCardText, VCardTitle } from "vuetify/components/VCard";
-import { VDialog } from "vuetify/components/VDialog";
-import { VSpacer } from "vuetify/components/VGrid";
-import { VSelect } from "vuetify/components/VSelect";
-import { VTextField } from "vuetify/components/VTextField";
 import {
   Check,
   ChevronDown,
@@ -19,13 +11,22 @@ import {
 import { useMutation, useQuery, useQueryCache } from "@pinia/colada";
 import { useClipboard } from "@vueuse/core";
 import { computed, ref } from "vue";
+import { VCard, VCardActions, VCardText, VCardTitle } from "vuetify/components/VCard";
+import { VDialog } from "vuetify/components/VDialog";
+import { VSpacer } from "vuetify/components/VGrid";
+import { VSelect } from "vuetify/components/VSelect";
+import { VTextField } from "vuetify/components/VTextField";
+
+import type { components } from "#shared/types/api";
 import DataPanel from "@/components/DataPanel.vue";
-import { api } from "@/utils/api";
-import { ApiError, assertOk, describeFailure } from "@/utils/api-errors";
 import EmptyState from "@/components/EmptyState.vue";
 import ErrorState from "@/components/ErrorState.vue";
 import PageHeader from "@/components/PageHeader.vue";
-import type { components } from "#shared/types/api";
+import AppAlert from "@/components/ui/AppAlert.vue";
+import AppButton from "@/components/ui/AppButton.vue";
+import AppDataTable from "@/components/ui/AppDataTable.vue";
+import { api } from "@/utils/api";
+import { ApiError, assertOk, describeFailure } from "@/utils/api-errors";
 
 definePage({ meta: { roles: ["ADMIN"], title: "Yêu cầu khôi phục mật khẩu" } });
 
@@ -231,16 +232,16 @@ function closeLink() {
         :loading="loading"
       >
         <template #item.email="{ item }">
-          <span class="font-bold text-ink">{{ item.email }}</span>
+          <span class="text-ink font-bold">{{ item.email }}</span>
         </template>
         <template #item.created_at="{ item }">
-          <span class="whitespace-nowrap text-ink-soft">
+          <span class="text-ink-soft whitespace-nowrap">
             {{ dateFormat.format(new Date(item.created_at)) }}
           </span>
         </template>
         <template #item.status="{ item }">
           <span
-            class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink-soft"
+            class="border-line bg-card text-ink-soft inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold"
           >
             <span
               aria-hidden="true"
@@ -249,7 +250,7 @@ function closeLink() {
             />
             {{ statusLabels[item.status as Status] }}
           </span>
-          <span v-if="item.sent_at" class="ml-2 text-xs text-ink-mute">Đã gửi</span>
+          <span v-if="item.sent_at" class="text-ink-mute ml-2 text-xs">Đã gửi</span>
         </template>
         <template #item.actions="{ item }">
           <div class="flex justify-end gap-1">
@@ -305,11 +306,11 @@ function closeLink() {
       :model-value="Boolean(confirmation)"
       @update:model-value="confirmation = null"
     >
-      <VCard class="rounded-3xl bg-card p-2 sm:p-3" variant="flat">
-        <VCardTitle class="pt-5 text-xl font-extrabold tracking-[-0.03em] text-ink">
+      <VCard class="bg-card rounded-3xl p-2 sm:p-3" variant="flat">
+        <VCardTitle class="text-ink pt-5 text-xl font-extrabold tracking-[-0.03em]">
           Duyệt yêu cầu khôi phục
         </VCardTitle>
-        <VCardText class="text-sm leading-7 text-ink-soft">
+        <VCardText class="text-ink-soft text-sm leading-7">
           Đã xác minh danh tính của <strong class="text-ink">{{ confirmation?.email }}</strong> qua
           kênh tin cậy của trường? Sau khi duyệt, link chỉ hiển thị một lần và hết hạn sau 2 giờ.
         </VCardText>
@@ -324,12 +325,12 @@ function closeLink() {
     </VDialog>
 
     <VDialog max-width="620" :model-value="Boolean(issuedUrl)" persistent>
-      <VCard class="rounded-3xl bg-card p-2 sm:p-3" variant="flat">
-        <VCardTitle class="pt-5 text-xl font-extrabold tracking-[-0.03em] text-ink">
+      <VCard class="bg-card rounded-3xl p-2 sm:p-3" variant="flat">
+        <VCardTitle class="text-ink pt-5 text-xl font-extrabold tracking-[-0.03em]">
           Link khôi phục đã được cấp
         </VCardTitle>
         <VCardText>
-          <p class="mb-4 text-sm leading-7 text-ink-soft">
+          <p class="text-ink-soft mb-4 text-sm leading-7">
             Gửi link dưới đây <strong class="text-ink">chỉ đến {{ issuedTicket?.email }}</strong>
             bằng hệ thống email của trường. Link không thể xem lại sau khi đóng cửa sổ.
           </p>

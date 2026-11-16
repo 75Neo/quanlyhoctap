@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { useId, watch } from "vue";
 import { VCard, VCardActions, VCardText, VCardTitle } from "vuetify/components/VCard";
 import { VDialog } from "vuetify/components/VDialog";
 import { VSpacer } from "vuetify/components/VGrid";
-import { useId, watch } from "vue";
+
 import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import { useAction } from "@/composables/useAction";
@@ -40,11 +41,11 @@ watch(open, (value) => {
     max-width="460"
     :persistent="confirm.pending.value"
   >
-    <VCard class="rounded-3xl bg-card p-2 sm:p-3" variant="flat">
-      <VCardTitle :id="titleId" class="pt-5 text-lg font-extrabold tracking-[-0.02em] text-ink">
+    <VCard class="bg-card rounded-3xl p-2 sm:p-3" variant="flat">
+      <VCardTitle :id="titleId" class="text-ink pt-5 text-lg font-extrabold tracking-[-0.02em]">
         {{ title }}
       </VCardTitle>
-      <VCardText class="flex flex-col gap-3 text-sm leading-6 text-ink-soft">
+      <VCardText class="text-ink-soft flex flex-col gap-3 text-sm leading-6">
         <AppAlert v-if="confirm.failure.value" density="comfortable" type="error">
           {{ confirm.failure.value }}
         </AppAlert>

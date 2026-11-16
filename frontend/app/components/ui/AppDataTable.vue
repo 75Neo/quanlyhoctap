@@ -10,11 +10,12 @@ import {
 } from "@lucide/vue";
 import type { LucideIcon } from "@lucide/vue";
 import { computed } from "vue";
-import EmptyState from "@/components/EmptyState.vue";
-import ErrorState from "@/components/ErrorState.vue";
 import { VDataTableServer } from "vuetify/components/VDataTable";
 import { VPagination } from "vuetify/components/VPagination";
 import { VSelect } from "vuetify/components/VSelect";
+
+import EmptyState from "@/components/EmptyState.vue";
+import ErrorState from "@/components/ErrorState.vue";
 
 interface Header {
   title: string;
@@ -74,7 +75,7 @@ function onLimit(value: number) {
 
 <template>
   <VDataTableServer
-    class="bg-transparent text-[13px] text-ink"
+    class="text-ink bg-transparent text-[13px]"
     :header-props="{
       class: 'bg-canvas text-[10px] font-extrabold tracking-[0.12em] text-ink-mute uppercase',
     }"
@@ -110,9 +111,9 @@ function onLimit(value: number) {
   </VDataTableServer>
 
   <div
-    class="flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-3 sm:px-7"
+    class="border-line flex flex-wrap items-center justify-between gap-4 border-t px-5 py-3 sm:px-7"
   >
-    <div class="flex items-center gap-3 text-xs text-ink-mute">
+    <div class="text-ink-mute flex items-center gap-3 text-xs">
       <span>Mỗi trang</span>
       <VSelect
         class="w-24"

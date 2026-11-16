@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Archive, Megaphone, Plus, RefreshCw, Send } from "@lucide/vue";
 import { computed, ref } from "vue";
+
+import {
+  NOTIFICATION_STATUS,
+  NOTIFICATION_TYPE_LABELS,
+  SENDABLE_TYPES,
+  type Notification,
+  type NotificationType,
+} from "#shared/types/notification";
 import DataPanel from "@/components/DataPanel.vue";
 import PublishDialog from "@/components/notifications/PublishDialog.vue";
 import PageHeader from "@/components/PageHeader.vue";
@@ -17,16 +25,9 @@ import { usePagedList } from "@/composables/usePagedList";
 import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
+import type { FormField, FormValues } from "@/utils/form";
 import { formatDateTime } from "@/utils/format";
 import { markdownToText } from "@/utils/markdown";
-import type { FormField, FormValues } from "@/utils/form";
-import {
-  NOTIFICATION_STATUS,
-  NOTIFICATION_TYPE_LABELS,
-  SENDABLE_TYPES,
-  type Notification,
-  type NotificationType,
-} from "#shared/types/notification";
 
 definePage({ meta: { roles: ["ADMIN", "ACADEMIC_AFFAIRS", "LECTURER"], title: "Gửi thông báo" } });
 
@@ -197,12 +198,12 @@ function archive(item: Notification) {
         <template #item.title="{ item }">
           <div class="max-w-xl py-3">
             <RouterLink
-              class="font-bold text-ink no-underline hover:text-brand-700 hover:underline"
+              class="text-ink hover:text-brand-700 font-bold no-underline hover:underline"
               :to="`/notifications/${item.id}`"
             >
               {{ item.title }}
             </RouterLink>
-            <p class="line-clamp-1 text-xs text-ink-mute">{{ markdownToText(item.content) }}</p>
+            <p class="text-ink-mute line-clamp-1 text-xs">{{ markdownToText(item.content) }}</p>
           </div>
         </template>
         <template #item.type="{ item }">
@@ -213,7 +214,7 @@ function archive(item: Notification) {
         </template>
         <template #item.status="{ item }">
           <StatusChip :status="NOTIFICATION_STATUS[item.status]" />
-          <p v-if="item.published_at" class="mt-1 text-[11px] text-ink-mute">
+          <p v-if="item.published_at" class="text-ink-mute mt-1 text-[11px]">
             Gửi {{ formatDateTime(item.published_at) }}
           </p>
         </template>

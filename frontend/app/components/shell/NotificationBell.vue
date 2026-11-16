@@ -2,6 +2,7 @@
 import { Bell } from "@lucide/vue";
 import { computed } from "vue";
 import { VBadge } from "vuetify/components/VBadge";
+
 import AppButton from "@/components/ui/AppButton.vue";
 import { useUnreadCount } from "@/composables/useUnreadCount";
 

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { Clock, Plus, RefreshCw } from "@lucide/vue";
+
+import type { components } from "#shared/types/api";
+import type { LessonPeriod } from "#shared/types/scheduling";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -12,10 +15,8 @@ import { usePagedList } from "@/composables/usePagedList";
 import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
-import { formatTime } from "@/utils/format";
 import type { FormField, FormValues } from "@/utils/form";
-import type { components } from "#shared/types/api";
-import type { LessonPeriod } from "#shared/types/scheduling";
+import { formatTime } from "@/utils/format";
 
 definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Tiết học" } });
 
@@ -128,7 +129,7 @@ function remove(item: LessonPeriod) {
         @retry="list.refetch()"
       >
         <template #item.period_no="{ item }"
-          ><span class="font-bold text-ink">{{ item.period_no }}</span></template
+          ><span class="text-ink font-bold">{{ item.period_no }}</span></template
         >
         <template #item.start_time="{ item }">{{ formatTime(item.start_time) }}</template>
         <template #item.end_time="{ item }">{{ formatTime(item.end_time) }}</template>

@@ -14,6 +14,7 @@ import {
 } from "@lucide/vue";
 import { useQuery } from "@pinia/colada";
 import { computed } from "vue";
+
 import ShortcutGrid from "@/components/dashboard/ShortcutGrid.vue";
 import StatTiles from "@/components/dashboard/StatTiles.vue";
 import { useRegistrationPeriods } from "@/composables/useCatalog";

@@ -18,6 +18,7 @@ import { VBtn } from "vuetify/components/VBtn";
 import { VBtnToggle } from "vuetify/components/VBtnToggle";
 import { VTextarea } from "vuetify/components/VTextarea";
 import { VTooltip } from "vuetify/components/VTooltip";
+
 import MarkdownContent from "@/components/markdown/MarkdownContent.vue";
 import type { Rule } from "@/utils/form";
 
@@ -97,7 +98,7 @@ const TABS = [
       <VBtnToggle
         v-model="mode"
         :aria-label="`Chế độ ${label.toLowerCase()}`"
-        class="h-9 rounded-full border border-line bg-canvas p-1"
+        class="border-line bg-canvas h-9 rounded-full border p-1"
         density="compact"
         mandatory
         variant="flat"
@@ -107,7 +108,7 @@ const TABS = [
           :key="tab.value"
           class="h-7 rounded-full px-3 text-xs font-bold tracking-normal normal-case"
           :class="
-            mode === tab.value ? 'bg-card text-brand-800 shadow-sm' : 'bg-transparent text-ink-mute'
+            mode === tab.value ? 'bg-card text-brand-800 shadow-sm' : 'text-ink-mute bg-transparent'
           "
           :value="tab.value"
         >
@@ -160,11 +161,11 @@ const TABS = [
     />
     <div
       v-if="mode === 'preview'"
-      class="min-h-52 rounded-lg border border-line bg-card px-5 py-4"
+      class="border-line bg-card min-h-52 rounded-lg border px-5 py-4"
       aria-live="polite"
     >
       <MarkdownContent v-if="model?.trim()" :source="model" />
-      <p v-else class="text-sm text-ink-mute">Chưa có nội dung để xem trước.</p>
+      <p v-else class="text-ink-mute text-sm">Chưa có nội dung để xem trước.</p>
     </div>
   </div>
 </template>

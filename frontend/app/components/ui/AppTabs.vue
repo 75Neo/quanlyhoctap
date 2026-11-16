@@ -10,7 +10,7 @@ defineProps<{ tabs: { value: string; title: string; icon: LucideIcon }[] }>();
 <template>
   <VTabs
     v-model="tab"
-    class="mb-6 border-b border-line"
+    class="border-line mb-6 border-b"
     color="primary"
     density="comfortable"
     :next-icon="ChevronRight"

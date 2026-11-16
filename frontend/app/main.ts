@@ -6,11 +6,13 @@ import * as components from "vuetify/components";
 import * as directives from "vuetify/directives";
 import { vi } from "vuetify/locale";
 import "vuetify/styles";
+
+import { HOME_ROUTE } from "#shared/types/role";
+
 import App from "./app.vue";
 import router from "./router";
 import { useSessionStore } from "./stores/session";
 import { onAccountLocked } from "./utils/api";
-import { HOME_ROUTE } from "#shared/types/role";
 
 import "./assets/main.css";
 

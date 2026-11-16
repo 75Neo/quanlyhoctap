@@ -1,10 +1,11 @@
 import { fileURLToPath, URL } from "node:url";
-import { defineConfig } from "vite";
+
+import tailwindcss from "@tailwindcss/vite";
 import vue from "@vitejs/plugin-vue";
+import { fontless } from "fontless";
+import { defineConfig } from "vite";
 import vueDevTools from "vite-plugin-vue-devtools";
 import VueRouter from "vue-router/vite";
-import tailwindcss from "@tailwindcss/vite";
-import { fontless } from "fontless";
 
 export default defineConfig({
   plugins: [

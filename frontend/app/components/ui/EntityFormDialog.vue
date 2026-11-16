@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { computed, reactive, watch } from "vue";
 import { VSwitch } from "vuetify/components/VSwitch";
 import { VTextarea } from "vuetify/components/VTextarea";
-import { computed, reactive, watch } from "vue";
+
 import MarkdownEditor from "@/components/markdown/MarkdownEditor.vue";
 import AppSelect from "@/components/ui/AppSelect.vue";
 import AppTextField from "@/components/ui/AppTextField.vue";

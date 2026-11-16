@@ -1,8 +1,9 @@
 import { useQuery } from "@pinia/colada";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
+
+import type { RosterStudent } from "#shared/types/scheduling";
 import { api } from "@/utils/api";
 import { describeFailure, unwrap } from "@/utils/api-errors";
-import type { RosterStudent } from "#shared/types/scheduling";
 
 export const ROSTER_MESSAGES = {
   403: "Bạn không phụ trách lớp học phần này.",

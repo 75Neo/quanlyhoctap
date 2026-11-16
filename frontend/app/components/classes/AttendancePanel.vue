@@ -1,17 +1,24 @@
 <script setup lang="ts">
-import { VTextField } from "vuetify/components/VTextField";
 import { CheckCheck, ClipboardCheck, RefreshCw } from "@lucide/vue";
 import { computed, reactive, ref, watch } from "vue";
 import { VBtn } from "vuetify/components/VBtn";
 import { VBtnToggle } from "vuetify/components/VBtnToggle";
 import { VTable } from "vuetify/components/VTable";
+import { VTextField } from "vuetify/components/VTextField";
+
+import {
+  ATTENDANCE_STATUS,
+  SESSION_STATUS,
+  type Attendance,
+  type AttendanceStatus,
+} from "#shared/types/scheduling";
+import { useRoster } from "@/components/classes/useRoster";
 import DataPanel from "@/components/DataPanel.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import ErrorState from "@/components/ErrorState.vue";
 import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppSelect from "@/components/ui/AppSelect.vue";
-import { useRoster } from "@/components/classes/useRoster";
 import { useAction } from "@/composables/useAction";
 import { useFullList } from "@/composables/useFullList";
 import { useNoticeStore } from "@/stores/notice";
@@ -19,12 +26,6 @@ import { useSessionStore } from "@/stores/session";
 import { api } from "@/utils/api";
 import { describeFailure, ensure, MAX_PAGE_SIZE, unwrap } from "@/utils/api-errors";
 import { formatDate, formatPeriods, isoDate } from "@/utils/format";
-import {
-  ATTENDANCE_STATUS,
-  SESSION_STATUS,
-  type Attendance,
-  type AttendanceStatus,
-} from "#shared/types/scheduling";
 
 const MESSAGES = {
   403: "Bạn chỉ điểm danh được buổi học do mình phụ trách.",
@@ -223,17 +224,17 @@ const failure = computed(
       title="Chưa có buổi học để điểm danh"
     />
     <template v-else-if="selected">
-      <div class="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3 text-xs sm:px-7">
-        <span class="font-bold text-ink">{{ formatDate(selected.session_date) }}</span>
+      <div class="border-line flex flex-wrap items-center gap-2 border-b px-5 py-3 text-xs sm:px-7">
+        <span class="text-ink font-bold">{{ formatDate(selected.session_date) }}</span>
         <span class="text-ink-mute">·</span>
         <span
           v-for="status in STATUSES"
           :key="status"
-          class="rounded-full border border-line px-2.5 py-1 font-semibold text-ink-soft"
+          class="border-line text-ink-soft rounded-full border px-2.5 py-1 font-semibold"
         >
           {{ ATTENDANCE_STATUS[status].label }}: {{ counts[status] }}
         </span>
-        <span class="rounded-full border border-line px-2.5 py-1 font-semibold text-ink-soft"
+        <span class="border-line text-ink-soft rounded-full border px-2.5 py-1 font-semibold"
           >Chưa điểm danh: {{ unmarked.length }}</span
         >
       </div>
@@ -241,10 +242,10 @@ const failure = computed(
         Buổi học đã bị huỷ nên không thể điểm danh.
       </AppAlert>
       <div class="overflow-x-auto">
-        <VTable class="bg-transparent text-[13px] text-ink" density="comfortable">
+        <VTable class="text-ink bg-transparent text-[13px]" density="comfortable">
           <thead>
             <tr
-              class="bg-canvas text-[10px] font-extrabold tracking-[0.12em] text-ink-mute uppercase"
+              class="bg-canvas text-ink-mute text-[10px] font-extrabold tracking-[0.12em] uppercase"
             >
               <th class="text-left">Sinh viên</th>
               <th class="text-left">Trạng thái</th>
@@ -254,13 +255,13 @@ const failure = computed(
           <tbody>
             <tr v-for="student in students" :key="student.enrollment_id">
               <td class="min-w-52">
-                <p class="font-bold text-ink">{{ student.full_name }}</p>
-                <p class="text-xs text-ink-mute">{{ student.student_code }}</p>
+                <p class="text-ink font-bold">{{ student.full_name }}</p>
+                <p class="text-ink-mute text-xs">{{ student.student_code }}</p>
               </td>
               <td class="min-w-96 py-2">
                 <VBtnToggle
                   :aria-label="`Trạng thái điểm danh của ${student.full_name}`"
-                  class="h-9 rounded-control border border-line"
+                  class="rounded-control border-line h-9 border"
                   density="compact"
                   :disabled="locked || busy[student.enrollment_id]"
                   mandatory
@@ -281,7 +282,7 @@ const failure = computed(
                     {{ ATTENDANCE_STATUS[status].label }}
                   </VBtn>
                 </VBtnToggle>
-                <p v-if="errors[student.enrollment_id]" class="mt-1 text-[11px] text-error">
+                <p v-if="errors[student.enrollment_id]" class="text-error mt-1 text-[11px]">
                   {{ errors[student.enrollment_id] }}
                 </p>
               </td>

@@ -5,6 +5,10 @@ import { computed } from "vue";
 import { VCard, VCardActions, VCardText, VCardTitle } from "vuetify/components/VCard";
 import { VDialog } from "vuetify/components/VDialog";
 import { VSpacer } from "vuetify/components/VGrid";
+
+import { LECTURER_STATUS, STUDENT_STATUS } from "#shared/types/people";
+import { ROLE_LABELS } from "#shared/types/role";
+import { USER_STATUS } from "#shared/types/user";
 import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import StatusChip from "@/components/ui/StatusChip.vue";
@@ -13,9 +17,6 @@ import { useReturnFocus } from "@/composables/useReturnFocus";
 import { api } from "@/utils/api";
 import { ApiError, describeFailure, unwrap } from "@/utils/api-errors";
 import { formatDate, formatDateTime } from "@/utils/format";
-import { LECTURER_STATUS, STUDENT_STATUS } from "#shared/types/people";
-import { ROLE_LABELS } from "#shared/types/role";
-import { USER_STATUS } from "#shared/types/user";
 
 const open = defineModel<boolean>({ required: true });
 const props = defineProps<{ userId: string | null }>();
@@ -71,45 +72,45 @@ const profileLoaded = computed(() =>
 
 <template>
   <VDialog v-model="open" aria-label="Chi tiết tài khoản" max-width="560">
-    <VCard class="rounded-3xl bg-card p-2 sm:p-3" variant="flat">
-      <VCardTitle class="pt-5 text-xl font-extrabold tracking-[-0.03em] text-ink">
+    <VCard class="bg-card rounded-3xl p-2 sm:p-3" variant="flat">
+      <VCardTitle class="text-ink pt-5 text-xl font-extrabold tracking-[-0.03em]">
         {{ user.data.value?.full_name ?? "Chi tiết tài khoản" }}
       </VCardTitle>
-      <VCardText class="flex flex-col gap-5 text-sm text-ink-soft">
+      <VCardText class="text-ink-soft flex flex-col gap-5 text-sm">
         <AppAlert v-if="failure" type="error">{{ failure }}</AppAlert>
         <dl v-if="user.data.value" class="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-2">
-          <dt class="font-bold text-ink">Email</dt>
+          <dt class="text-ink font-bold">Email</dt>
           <dd class="break-all">{{ user.data.value.email }}</dd>
-          <dt class="font-bold text-ink">Vai trò</dt>
+          <dt class="text-ink font-bold">Vai trò</dt>
           <dd>{{ ROLE_LABELS[user.data.value.role] }}</dd>
-          <dt class="font-bold text-ink">Trạng thái</dt>
+          <dt class="text-ink font-bold">Trạng thái</dt>
           <dd><StatusChip :status="USER_STATUS[user.data.value.status]" /></dd>
-          <dt class="font-bold text-ink">Tạo lúc</dt>
+          <dt class="text-ink font-bold">Tạo lúc</dt>
           <dd>{{ formatDateTime(user.data.value.created_at) }}</dd>
-          <dt class="font-bold text-ink">Cập nhật</dt>
+          <dt class="text-ink font-bold">Cập nhật</dt>
           <dd>{{ formatDateTime(user.data.value.updated_at) }}</dd>
         </dl>
 
-        <section v-if="hasProfile && profileLoaded" class="rounded-2xl border border-line p-4">
-          <p class="mb-3 text-xs font-extrabold tracking-[0.12em] text-ink-mute uppercase">
+        <section v-if="hasProfile && profileLoaded" class="border-line rounded-2xl border p-4">
+          <p class="text-ink-mute mb-3 text-xs font-extrabold tracking-[0.12em] uppercase">
             Hồ sơ {{ role === "STUDENT" ? "sinh viên" : "giảng viên" }}
           </p>
           <dl v-if="student.data.value" class="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-2">
-            <dt class="font-bold text-ink">Mã sinh viên</dt>
+            <dt class="text-ink font-bold">Mã sinh viên</dt>
             <dd>{{ student.data.value.student_code }}</dd>
-            <dt class="font-bold text-ink">Chương trình</dt>
+            <dt class="text-ink font-bold">Chương trình</dt>
             <dd>{{ curriculums.label(student.data.value.curriculum_id) }}</dd>
-            <dt class="font-bold text-ink">Nhập học</dt>
+            <dt class="text-ink font-bold">Nhập học</dt>
             <dd>{{ formatDate(student.data.value.enrollment_date) }}</dd>
-            <dt class="font-bold text-ink">Tình trạng</dt>
+            <dt class="text-ink font-bold">Tình trạng</dt>
             <dd><StatusChip :status="STUDENT_STATUS[student.data.value.student_status]" /></dd>
           </dl>
           <dl v-else-if="lecturer.data.value" class="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-2">
-            <dt class="font-bold text-ink">Mã giảng viên</dt>
+            <dt class="text-ink font-bold">Mã giảng viên</dt>
             <dd>{{ lecturer.data.value.lecturer_code }}</dd>
-            <dt class="font-bold text-ink">Học hàm, học vị</dt>
+            <dt class="text-ink font-bold">Học hàm, học vị</dt>
             <dd>{{ lecturer.data.value.academic_title || "—" }}</dd>
-            <dt class="font-bold text-ink">Tình trạng</dt>
+            <dt class="text-ink font-bold">Tình trạng</dt>
             <dd><StatusChip :status="LECTURER_STATUS[lecturer.data.value.lecturer_status]" /></dd>
           </dl>
           <p v-else>Tài khoản này chưa có hồ sơ.</p>

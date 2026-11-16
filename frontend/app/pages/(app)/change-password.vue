@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import AppAlert from "@/components/ui/AppAlert.vue";
-import AppButton from "@/components/ui/AppButton.vue";
-import { VCard } from "vuetify/components/VCard";
-import { VForm } from "vuetify/components/VForm";
 import { CheckCircle2, KeyRound, ShieldCheck } from "@lucide/vue";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import { VCard } from "vuetify/components/VCard";
+import { VForm } from "vuetify/components/VForm";
+
 import PageHeader from "@/components/PageHeader.vue";
 import PasswordField from "@/components/PasswordField.vue";
+import AppAlert from "@/components/ui/AppAlert.vue";
+import AppButton from "@/components/ui/AppButton.vue";
 import { useAction } from "@/composables/useAction";
 import { useSessionStore } from "@/stores/session";
 import { api } from "@/utils/api";
@@ -64,14 +65,14 @@ async function onSubmit() {
     />
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <VCard class="rounded-3xl border border-line bg-card p-6 sm:p-9" variant="flat">
-        <div class="mb-7 flex items-center gap-4 border-b border-line pb-7">
-          <span class="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+      <VCard class="border-line bg-card rounded-3xl border p-6 sm:p-9" variant="flat">
+        <div class="border-line mb-7 flex items-center gap-4 border-b pb-7">
+          <span class="bg-brand-50 text-brand-700 grid size-12 place-items-center rounded-2xl">
             <ShieldCheck :size="24" :stroke-width="1.7" />
           </span>
           <div>
-            <h2 class="text-base font-extrabold text-ink">Bảo mật tài khoản</h2>
-            <p class="mt-1 text-xs leading-5 text-ink-soft">
+            <h2 class="text-ink text-base font-extrabold">Bảo mật tài khoản</h2>
+            <p class="text-ink-soft mt-1 text-xs leading-5">
               Chọn mật khẩu mạnh để bảo vệ thông tin cá nhân.
             </p>
           </div>
@@ -114,11 +115,11 @@ async function onSubmit() {
         </VForm>
       </VCard>
 
-      <aside class="h-fit rounded-3xl border border-line bg-brand-50 p-6">
-        <p class="text-sm font-extrabold text-brand-900">Gợi ý mật khẩu an toàn</p>
+      <aside class="border-line bg-brand-50 h-fit rounded-3xl border p-6">
+        <p class="text-brand-900 text-sm font-extrabold">Gợi ý mật khẩu an toàn</p>
         <ul class="mt-4 grid gap-3">
-          <li v-for="tip in tips" :key="tip" class="flex gap-3 text-sm leading-6 text-ink-soft">
-            <CheckCircle2 aria-hidden="true" class="mt-0.5 shrink-0 text-brand" :size="18" />
+          <li v-for="tip in tips" :key="tip" class="text-ink-soft flex gap-3 text-sm leading-6">
+            <CheckCircle2 aria-hidden="true" class="text-brand mt-0.5 shrink-0" :size="18" />
             {{ tip }}
           </li>
         </ul>

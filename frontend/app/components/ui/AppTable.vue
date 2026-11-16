@@ -3,6 +3,7 @@ import type { LucideIcon } from "@lucide/vue";
 import { ArrowDown, ArrowUp } from "@lucide/vue";
 import { computed } from "vue";
 import { VDataTable } from "vuetify/components/VDataTable";
+
 import EmptyState from "@/components/EmptyState.vue";
 import ErrorState from "@/components/ErrorState.vue";
 
@@ -42,7 +43,7 @@ const slotNames = computed(() => Object.keys(slots) as (keyof Slots)[]);
 
 <template>
   <VDataTable
-    class="bg-transparent text-[13px] text-ink"
+    class="text-ink bg-transparent text-[13px]"
     :header-props="{
       class: 'bg-canvas text-[10px] font-extrabold tracking-[0.12em] text-ink-mute uppercase',
     }"

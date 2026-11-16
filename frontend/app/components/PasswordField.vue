@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import AppButton from "@/components/ui/AppButton.vue";
-import { VTextField } from "vuetify/components/VTextField";
-import { useToggle } from "@vueuse/core";
 import { Eye, EyeOff, Lock } from "@lucide/vue";
+import { useToggle } from "@vueuse/core";
+import { VTextField } from "vuetify/components/VTextField";
+
+import AppButton from "@/components/ui/AppButton.vue";
 
 const model = defineModel<string>({ required: true });
 

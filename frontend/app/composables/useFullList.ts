@@ -1,5 +1,6 @@
 import { useQuery } from "@pinia/colada";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
+
 import { describeFailure, fetchAll, type PageResult } from "@/utils/api-errors";
 
 export function useFullList<T>(

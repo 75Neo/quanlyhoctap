@@ -14,6 +14,8 @@ import { VDivider } from "vuetify/components/VDivider";
 import { VSpacer } from "vuetify/components/VGrid";
 import { VList, VListItem, VListItemTitle } from "vuetify/components/VList";
 import { VProgressLinear } from "vuetify/components/VProgressLinear";
+
+import type { Course, CoursePrerequisite } from "#shared/types/academic";
 import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppSelect from "@/components/ui/AppSelect.vue";
@@ -22,7 +24,6 @@ import { useCourses } from "@/composables/useCatalog";
 import { useReturnFocus } from "@/composables/useReturnFocus";
 import { api } from "@/utils/api";
 import { describeFailure, ensure, unwrap } from "@/utils/api-errors";
-import type { Course, CoursePrerequisite } from "#shared/types/academic";
 
 const MESSAGES = {
   404: "Không tìm thấy học phần.",
@@ -118,11 +119,11 @@ watch(open, (value) => {
 
 <template>
   <VDialog v-model="open" :aria-labelledby="titleId" max-width="640" scrollable>
-    <VCard class="rounded-3xl bg-card p-2 sm:p-3" variant="flat">
-      <VCardTitle :id="titleId" class="pt-5 text-xl font-extrabold tracking-[-0.03em] text-ink">
+    <VCard class="bg-card rounded-3xl p-2 sm:p-3" variant="flat">
+      <VCardTitle :id="titleId" class="text-ink pt-5 text-xl font-extrabold tracking-[-0.03em]">
         Học phần tiên quyết
       </VCardTitle>
-      <VCardSubtitle class="text-sm whitespace-normal text-ink-soft">
+      <VCardSubtitle class="text-ink-soft text-sm whitespace-normal">
         {{ course ? `${course.code} · ${course.name}` : "" }} — sinh viên phải đạt điểm chữ tối
         thiểu ở các học phần dưới đây trước khi đăng ký.
       </VCardSubtitle>
@@ -137,11 +138,11 @@ watch(open, (value) => {
         </AppAlert>
         <AppAlert v-if="loadFailure" density="comfortable" type="error">{{ loadFailure }}</AppAlert>
 
-        <VList v-if="items.length" class="rounded-2xl border border-line py-0">
+        <VList v-if="items.length" class="border-line rounded-2xl border py-0">
           <template v-for="(item, index) in items" :key="item.prerequisite_course_id">
             <VDivider v-if="index > 0" />
             <VListItem class="px-4 py-1">
-              <VListItemTitle class="text-sm font-semibold text-ink">
+              <VListItemTitle class="text-ink text-sm font-semibold">
                 {{ courses.label(item.prerequisite_course_id) }}
               </VListItemTitle>
               <template #append>
@@ -156,7 +157,7 @@ watch(open, (value) => {
                     :model-value="item.minimum_grade"
                     @update:model-value="update(item, $event)"
                   />
-                  <span v-else class="text-sm text-ink-soft"
+                  <span v-else class="text-ink-soft text-sm"
                     >Tối thiểu {{ item.minimum_grade }}</span
                   >
                   <AppButton
@@ -173,7 +174,7 @@ watch(open, (value) => {
             </VListItem>
           </template>
         </VList>
-        <p v-else-if="!query.isLoading.value" class="text-sm text-ink-mute">
+        <p v-else-if="!query.isLoading.value" class="text-ink-mute text-sm">
           Học phần này chưa có điều kiện tiên quyết.
         </p>
 

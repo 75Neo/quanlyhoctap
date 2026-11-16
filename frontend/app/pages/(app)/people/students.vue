@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { GraduationCap, Plus, RefreshCw } from "@lucide/vue";
 import { computed } from "vue";
+
+import type { components } from "#shared/types/api";
+import { STUDENT_STATUS, type StudentProfile } from "#shared/types/people";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -15,10 +18,8 @@ import { usePagedList } from "@/composables/usePagedList";
 import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
-import { formatDate } from "@/utils/format";
 import { choices, type FormField, type FormValues } from "@/utils/form";
-import type { components } from "#shared/types/api";
-import { STUDENT_STATUS, type StudentProfile } from "#shared/types/people";
+import { formatDate } from "@/utils/format";
 
 definePage({ meta: { roles: ["ADMIN", "ACADEMIC_AFFAIRS"], title: "Sinh viên" } });
 
@@ -163,7 +164,7 @@ function remove(item: StudentProfile) {
         @retry="list.refetch()"
       >
         <template #item.student_code="{ item }"
-          ><span class="font-bold text-ink">{{ item.student_code }}</span></template
+          ><span class="text-ink font-bold">{{ item.student_code }}</span></template
         >
         <template #item.user_id="{ item }">
           <span class="text-ink-soft">{{ users.label(item.user_id) }}</span>

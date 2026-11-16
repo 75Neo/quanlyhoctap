@@ -1,5 +1,6 @@
 import { createEventHook } from "@vueuse/core";
 import createClient from "openapi-fetch";
+
 import type { paths } from "#shared/types/api";
 
 export const api = createClient<paths>({

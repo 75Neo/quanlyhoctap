@@ -1,10 +1,11 @@
-import { defineStore } from "pinia";
 import { useQueryCache } from "@pinia/colada";
+import { defineStore } from "pinia";
 import { computed, ref } from "vue";
-import { api } from "@/utils/api";
-import { ApiError, assertOk } from "@/utils/api-errors";
+
 import type { components } from "#shared/types/api";
 import type { Role } from "#shared/types/role";
+import { api } from "@/utils/api";
+import { ApiError, assertOk } from "@/utils/api-errors";
 
 export type SessionUser = components["schemas"]["UserResponse"];
 

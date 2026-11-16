@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { BookOpen, ListTree, Plus, RefreshCw } from "@lucide/vue";
 import { ref } from "vue";
+
+import { COURSE_STATUS, type Course, type CourseStatus } from "#shared/types/academic";
+import type { components } from "#shared/types/api";
 import PrerequisitesDialog from "@/components/academic/PrerequisitesDialog.vue";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
@@ -17,8 +20,6 @@ import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
 import { choices, type FormField, type FormValues } from "@/utils/form";
-import { COURSE_STATUS, type Course, type CourseStatus } from "#shared/types/academic";
-import type { components } from "#shared/types/api";
 
 definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Học phần" } });
 
@@ -155,8 +156,8 @@ function remove(item: Course) {
       >
         <template #item.name="{ item }">
           <div class="max-w-xl py-3">
-            <p class="font-bold text-ink">{{ item.code }} · {{ item.name }}</p>
-            <p v-if="item.description" class="line-clamp-2 text-xs text-ink-mute">
+            <p class="text-ink font-bold">{{ item.code }} · {{ item.name }}</p>
+            <p v-if="item.description" class="text-ink-mute line-clamp-2 text-xs">
               {{ item.description }}
             </p>
           </div>

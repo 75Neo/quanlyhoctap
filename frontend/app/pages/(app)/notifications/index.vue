@@ -16,6 +16,8 @@ import {
 } from "vuetify/components/VList";
 import { VPagination } from "vuetify/components/VPagination";
 import { VSkeletonLoader } from "vuetify/components/VSkeletonLoader";
+
+import { NOTIFICATION_TYPE_LABELS, type InboxNotification } from "#shared/types/notification";
 import EmptyState from "@/components/EmptyState.vue";
 import ErrorState from "@/components/ErrorState.vue";
 import NotificationTypeIcon from "@/components/notifications/NotificationTypeIcon.vue";
@@ -30,7 +32,6 @@ import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
 import { formatDateTime, formatRelative, isoDate } from "@/utils/format";
 import { markdownToText } from "@/utils/markdown";
-import { NOTIFICATION_TYPE_LABELS, type InboxNotification } from "#shared/types/notification";
 
 definePage({ meta: { title: "Hộp thư thông báo" } });
 
@@ -114,7 +115,7 @@ const markAll = useAction(async () => {
         v-model="unreadOnly"
         aria-label="Lọc thông báo"
         base-color="surface"
-        class="h-10 rounded-full border border-line bg-card p-1"
+        class="border-line bg-card h-10 rounded-full border p-1"
         color="primary"
         mandatory
         variant="flat"
@@ -130,7 +131,7 @@ const markAll = useAction(async () => {
           <VChip
             v-if="filter.value && unread > 0"
             class="ml-2 h-5 px-1.5 text-[11px] font-extrabold"
-            :class="unreadOnly ? 'bg-white/20 text-on-primary' : 'bg-primary text-on-primary'"
+            :class="unreadOnly ? 'text-on-primary bg-white/20' : 'bg-primary text-on-primary'"
             size="x-small"
             variant="flat"
           >
@@ -138,7 +139,7 @@ const markAll = useAction(async () => {
           </VChip>
         </VBtn>
       </VBtnToggle>
-      <div class="flex items-center gap-1 text-xs text-ink-mute">
+      <div class="text-ink-mute flex items-center gap-1 text-xs">
         <span>{{ list.total.value }} thông báo</span>
         <AppButton
           aria-label="Làm mới hộp thư"
@@ -152,7 +153,7 @@ const markAll = useAction(async () => {
     </div>
 
     <VCard
-      class="overflow-hidden rounded-3xl border border-line bg-card shadow-[0_24px_60px_-48px_rgb(31_96_91/0.45)]"
+      class="border-line bg-card overflow-hidden rounded-3xl border shadow-[0_24px_60px_-48px_rgb(31_96_91/0.45)]"
       variant="flat"
     >
       <ErrorState v-if="list.failure.value" :title="list.failure.value" @retry="list.refetch()" />
@@ -174,7 +175,7 @@ const markAll = useAction(async () => {
       <VList v-else class="py-0" lines="three">
         <template v-for="group in groups" :key="group.label">
           <VListSubheader
-            class="min-h-9 border-b border-line bg-canvas/60 px-5 text-[11px] font-extrabold tracking-[0.14em] text-ink-mute uppercase opacity-100 sm:px-7"
+            class="border-line bg-canvas/60 text-ink-mute min-h-9 border-b px-5 text-[11px] font-extrabold tracking-[0.14em] uppercase opacity-100 sm:px-7"
           >
             {{ group.label }}
           </VListSubheader>
@@ -192,8 +193,8 @@ const markAll = useAction(async () => {
                   :unread="!item.read_at"
                 />
               </template>
-              <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-mute">
-                <span class="font-bold text-brand-700">{{
+              <p class="text-ink-mute flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                <span class="text-brand-700 font-bold">{{
                   NOTIFICATION_TYPE_LABELS[item.type]
                 }}</span>
                 <template v-if="item.course_class_id">
@@ -204,18 +205,18 @@ const markAll = useAction(async () => {
               </p>
               <VListItemTitle
                 class="mt-0.5 line-clamp-2 text-[15px] leading-6 whitespace-normal"
-                :class="item.read_at ? 'font-semibold text-ink-soft' : 'font-extrabold text-ink'"
+                :class="item.read_at ? 'text-ink-soft font-semibold' : 'text-ink font-extrabold'"
               >
                 {{ item.title }}
               </VListItemTitle>
-              <VListItemSubtitle class="mt-1 text-sm leading-6 text-ink-mute opacity-100">
+              <VListItemSubtitle class="text-ink-mute mt-1 text-sm leading-6 opacity-100">
                 {{ markdownToText(item.content) }}
               </VListItemSubtitle>
               <template #append>
                 <div class="ml-3 flex flex-col items-end gap-2 self-start pt-0.5">
                   <time
                     class="text-xs whitespace-nowrap"
-                    :class="item.read_at ? 'text-ink-mute' : 'font-bold text-brand-700'"
+                    :class="item.read_at ? 'text-ink-mute' : 'text-brand-700 font-bold'"
                     :datetime="item.published_at ?? undefined"
                     :title="formatDateTime(item.published_at)"
                   >
@@ -234,9 +235,9 @@ const markAll = useAction(async () => {
       </VList>
       <div
         v-if="pages > 1"
-        class="flex items-center justify-between gap-3 border-t border-line px-5 py-3 sm:px-7"
+        class="border-line flex items-center justify-between gap-3 border-t px-5 py-3 sm:px-7"
       >
-        <span class="text-xs text-ink-mute">Trang {{ list.page.value }}/{{ pages }}</span>
+        <span class="text-ink-mute text-xs">Trang {{ list.page.value }}/{{ pages }}</span>
         <VPagination
           v-model="list.page.value"
           active-color="primary"
@@ -249,7 +250,7 @@ const markAll = useAction(async () => {
         />
       </div>
     </VCard>
-    <p class="mt-4 flex items-center gap-2 text-xs text-ink-mute">
+    <p class="text-ink-mute mt-4 flex items-center gap-2 text-xs">
       <Bell aria-hidden="true" :size="14" /> Mở một thông báo để xem đầy đủ nội dung; thông báo sẽ
       được đánh dấu đã đọc.
     </p>

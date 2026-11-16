@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ArrowLeftRight, ClipboardList, Plus, RefreshCw, UserX } from "@lucide/vue";
 import { computed, ref } from "vue";
+
+import { COURSE_RESULT, ENROLLMENT_STATUS, type Enrollment } from "#shared/types/enrollment";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -20,9 +22,8 @@ import { usePagedList } from "@/composables/usePagedList";
 import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
-import { formatDateTime, formatNumber } from "@/utils/format";
 import type { FormField, FormValues } from "@/utils/form";
-import { COURSE_RESULT, ENROLLMENT_STATUS, type Enrollment } from "#shared/types/enrollment";
+import { formatDateTime, formatNumber } from "@/utils/format";
 
 definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Ghi danh" } });
 
@@ -198,11 +199,11 @@ function cancel(item: Enrollment) {
         @retry="list.refetch()"
       >
         <template #item.student_id="{ item }"
-          ><span class="font-bold text-ink">{{ students.label(item.student_id) }}</span></template
+          ><span class="text-ink font-bold">{{ students.label(item.student_id) }}</span></template
         >
         <template #item.course_class_id="{ item }">
           <RouterLink
-            class="font-semibold text-brand no-underline hover:underline"
+            class="text-brand font-semibold no-underline hover:underline"
             :to="`/academic/course-classes/${item.course_class_id}`"
           >
             {{ item.class_code ?? classes.label(item.course_class_id) }}

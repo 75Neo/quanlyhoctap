@@ -2,6 +2,13 @@
 import { CalendarDays, FileCheck2, RefreshCw } from "@lucide/vue";
 import { useQuery } from "@pinia/colada";
 import { computed } from "vue";
+
+import {
+  EXAM_STATUS,
+  EXAM_TYPE_LABELS,
+  type ExamScheduleStatus,
+  type ExamType,
+} from "#shared/types/scheduling";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -15,12 +22,6 @@ import { useWeek } from "@/composables/useWeek";
 import { api } from "@/utils/api";
 import { describeFailure, unwrap } from "@/utils/api-errors";
 import { formatDate, formatPeriods, isoDate } from "@/utils/format";
-import {
-  EXAM_STATUS,
-  EXAM_TYPE_LABELS,
-  type ExamScheduleStatus,
-  type ExamType,
-} from "#shared/types/scheduling";
 
 definePage({ meta: { roles: ["STUDENT"], title: "Lịch học và lịch thi" } });
 
@@ -141,7 +142,7 @@ function examTime(start: number, end: number) {
         @retry="exams.refetch()"
       >
         <template #item.date="{ item }"
-          ><span class="font-bold whitespace-nowrap text-ink">{{
+          ><span class="text-ink font-bold whitespace-nowrap">{{
             formatDate(item.date)
           }}</span></template
         >

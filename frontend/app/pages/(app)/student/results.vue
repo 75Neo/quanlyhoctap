@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { VTable } from "vuetify/components/VTable";
 import { ChartNoAxesColumn, Eye, RefreshCw } from "@lucide/vue";
 import { useQuery } from "@pinia/colada";
 import { computed, ref } from "vue";
 import { VCard, VCardActions, VCardText, VCardTitle } from "vuetify/components/VCard";
 import { VDialog } from "vuetify/components/VDialog";
 import { VSpacer } from "vuetify/components/VGrid";
+import { VTable } from "vuetify/components/VTable";
+
+import { COURSE_RESULT } from "#shared/types/enrollment";
+import type { PublishedResult } from "#shared/types/grading";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppAlert from "@/components/ui/AppAlert.vue";
@@ -18,8 +21,6 @@ import { useReturnFocus } from "@/composables/useReturnFocus";
 import { api } from "@/utils/api";
 import { describeFailure, unwrap } from "@/utils/api-errors";
 import { formatNumber, lecturerNames } from "@/utils/format";
-import { COURSE_RESULT } from "#shared/types/enrollment";
-import type { PublishedResult } from "#shared/types/grading";
 
 definePage({ meta: { roles: ["STUDENT"], title: "Kết quả học tập" } });
 
@@ -92,12 +93,12 @@ function showDetail(item: PublishedResult) {
       <div
         v-for="stat in stats"
         :key="stat.label"
-        class="rounded-2xl border border-line bg-card p-5"
+        class="border-line bg-card rounded-2xl border p-5"
       >
-        <dt class="text-[11px] font-extrabold tracking-[0.12em] text-ink-mute uppercase">
+        <dt class="text-ink-mute text-[11px] font-extrabold tracking-[0.12em] uppercase">
           {{ stat.label }}
         </dt>
-        <dd class="mt-1 text-3xl font-extrabold text-ink">{{ stat.value }}</dd>
+        <dd class="text-ink mt-1 text-3xl font-extrabold">{{ stat.value }}</dd>
       </div>
     </dl>
 
@@ -137,8 +138,8 @@ function showDetail(item: PublishedResult) {
       >
         <template #item.course_name="{ item }">
           <div class="py-3">
-            <p class="font-bold text-ink">{{ item.course_code }} · {{ item.course_name }}</p>
-            <p class="text-xs text-ink-mute">Lớp {{ item.class_code }}</p>
+            <p class="text-ink font-bold">{{ item.course_code }} · {{ item.course_name }}</p>
+            <p class="text-ink-mute text-xs">Lớp {{ item.class_code }}</p>
           </div>
         </template>
         <template #item.semester_id="{ item }">{{ semesters.label(item.semester_id) }}</template>
@@ -146,7 +147,7 @@ function showDetail(item: PublishedResult) {
           ><span class="font-bold">{{ formatNumber(item.final_score) }}</span></template
         >
         <template #item.letter_grade="{ item }"
-          ><span class="font-extrabold text-ink">{{ item.letter_grade ?? "—" }}</span></template
+          ><span class="text-ink font-extrabold">{{ item.letter_grade ?? "—" }}</span></template
         >
         <template #item.result="{ item }">
           <StatusChip :status="item.result ? COURSE_RESULT[item.result] : undefined" />
@@ -164,24 +165,24 @@ function showDetail(item: PublishedResult) {
     </DataPanel>
 
     <VDialog v-model="detailOpen" aria-label="Điểm thành phần" max-width="560">
-      <VCard class="rounded-3xl bg-card p-2 sm:p-3" variant="flat">
-        <VCardTitle class="pt-5 text-xl font-extrabold tracking-[-0.03em] text-ink">
+      <VCard class="bg-card rounded-3xl p-2 sm:p-3" variant="flat">
+        <VCardTitle class="text-ink pt-5 text-xl font-extrabold tracking-[-0.03em]">
           {{
             detail.data.value
               ? `${detail.data.value.course_code} · ${detail.data.value.course_name}`
               : "Điểm thành phần"
           }}
         </VCardTitle>
-        <VCardText class="text-sm text-ink-soft">
+        <VCardText class="text-ink-soft text-sm">
           <AppAlert v-if="detailFailure" type="error">{{ detailFailure }}</AppAlert>
           <template v-else-if="detail.data.value">
             <p class="mb-3">
               Lớp {{ detail.data.value.class_code }} · Giảng viên:
               {{ lecturerNames(detail.data.value.lecturers) }}
             </p>
-            <VTable class="rounded-xl border border-line text-left" density="compact">
+            <VTable class="border-line rounded-xl border text-left" density="compact">
               <thead
-                class="[&_th]:text-[11px]! [&_th]:font-extrabold! [&_th]:tracking-[0.1em] [&_th]:text-ink-mute! [&_th]:uppercase"
+                class="[&_th]:text-ink-mute! [&_th]:text-[11px]! [&_th]:font-extrabold! [&_th]:tracking-[0.1em] [&_th]:uppercase"
               >
                 <tr>
                   <th>Thành phần</th>
@@ -191,17 +192,17 @@ function showDetail(item: PublishedResult) {
               </thead>
               <tbody>
                 <tr v-for="component in detail.data.value.components" :key="component.component_id">
-                  <td class="font-semibold text-ink">{{ component.name }}</td>
+                  <td class="text-ink font-semibold">{{ component.name }}</td>
                   <td class="text-right">{{ formatNumber(component.weight) }}%</td>
-                  <td class="text-right font-bold text-ink">
+                  <td class="text-ink text-right font-bold">
                     {{ formatNumber(component.score) }}
                   </td>
                 </tr>
               </tbody>
               <tfoot>
                 <tr class="bg-canvas">
-                  <td class="font-extrabold text-ink" colspan="2">Tổng kết</td>
-                  <td class="text-right font-extrabold text-ink">
+                  <td class="text-ink font-extrabold" colspan="2">Tổng kết</td>
+                  <td class="text-ink text-right font-extrabold">
                     {{ formatNumber(detail.data.value.final_score) }} ·
                     {{ detail.data.value.letter_grade }}
                   </td>

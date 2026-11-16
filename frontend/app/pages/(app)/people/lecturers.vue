@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Plus, Presentation, RefreshCw } from "@lucide/vue";
 import { computed } from "vue";
+
+import type { components } from "#shared/types/api";
+import { LECTURER_STATUS, type LecturerProfile } from "#shared/types/people";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -16,8 +19,6 @@ import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
 import { choices, type FormField, type FormValues } from "@/utils/form";
-import type { components } from "#shared/types/api";
-import { LECTURER_STATUS, type LecturerProfile } from "#shared/types/people";
 
 definePage({ meta: { roles: ["ADMIN", "ACADEMIC_AFFAIRS"], title: "Giảng viên" } });
 
@@ -159,7 +160,7 @@ function remove(item: LecturerProfile) {
         @retry="list.refetch()"
       >
         <template #item.lecturer_code="{ item }"
-          ><span class="font-bold text-ink">{{ item.lecturer_code }}</span></template
+          ><span class="text-ink font-bold">{{ item.lecturer_code }}</span></template
         >
         <template #item.user_id="{ item }"
           ><span class="text-ink-soft">{{ users.label(item.user_id) }}</span></template

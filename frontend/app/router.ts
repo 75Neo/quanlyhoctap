@@ -1,8 +1,9 @@
 import { useTitle } from "@vueuse/core";
 import { createRouter, createWebHistory } from "vue-router";
 import { routes, handleHotUpdate } from "vue-router/auto-routes";
-import { useSessionStore } from "@/stores/session";
+
 import { HOME_ROUTE } from "#shared/types/role";
+import { useSessionStore } from "@/stores/session";
 
 const APP_NAME = "Hệ thống quản lý học tập";
 const SIGN_IN_ROUTE = "/login";

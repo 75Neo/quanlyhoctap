@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ArrowUpRight, ShieldCheck } from "@lucide/vue";
 import { computed } from "vue";
+
+import { ROLE_LABELS, type Role } from "#shared/types/role";
 import AccountLockedNotice from "@/components/account/AccountLockedNotice.vue";
 import LecturerDashboard from "@/components/dashboard/LecturerDashboard.vue";
 import StaffDashboard from "@/components/dashboard/StaffDashboard.vue";
@@ -8,7 +10,6 @@ import StudentDashboard from "@/components/dashboard/StudentDashboard.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import { useSessionStore } from "@/stores/session";
-import { ROLE_LABELS, type Role } from "#shared/types/role";
 
 definePage({ meta: { title: "Tổng quan" } });
 
@@ -54,7 +55,7 @@ const action = computed(() => (session.role ? PRIMARY_ACTION[session.role] : nul
         />
         <div class="min-w-0">
           <p
-            class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-brand-100 uppercase"
+            class="text-brand-100 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.14em] uppercase"
           >
             <ShieldCheck aria-hidden="true" :size="14" /> {{ roleLabel }}
           </p>
@@ -68,7 +69,7 @@ const action = computed(() => (session.role ? PRIMARY_ACTION[session.role] : nul
         <AppButton
           v-if="action"
           :append-icon="ArrowUpRight"
-          class="shrink-0 self-start bg-white text-brand-800 lg:self-center"
+          class="text-brand-800 shrink-0 self-start bg-white lg:self-center"
           size="large"
           :to="action.to"
           tone="plain"

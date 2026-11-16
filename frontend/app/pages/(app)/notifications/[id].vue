@@ -5,6 +5,8 @@ import { computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { VCard } from "vuetify/components/VCard";
 import { VSkeletonLoader } from "vuetify/components/VSkeletonLoader";
+
+import { NOTIFICATION_STATUS, NOTIFICATION_TYPE_LABELS } from "#shared/types/notification";
 import ErrorState from "@/components/ErrorState.vue";
 import MarkdownContent from "@/components/markdown/MarkdownContent.vue";
 import NotificationTypeIcon from "@/components/notifications/NotificationTypeIcon.vue";
@@ -15,7 +17,6 @@ import { useSessionStore } from "@/stores/session";
 import { api } from "@/utils/api";
 import { describeFailure, unwrap } from "@/utils/api-errors";
 import { formatDateTime } from "@/utils/format";
-import { NOTIFICATION_STATUS, NOTIFICATION_TYPE_LABELS } from "#shared/types/notification";
 
 definePage({ meta: { title: "Chi tiết thông báo" } });
 
@@ -68,7 +69,7 @@ function back() {
     </AppButton>
 
     <VCard
-      class="overflow-hidden rounded-3xl border border-line bg-card shadow-[0_24px_60px_-48px_rgb(31_96_91/0.45)]"
+      class="border-line bg-card overflow-hidden rounded-3xl border shadow-[0_24px_60px_-48px_rgb(31_96_91/0.45)]"
       variant="flat"
     >
       <ErrorState v-if="failure" :title="failure" @retry="detail.refetch()" />
@@ -78,24 +79,24 @@ function back() {
         type="list-item-avatar-three-line, paragraph, paragraph"
       />
       <article v-else>
-        <header class="border-b border-line px-6 pt-7 pb-6 sm:px-10 sm:pt-9">
+        <header class="border-line border-b px-6 pt-7 pb-6 sm:px-10 sm:pt-9">
           <div class="flex items-center gap-4">
             <NotificationTypeIcon size="lg" :type="item.type" />
             <div class="min-w-0">
-              <p class="text-xs font-extrabold tracking-[0.14em] text-brand-700 uppercase">
+              <p class="text-brand-700 text-xs font-extrabold tracking-[0.14em] uppercase">
                 Thông báo {{ NOTIFICATION_TYPE_LABELS[item.type].toLowerCase() }}
               </p>
-              <p v-if="item.course_class_id" class="mt-0.5 truncate text-sm text-ink-soft">
+              <p v-if="item.course_class_id" class="text-ink-soft mt-0.5 truncate text-sm">
                 Lớp {{ classes.label(item.course_class_id) }}
               </p>
             </div>
           </div>
           <h1
-            class="mt-6 text-2xl leading-tight font-extrabold tracking-[-0.03em] text-ink sm:text-3xl"
+            class="text-ink mt-6 text-2xl leading-tight font-extrabold tracking-[-0.03em] sm:text-3xl"
           >
             {{ item.title }}
           </h1>
-          <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-mute">
+          <div class="text-ink-mute mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
             <span class="inline-flex items-center gap-1.5">
               <component
                 :is="item.published_at ? Send : CalendarClock"

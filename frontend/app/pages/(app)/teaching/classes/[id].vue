@@ -2,6 +2,7 @@
 import { CalendarDays, ClipboardCheck, Table2, UsersRound } from "@lucide/vue";
 import { computed } from "vue";
 import { useRoute } from "vue-router";
+
 import AttendancePanel from "@/components/classes/AttendancePanel.vue";
 import ClassHeader from "@/components/classes/ClassHeader.vue";
 import ExamsPanel from "@/components/classes/ExamsPanel.vue";

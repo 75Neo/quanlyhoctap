@@ -11,11 +11,11 @@ withDefaults(defineProps<{ title: string; description?: string; eyebrow?: string
     <div class="min-w-0">
       <AppEyebrow>{{ eyebrow }}</AppEyebrow>
       <h1
-        class="mt-3 text-3xl leading-tight font-extrabold tracking-[-0.035em] text-ink md:text-4xl"
+        class="text-ink mt-3 text-3xl leading-tight font-extrabold tracking-[-0.035em] md:text-4xl"
       >
         {{ title }}
       </h1>
-      <p v-if="description" class="mt-3 max-w-2xl text-sm leading-7 text-ink-soft">
+      <p v-if="description" class="text-ink-soft mt-3 max-w-2xl text-sm leading-7">
         {{ description }}
       </p>
     </div>

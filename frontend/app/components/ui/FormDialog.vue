@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, useId, watch } from "vue";
 import {
   VCard,
   VCardActions,
@@ -9,7 +10,7 @@ import {
 import { VDialog } from "vuetify/components/VDialog";
 import { VForm } from "vuetify/components/VForm";
 import { VSpacer } from "vuetify/components/VGrid";
-import { ref, useId, watch } from "vue";
+
 import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import { useReturnFocus } from "@/composables/useReturnFocus";
@@ -50,12 +51,12 @@ async function onSubmit() {
     :persistent="pending"
     scrollable
   >
-    <VCard class="rounded-3xl bg-card p-2 sm:p-3" variant="flat">
+    <VCard class="bg-card rounded-3xl p-2 sm:p-3" variant="flat">
       <VForm ref="form" class="flex min-h-0 flex-col" @submit.prevent="onSubmit">
-        <VCardTitle :id="titleId" class="pt-5 text-xl font-extrabold tracking-[-0.03em] text-ink">
+        <VCardTitle :id="titleId" class="text-ink pt-5 text-xl font-extrabold tracking-[-0.03em]">
           {{ title }}
         </VCardTitle>
-        <VCardSubtitle v-if="description" class="text-sm whitespace-normal text-ink-soft">
+        <VCardSubtitle v-if="description" class="text-ink-soft text-sm whitespace-normal">
           {{ description }}
         </VCardSubtitle>
         <VCardText class="flex flex-col gap-1 pt-5">

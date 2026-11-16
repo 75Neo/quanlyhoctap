@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Plus, Trash2 } from "@lucide/vue";
 import { computed, reactive, ref, watch } from "vue";
+
+import type { components } from "#shared/types/api";
+import {
+  COURSE_CLASS_STATUS,
+  DAYS_OF_WEEK,
+  type CourseClass,
+  type CourseClassStatus,
+} from "#shared/types/scheduling";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppSelect from "@/components/ui/AppSelect.vue";
 import AppTextField from "@/components/ui/AppTextField.vue";
@@ -10,13 +18,6 @@ import { useCourses, useLessonPeriods, useRooms, useSemesters } from "@/composab
 import { api } from "@/utils/api";
 import { ensure } from "@/utils/api-errors";
 import { choices, rulesFor } from "@/utils/form";
-import type { components } from "#shared/types/api";
-import {
-  COURSE_CLASS_STATUS,
-  DAYS_OF_WEEK,
-  type CourseClass,
-  type CourseClassStatus,
-} from "#shared/types/scheduling";
 
 type Schemas = components["schemas"];
 type ScheduleRow = {
@@ -181,20 +182,20 @@ watch(open, (value) => {
 
     <template v-if="!isEdit">
       <div class="mt-2 mb-3 flex items-center justify-between gap-3">
-        <p class="text-sm font-extrabold text-ink">Lịch học hằng tuần</p>
+        <p class="text-ink text-sm font-extrabold">Lịch học hằng tuần</p>
         <AppButton :prepend-icon="Plus" size="small" @click="addSchedule" tone="tonal"
           >Thêm buổi</AppButton
         >
       </div>
-      <p v-if="!schedules.length" class="mb-2 text-xs text-ink-mute">
+      <p v-if="!schedules.length" class="text-ink-mute mb-2 text-xs">
         Chưa có lịch học. Có thể thêm sau trong trang chi tiết lớp.
       </p>
       <fieldset
         v-for="(row, index) in schedules"
         :key="index"
-        class="mb-3 grid gap-x-3 rounded-2xl border border-line p-3 pt-4 sm:grid-cols-3"
+        class="border-line mb-3 grid gap-x-3 rounded-2xl border p-3 pt-4 sm:grid-cols-3"
       >
-        <legend class="px-2 text-xs font-bold text-ink-soft">Buổi {{ index + 1 }}</legend>
+        <legend class="text-ink-soft px-2 text-xs font-bold">Buổi {{ index + 1 }}</legend>
         <AppSelect
           v-model="row.day_of_week"
           :items="dayOptions"

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { CalendarDays, Plus } from "@lucide/vue";
 import { computed } from "vue";
+
+import type { components } from "#shared/types/api";
+import { DAYS_OF_WEEK, type ClassSchedule } from "#shared/types/scheduling";
 import DataPanel from "@/components/DataPanel.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppTable from "@/components/ui/AppTable.vue";
@@ -12,10 +15,8 @@ import { useCrud } from "@/composables/useCrud";
 import { useFullList } from "@/composables/useFullList";
 import { api } from "@/utils/api";
 import { ensure, MAX_PAGE_SIZE, unwrap } from "@/utils/api-errors";
-import { formatDate, formatPeriods } from "@/utils/format";
 import type { FormField, FormValues } from "@/utils/form";
-import type { components } from "#shared/types/api";
-import { DAYS_OF_WEEK, type ClassSchedule } from "#shared/types/scheduling";
+import { formatDate, formatPeriods } from "@/utils/format";
 
 type Schemas = components["schemas"];
 
@@ -130,7 +131,7 @@ function remove(item: ClassSchedule) {
       @retry="list.refetch()"
     >
       <template #item.day_of_week="{ item }"
-        ><span class="font-semibold text-ink">{{ DAYS_OF_WEEK[item.day_of_week] }}</span></template
+        ><span class="text-ink font-semibold">{{ DAYS_OF_WEEK[item.day_of_week] }}</span></template
       >
       <template #item.periods="{ item }">{{
         formatPeriods(item.start_period_no, item.end_period_no)

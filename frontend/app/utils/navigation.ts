@@ -22,6 +22,7 @@ import {
   Send,
   UserCog,
 } from "@lucide/vue";
+
 import type { Role } from "#shared/types/role";
 
 export interface NavItem {

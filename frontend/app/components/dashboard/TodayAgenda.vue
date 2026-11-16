@@ -3,12 +3,13 @@ import { CalendarCheck } from "@lucide/vue";
 import { VChip } from "vuetify/components/VChip";
 import { VDivider } from "vuetify/components/VDivider";
 import { VList, VListItem, VListItemSubtitle, VListItemTitle } from "vuetify/components/VList";
+
+import type { CalendarEvent } from "#shared/types/scheduling";
 import DataPanel from "@/components/DataPanel.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import ErrorState from "@/components/ErrorState.vue";
 import { useLessonPeriods, useRooms } from "@/composables/useCatalog";
 import { formatPeriods } from "@/utils/format";
-import type { CalendarEvent } from "#shared/types/scheduling";
 
 withDefaults(
   defineProps<{
@@ -45,18 +46,18 @@ function time(event: CalendarEvent) {
           :to="link?.(event)"
         >
           <template #prepend>
-            <span class="mr-4 w-14 text-lg font-extrabold text-brand-700">{{
+            <span class="text-brand-700 mr-4 w-14 text-lg font-extrabold">{{
               time(event) || "—"
             }}</span>
           </template>
           <VListItemTitle
-            class="flex items-center gap-2 font-bold text-ink"
+            class="text-ink flex items-center gap-2 font-bold"
             :class="event.status === 'CANCELLED' ? 'line-through' : ''"
           >
             {{ event.class_code }}
             <VChip
               v-if="event.kind === 'EXAM'"
-              class="bg-amber-soft font-bold text-warning"
+              class="bg-amber-soft text-warning font-bold"
               size="x-small"
               variant="flat"
             >
@@ -64,14 +65,14 @@ function time(event: CalendarEvent) {
             </VChip>
             <VChip
               v-if="event.status === 'CANCELLED'"
-              class="font-bold text-error"
+              class="text-error font-bold"
               size="x-small"
               variant="tonal"
             >
               Nghỉ
             </VChip>
           </VListItemTitle>
-          <VListItemSubtitle class="text-xs text-ink-mute opacity-100">
+          <VListItemSubtitle class="text-ink-mute text-xs opacity-100">
             {{ formatPeriods(event.start_period_no, event.end_period_no) }} · Phòng
             {{ rooms.label(event.room_id) }}
             <template v-if="event.topic"> · {{ event.topic }}</template>

@@ -2,6 +2,7 @@
 import { GraduationCap, Megaphone, School } from "@lucide/vue";
 import { VAvatar } from "vuetify/components/VAvatar";
 import { VBadge } from "vuetify/components/VBadge";
+
 import type { NotificationType } from "#shared/types/notification";
 
 withDefaults(defineProps<{ type: NotificationType; unread?: boolean; size?: "md" | "lg" }>(), {

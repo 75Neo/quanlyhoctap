@@ -1,12 +1,13 @@
 import { useQuery } from "@pinia/colada";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
-import { api } from "@/utils/api";
-import { fetchAll, MAX_PAGE_SIZE, unwrap, type PageResult } from "@/utils/api-errors";
+
 import type { AcademicYear, Course, Curriculum, Semester } from "#shared/types/academic";
 import type { RegistrationPeriod } from "#shared/types/enrollment";
 import { lecturerLabel, type LecturerProfile, type StudentProfile } from "#shared/types/people";
 import type { CourseClass, LessonPeriod, Room } from "#shared/types/scheduling";
 import type { User } from "#shared/types/user";
+import { api } from "@/utils/api";
+import { fetchAll, MAX_PAGE_SIZE, unwrap, type PageResult } from "@/utils/api-errors";
 
 const page = (number: number) => ({ page: number, limit: MAX_PAGE_SIZE });
 

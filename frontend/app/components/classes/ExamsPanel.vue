@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { FileCheck2, Plus } from "@lucide/vue";
 import { computed } from "vue";
+
+import type { components } from "#shared/types/api";
+import { EXAM_STATUS, EXAM_TYPE_LABELS, type ExamSchedule } from "#shared/types/scheduling";
 import DataPanel from "@/components/DataPanel.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppTable from "@/components/ui/AppTable.vue";
@@ -13,10 +16,8 @@ import { useCrud } from "@/composables/useCrud";
 import { useFullList } from "@/composables/useFullList";
 import { api } from "@/utils/api";
 import { ensure, MAX_PAGE_SIZE, unwrap } from "@/utils/api-errors";
-import { formatDate, formatPeriods } from "@/utils/format";
 import { choices, type FormField, type FormValues } from "@/utils/form";
-import type { components } from "#shared/types/api";
-import { EXAM_STATUS, EXAM_TYPE_LABELS, type ExamSchedule } from "#shared/types/scheduling";
+import { formatDate, formatPeriods } from "@/utils/format";
 
 type Schemas = components["schemas"];
 
@@ -132,7 +133,7 @@ function remove(item: ExamSchedule) {
       @retry="list.refetch()"
     >
       <template #item.type="{ item }"
-        ><span class="font-semibold text-ink">{{ EXAM_TYPE_LABELS[item.type] }}</span></template
+        ><span class="text-ink font-semibold">{{ EXAM_TYPE_LABELS[item.type] }}</span></template
       >
       <template #item.exam_date="{ item }">{{ formatDate(item.exam_date) }}</template>
       <template #item.periods="{ item }">{{

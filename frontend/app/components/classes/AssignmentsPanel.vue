@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Plus, Presentation } from "@lucide/vue";
 import { computed } from "vue";
+
+import type { TeachingAssignment } from "#shared/types/scheduling";
 import DataPanel from "@/components/DataPanel.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppTable from "@/components/ui/AppTable.vue";
@@ -12,9 +14,8 @@ import { useCrud } from "@/composables/useCrud";
 import { useFullList } from "@/composables/useFullList";
 import { api } from "@/utils/api";
 import { ensure, MAX_PAGE_SIZE, unwrap } from "@/utils/api-errors";
-import { formatDateTime } from "@/utils/format";
 import type { FormField, FormValues } from "@/utils/form";
-import type { TeachingAssignment } from "#shared/types/scheduling";
+import { formatDateTime } from "@/utils/format";
 
 const MESSAGES = {
   404: "Không tìm thấy lớp hoặc hồ sơ giảng viên.",
@@ -109,7 +110,7 @@ function remove(item: TeachingAssignment) {
       @retry="list.refetch()"
     >
       <template #item.lecturer_id="{ item }">
-        <span class="font-semibold text-ink">{{ lecturers.label(item.lecturer_id) }}</span>
+        <span class="text-ink font-semibold">{{ lecturers.label(item.lecturer_id) }}</span>
       </template>
       <template #item.assigned_at="{ item }">{{ formatDateTime(item.assigned_at) }}</template>
       <template #item.actions="{ item }">

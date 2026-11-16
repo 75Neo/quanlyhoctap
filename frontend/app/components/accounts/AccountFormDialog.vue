@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ChevronDown } from "@lucide/vue";
-import AppAlert from "@/components/ui/AppAlert.vue";
-import AppButton from "@/components/ui/AppButton.vue";
+import { computed, ref, watch } from "vue";
 import {
   VCard,
   VCardActions,
@@ -14,16 +13,18 @@ import { VForm } from "vuetify/components/VForm";
 import { VSpacer } from "vuetify/components/VGrid";
 import { VSelect } from "vuetify/components/VSelect";
 import { VTextField } from "vuetify/components/VTextField";
-import { computed, ref, watch } from "vue";
-import { api } from "@/utils/api";
-import { assertOk } from "@/utils/api-errors";
-import { useAction } from "@/composables/useAction";
+
 import type { components } from "#shared/types/api";
-import PasswordField from "@/components/PasswordField.vue";
-import { useReturnFocus } from "@/composables/useReturnFocus";
-import { useSessionStore } from "@/stores/session";
 import { ROLES, ROLE_LABELS, type Role } from "#shared/types/role";
 import { USER_STATUSES, USER_STATUS_LABELS, type User, type UserStatus } from "#shared/types/user";
+import PasswordField from "@/components/PasswordField.vue";
+import AppAlert from "@/components/ui/AppAlert.vue";
+import AppButton from "@/components/ui/AppButton.vue";
+import { useAction } from "@/composables/useAction";
+import { useReturnFocus } from "@/composables/useReturnFocus";
+import { useSessionStore } from "@/stores/session";
+import { api } from "@/utils/api";
+import { assertOk } from "@/utils/api-errors";
 import { accountPasswordRules, emailRules, fullNameRules } from "@/utils/validation";
 
 const MESSAGES = {
@@ -118,12 +119,12 @@ async function onSubmit() {
 
 <template>
   <VDialog v-model="open" :aria-labelledby="titleId" max-width="560">
-    <VCard class="rounded-3xl bg-card p-2 sm:p-3" variant="flat">
+    <VCard class="bg-card rounded-3xl p-2 sm:p-3" variant="flat">
       <VForm ref="form" @submit.prevent="onSubmit">
-        <VCardTitle :id="titleId" class="pt-5 text-xl font-extrabold tracking-[-0.03em] text-ink">
+        <VCardTitle :id="titleId" class="text-ink pt-5 text-xl font-extrabold tracking-[-0.03em]">
           {{ isEdit ? "Sửa tài khoản" : "Thêm tài khoản" }}
         </VCardTitle>
-        <VCardSubtitle class="text-sm text-ink-soft">
+        <VCardSubtitle class="text-ink-soft text-sm">
           {{
             isEdit
               ? "Cập nhật thông tin và quyền truy cập."
@@ -181,7 +182,7 @@ async function onSubmit() {
               :menu-icon="ChevronDown"
             />
           </div>
-          <p v-if="isSelf" class="text-xs text-ink-mute">
+          <p v-if="isSelf" class="text-ink-mute text-xs">
             Không thể đổi vai trò hoặc trạng thái của chính mình.
           </p>
           <PasswordField

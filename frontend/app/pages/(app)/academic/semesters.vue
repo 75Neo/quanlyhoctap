@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { CalendarDays, Plus, RefreshCw } from "@lucide/vue";
 import { computed, ref } from "vue";
+
+import { SEMESTER_STATUS, type Semester, type SemesterStatus } from "#shared/types/academic";
+import type { components } from "#shared/types/api";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -16,10 +19,8 @@ import { usePagedList } from "@/composables/usePagedList";
 import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
-import { formatDate } from "@/utils/format";
 import { choices, type FormField, type FormValues } from "@/utils/form";
-import { SEMESTER_STATUS, type Semester, type SemesterStatus } from "#shared/types/academic";
-import type { components } from "#shared/types/api";
+import { formatDate } from "@/utils/format";
 
 definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Học kỳ" } });
 
@@ -165,14 +166,14 @@ function remove(item: Semester) {
         @retry="list.refetch()"
       >
         <template #item.name="{ item }">
-          <p class="font-bold text-ink">{{ item.name }}</p>
-          <p class="text-xs text-ink-mute">Học kỳ số {{ item.semester_no }}</p>
+          <p class="text-ink font-bold">{{ item.name }}</p>
+          <p class="text-ink-mute text-xs">Học kỳ số {{ item.semester_no }}</p>
         </template>
         <template #item.academic_year_id="{ item }">{{
           years.label(item.academic_year_id)
         }}</template>
         <template #item.dates="{ item }">
-          <span class="whitespace-nowrap text-ink-soft">
+          <span class="text-ink-soft whitespace-nowrap">
             {{ formatDate(item.start_date) }} – {{ formatDate(item.end_date) }}
           </span>
         </template>

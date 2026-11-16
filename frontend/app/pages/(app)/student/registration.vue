@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { CalendarClock, CircleCheck, NotebookPen, Plus, RefreshCw, Search } from "@lucide/vue";
-import { refDebounced } from "@vueuse/core";
 import { useQuery } from "@pinia/colada";
+import { refDebounced } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
+
+import type { CourseClass } from "#shared/types/scheduling";
 import DataPanel from "@/components/DataPanel.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import PageHeader from "@/components/PageHeader.vue";
@@ -19,7 +21,6 @@ import { useRefresh } from "@/composables/useRefresh";
 import { api } from "@/utils/api";
 import { ensure, fetchAll, MAX_PAGE_SIZE, unwrap } from "@/utils/api-errors";
 import { formatDateTime } from "@/utils/format";
-import type { CourseClass } from "#shared/types/scheduling";
 
 definePage({ meta: { roles: ["STUDENT"], title: "Đăng ký học phần" } });
 
@@ -135,7 +136,7 @@ function register(item: CourseClass) {
     />
     <template v-else-if="period">
       <section
-        class="mb-6 grid gap-4 rounded-3xl border border-line bg-card p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7"
+        class="border-line bg-card mb-6 grid gap-4 rounded-3xl border p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7"
       >
         <div>
           <AppSelect
@@ -146,18 +147,18 @@ function register(item: CourseClass) {
             :items="open.map((item) => ({ title: item.name, value: item.id }))"
             label="Đợt đăng ký"
           />
-          <p v-else class="text-lg font-extrabold text-ink">{{ period.name }}</p>
-          <p class="text-sm text-ink-soft">
+          <p v-else class="text-ink text-lg font-extrabold">{{ period.name }}</p>
+          <p class="text-ink-soft text-sm">
             {{ semesters.label(period.semester_id) }} · mở đến {{ formatDateTime(period.end_at) }} ·
             huỷ trước
             {{ formatDateTime(period.cancel_until) }}
           </p>
         </div>
-        <div class="rounded-2xl bg-brand-50 px-5 py-3 text-center">
-          <p class="text-[11px] font-extrabold tracking-[0.12em] text-brand-700 uppercase">
+        <div class="bg-brand-50 rounded-2xl px-5 py-3 text-center">
+          <p class="text-brand-700 text-[11px] font-extrabold tracking-[0.12em] uppercase">
             Tín chỉ đã đăng ký
           </p>
-          <p class="text-2xl font-extrabold text-brand-800">
+          <p class="text-brand-800 text-2xl font-extrabold">
             {{ credits }} / {{ period.max_credits }}
           </p>
         </div>
@@ -182,7 +183,7 @@ function register(item: CourseClass) {
             Làm mới
           </AppButton>
         </template>
-        <div class="grid gap-3 border-b border-line px-5 py-4 sm:grid-cols-2 sm:px-7">
+        <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7">
           <AppTextField
             v-model="search"
             clearable
@@ -213,8 +214,8 @@ function register(item: CourseClass) {
         >
           <template #item.class_code="{ item }">
             <div class="py-3">
-              <p class="font-bold text-ink">{{ item.class_code }}</p>
-              <p class="text-xs text-ink-mute">{{ courses.label(item.course_id) }}</p>
+              <p class="text-ink font-bold">{{ item.class_code }}</p>
+              <p class="text-ink-mute text-xs">{{ courses.label(item.course_id) }}</p>
             </div>
           </template>
           <template #item.credits="{ item }">{{
@@ -223,11 +224,11 @@ function register(item: CourseClass) {
           <template #item.actions="{ item }">
             <span
               v-if="registeredClasses.has(item.id)"
-              class="inline-flex items-center gap-1 text-xs font-bold text-success"
+              class="text-success inline-flex items-center gap-1 text-xs font-bold"
             >
               <CircleCheck aria-hidden="true" :size="14" /> Đã đăng ký
             </span>
-            <span v-else-if="registeredCourses.has(item.course_id)" class="text-xs text-ink-mute"
+            <span v-else-if="registeredCourses.has(item.course_id)" class="text-ink-mute text-xs"
               >Đã đăng ký lớp khác</span
             >
             <AppButton

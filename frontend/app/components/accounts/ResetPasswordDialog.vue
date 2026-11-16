@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import AppAlert from "@/components/ui/AppAlert.vue";
-import AppButton from "@/components/ui/AppButton.vue";
+import { computed, ref, watch } from "vue";
 import {
   VCard,
   VCardActions,
@@ -11,13 +10,15 @@ import {
 import { VDialog } from "vuetify/components/VDialog";
 import { VForm } from "vuetify/components/VForm";
 import { VSpacer } from "vuetify/components/VGrid";
-import { computed, ref, watch } from "vue";
+
+import type { User } from "#shared/types/user";
+import PasswordField from "@/components/PasswordField.vue";
+import AppAlert from "@/components/ui/AppAlert.vue";
+import AppButton from "@/components/ui/AppButton.vue";
+import { useAction } from "@/composables/useAction";
+import { useReturnFocus } from "@/composables/useReturnFocus";
 import { api } from "@/utils/api";
 import { assertOk } from "@/utils/api-errors";
-import { useAction } from "@/composables/useAction";
-import PasswordField from "@/components/PasswordField.vue";
-import { useReturnFocus } from "@/composables/useReturnFocus";
-import type { User } from "#shared/types/user";
 import { confirmPasswordRules, newPasswordRules } from "@/utils/validation";
 
 const MESSAGES = {
@@ -66,13 +67,13 @@ async function onSubmit() {
 
 <template>
   <VDialog v-model="open" :aria-labelledby="titleId" max-width="520">
-    <VCard class="rounded-3xl bg-card p-2 sm:p-3" variant="flat">
+    <VCard class="bg-card rounded-3xl p-2 sm:p-3" variant="flat">
       <VForm ref="form" @submit.prevent="onSubmit">
-        <VCardTitle :id="titleId" class="pt-5 text-xl font-extrabold tracking-[-0.03em] text-ink">
+        <VCardTitle :id="titleId" class="text-ink pt-5 text-xl font-extrabold tracking-[-0.03em]">
           Đặt lại mật khẩu
         </VCardTitle>
-        <VCardSubtitle v-if="name" class="text-sm text-ink-soft">
-          Mật khẩu mới cho <strong class="font-bold text-ink">{{ name }}</strong>
+        <VCardSubtitle v-if="name" class="text-ink-soft text-sm">
+          Mật khẩu mới cho <strong class="text-ink font-bold">{{ name }}</strong>
         </VCardSubtitle>
 
         <VCardText class="flex flex-col gap-1 pt-5">
@@ -91,7 +92,7 @@ async function onSubmit() {
             label="Nhập lại mật khẩu mới"
             :rules="repeatedRules"
           />
-          <p class="rounded-lg bg-canvas px-3 py-2 text-xs text-ink-soft">
+          <p class="bg-canvas text-ink-soft rounded-lg px-3 py-2 text-xs">
             Người dùng sẽ phải đăng nhập lại trên mọi thiết bị.
           </p>
         </VCardText>

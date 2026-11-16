@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ArrowUpRight, Plus, RefreshCw, Route } from "@lucide/vue";
 import { ref } from "vue";
+
+import { CURRICULUM_STATUS, type Curriculum, type CurriculumStatus } from "#shared/types/academic";
+import type { components } from "#shared/types/api";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -16,8 +19,6 @@ import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
 import { choices, type FormField, type FormValues } from "@/utils/form";
-import { CURRICULUM_STATUS, type Curriculum, type CurriculumStatus } from "#shared/types/academic";
-import type { components } from "#shared/types/api";
 
 definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Chương trình đào tạo" } });
 
@@ -144,11 +145,11 @@ function remove(item: Curriculum) {
       >
         <template #item.name="{ item }">
           <RouterLink
-            class="block py-3 text-ink no-underline hover:underline"
+            class="text-ink block py-3 no-underline hover:underline"
             :to="`/academic/curriculums/${item.id}`"
           >
-            <p class="font-bold text-ink">{{ item.name }}</p>
-            <p class="text-xs text-ink-mute">{{ item.code }}</p>
+            <p class="text-ink font-bold">{{ item.name }}</p>
+            <p class="text-ink-mute text-xs">{{ item.code }}</p>
           </RouterLink>
         </template>
         <template #item.status="{ item }"

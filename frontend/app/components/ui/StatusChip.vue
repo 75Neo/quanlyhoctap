@@ -15,7 +15,7 @@ const DOT: Record<StatusTone, string> = {
 <template>
   <span
     v-if="status"
-    class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-ink-soft"
+    class="border-line bg-card text-ink-soft inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
   >
     <span aria-hidden="true" class="size-2 rounded-full" :class="DOT[status.tone]" />
     {{ status.label }}

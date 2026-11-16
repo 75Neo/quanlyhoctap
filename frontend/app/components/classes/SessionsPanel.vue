@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { NotebookTabs, Plus } from "@lucide/vue";
 import { computed } from "vue";
+
+import type { components } from "#shared/types/api";
+import { DAYS_OF_WEEK, SESSION_STATUS, type ClassSession } from "#shared/types/scheduling";
 import DataPanel from "@/components/DataPanel.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppTable from "@/components/ui/AppTable.vue";
@@ -13,10 +16,8 @@ import { useCrud } from "@/composables/useCrud";
 import { useFullList } from "@/composables/useFullList";
 import { api } from "@/utils/api";
 import { ensure, MAX_PAGE_SIZE, unwrap } from "@/utils/api-errors";
-import { formatDate, formatPeriods } from "@/utils/format";
 import { choices, type FormField, type FormValues } from "@/utils/form";
-import type { components } from "#shared/types/api";
-import { DAYS_OF_WEEK, SESSION_STATUS, type ClassSession } from "#shared/types/scheduling";
+import { formatDate, formatPeriods } from "@/utils/format";
 
 type Schemas = components["schemas"];
 
@@ -145,7 +146,7 @@ function remove(item: ClassSession) {
     </template>
     <p
       v-if="canWrite && (!schedules.items.value.length || !assignments.items.value.length)"
-      class="border-b border-line px-5 py-3 text-xs text-ink-mute sm:px-7"
+      class="border-line text-ink-mute border-b px-5 py-3 text-xs sm:px-7"
     >
       Cần có lịch học và giảng viên phụ trách trước khi thêm buổi học.
     </p>
@@ -159,7 +160,7 @@ function remove(item: ClassSession) {
       @retry="sessions.refetch()"
     >
       <template #item.session_date="{ item }"
-        ><span class="font-semibold whitespace-nowrap text-ink">{{
+        ><span class="text-ink font-semibold whitespace-nowrap">{{
           formatDate(item.session_date)
         }}</span></template
       >

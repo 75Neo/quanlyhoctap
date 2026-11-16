@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { DoorOpen, Plus, RefreshCw } from "@lucide/vue";
+
+import type { components } from "#shared/types/api";
+import { ROOM_STATUS, type Room } from "#shared/types/scheduling";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -14,8 +17,6 @@ import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
 import { choices, type FormField, type FormValues } from "@/utils/form";
-import type { components } from "#shared/types/api";
-import { ROOM_STATUS, type Room } from "#shared/types/scheduling";
 
 definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Phòng học" } });
 
@@ -124,7 +125,7 @@ function remove(item: Room) {
         @retry="list.refetch()"
       >
         <template #item.code="{ item }"
-          ><span class="font-bold text-ink">{{ item.code }}</span></template
+          ><span class="text-ink font-bold">{{ item.code }}</span></template
         >
         <template #item.building="{ item }">{{ item.building || "—" }}</template>
         <template #item.status="{ item }"

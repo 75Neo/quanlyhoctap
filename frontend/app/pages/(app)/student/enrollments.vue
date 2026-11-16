@@ -5,6 +5,13 @@ import { computed, ref } from "vue";
 import { VCard, VCardActions, VCardText, VCardTitle } from "vuetify/components/VCard";
 import { VDialog } from "vuetify/components/VDialog";
 import { VSpacer } from "vuetify/components/VGrid";
+
+import {
+  COURSE_RESULT,
+  ENROLLMENT_STATUS,
+  type Enrollment,
+  type EnrollmentStatus,
+} from "#shared/types/enrollment";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppAlert from "@/components/ui/AppAlert.vue";
@@ -19,14 +26,8 @@ import { usePagedList } from "@/composables/usePagedList";
 import { useReturnFocus } from "@/composables/useReturnFocus";
 import { api } from "@/utils/api";
 import { describeFailure, ensure, unwrap } from "@/utils/api-errors";
-import { formatDateTime, formatNumber, lecturerNames } from "@/utils/format";
 import { choices } from "@/utils/form";
-import {
-  COURSE_RESULT,
-  ENROLLMENT_STATUS,
-  type Enrollment,
-  type EnrollmentStatus,
-} from "#shared/types/enrollment";
+import { formatDateTime, formatNumber, lecturerNames } from "@/utils/format";
 
 definePage({ meta: { roles: ["STUDENT"], title: "Lớp đã đăng ký" } });
 
@@ -127,12 +128,12 @@ function showDetail(item: Enrollment) {
       <div
         v-for="stat in stats"
         :key="stat.label"
-        class="rounded-2xl border border-line bg-card p-4"
+        class="border-line bg-card rounded-2xl border p-4"
       >
-        <dt class="text-[11px] font-extrabold tracking-[0.12em] text-ink-mute uppercase">
+        <dt class="text-ink-mute text-[11px] font-extrabold tracking-[0.12em] uppercase">
           {{ stat.label }}
         </dt>
-        <dd class="mt-1 text-2xl font-extrabold text-ink">{{ stat.value ?? "—" }}</dd>
+        <dd class="text-ink mt-1 text-2xl font-extrabold">{{ stat.value ?? "—" }}</dd>
       </div>
     </dl>
 
@@ -182,8 +183,8 @@ function showDetail(item: Enrollment) {
       >
         <template #item.class_code="{ item }">
           <div class="py-3">
-            <p class="font-bold text-ink">{{ item.class_code ?? "—" }}</p>
-            <p class="text-xs text-ink-mute">{{ item.course_code }} · {{ item.course_name }}</p>
+            <p class="text-ink font-bold">{{ item.class_code ?? "—" }}</p>
+            <p class="text-ink-mute text-xs">{{ item.course_code }} · {{ item.course_name }}</p>
           </div>
         </template>
         <template #item.credits="{ item }">{{ item.credits ?? "—" }}</template>
@@ -221,32 +222,32 @@ function showDetail(item: Enrollment) {
     </DataPanel>
 
     <VDialog v-model="detailOpen" aria-label="Chi tiết đăng ký" max-width="520">
-      <VCard class="rounded-3xl bg-card p-2 sm:p-3" variant="flat">
-        <VCardTitle class="pt-5 text-xl font-extrabold tracking-[-0.03em] text-ink">
+      <VCard class="bg-card rounded-3xl p-2 sm:p-3" variant="flat">
+        <VCardTitle class="text-ink pt-5 text-xl font-extrabold tracking-[-0.03em]">
           {{ detail.data.value?.class_code ?? "Chi tiết đăng ký" }}
         </VCardTitle>
-        <VCardText class="text-sm text-ink-soft">
+        <VCardText class="text-ink-soft text-sm">
           <AppAlert v-if="detailFailure" type="error">{{ detailFailure }}</AppAlert>
           <dl v-else-if="detail.data.value" class="grid grid-cols-[9rem_1fr] gap-x-4 gap-y-2">
-            <dt class="font-bold text-ink">Học phần</dt>
+            <dt class="text-ink font-bold">Học phần</dt>
             <dd>{{ detail.data.value.course_code }} · {{ detail.data.value.course_name }}</dd>
-            <dt class="font-bold text-ink">Tín chỉ</dt>
+            <dt class="text-ink font-bold">Tín chỉ</dt>
             <dd>{{ detail.data.value.credits ?? "—" }}</dd>
-            <dt class="font-bold text-ink">Học kỳ</dt>
+            <dt class="text-ink font-bold">Học kỳ</dt>
             <dd>{{ semesters.label(detail.data.value.semester_id) }}</dd>
-            <dt class="font-bold text-ink">Giảng viên</dt>
+            <dt class="text-ink font-bold">Giảng viên</dt>
             <dd>
               {{ lecturerNames(detail.data.value.lecturers) }}
             </dd>
-            <dt class="font-bold text-ink">Đợt đăng ký</dt>
+            <dt class="text-ink font-bold">Đợt đăng ký</dt>
             <dd>{{ periods.label(detail.data.value.registration_period_id) }}</dd>
-            <dt class="font-bold text-ink">Đăng ký lúc</dt>
+            <dt class="text-ink font-bold">Đăng ký lúc</dt>
             <dd>{{ formatDateTime(detail.data.value.registered_at) }}</dd>
             <template v-if="detail.data.value.cancelled_at">
-              <dt class="font-bold text-ink">Huỷ lúc</dt>
+              <dt class="text-ink font-bold">Huỷ lúc</dt>
               <dd>{{ formatDateTime(detail.data.value.cancelled_at) }}</dd>
             </template>
-            <dt class="font-bold text-ink">Trạng thái</dt>
+            <dt class="text-ink font-bold">Trạng thái</dt>
             <dd><StatusChip :status="ENROLLMENT_STATUS[detail.data.value.status]" /></dd>
           </dl>
           <p v-else>Đang tải…</p>

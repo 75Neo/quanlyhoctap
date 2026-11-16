@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Pencil, Trash2 } from "@lucide/vue";
+
 import AppButton from "@/components/ui/AppButton.vue";
 
 withDefaults(

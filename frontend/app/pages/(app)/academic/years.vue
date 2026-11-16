@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { CalendarRange, Plus, RefreshCw } from "@lucide/vue";
 import { ref } from "vue";
+
+import {
+  ACADEMIC_YEAR_STATUS,
+  type AcademicYear,
+  type AcademicYearStatus,
+} from "#shared/types/academic";
+import type { components } from "#shared/types/api";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -15,14 +22,8 @@ import { usePagedList } from "@/composables/usePagedList";
 import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
-import { formatDate } from "@/utils/format";
 import { choices, type FormField, type FormValues } from "@/utils/form";
-import {
-  ACADEMIC_YEAR_STATUS,
-  type AcademicYear,
-  type AcademicYearStatus,
-} from "#shared/types/academic";
-import type { components } from "#shared/types/api";
+import { formatDate } from "@/utils/format";
 
 definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Năm học" } });
 
@@ -151,11 +152,11 @@ function remove(item: AcademicYear) {
         @retry="list.refetch()"
       >
         <template #item.code="{ item }">
-          <span class="font-bold text-ink">{{ item.code }}</span>
+          <span class="text-ink font-bold">{{ item.code }}</span>
         </template>
         <template #item.years="{ item }">{{ item.start_year }}–{{ item.end_year }}</template>
         <template #item.dates="{ item }">
-          <span class="whitespace-nowrap text-ink-soft">
+          <span class="text-ink-soft whitespace-nowrap">
             {{ formatDate(item.start_date) }} – {{ formatDate(item.end_date) }}
           </span>
         </template>

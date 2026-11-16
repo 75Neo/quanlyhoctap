@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { CalendarClock, LockKeyhole, Plus, RefreshCw, Unlock } from "@lucide/vue";
 import { computed } from "vue";
+
+import type { components } from "#shared/types/api";
+import { REGISTRATION_PERIOD_STATUS, type RegistrationPeriod } from "#shared/types/enrollment";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -15,10 +18,8 @@ import { usePagedList } from "@/composables/usePagedList";
 import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
-import { formatDateTime } from "@/utils/format";
 import type { FormField, FormValues } from "@/utils/form";
-import type { components } from "#shared/types/api";
-import { REGISTRATION_PERIOD_STATUS, type RegistrationPeriod } from "#shared/types/enrollment";
+import { formatDateTime } from "@/utils/format";
 
 definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Đợt đăng ký" } });
 
@@ -165,8 +166,8 @@ function remove(item: RegistrationPeriod) {
         @retry="list.refetch()"
       >
         <template #item.name="{ item }">
-          <p class="font-bold text-ink">{{ item.name }}</p>
-          <p class="text-xs text-ink-mute">{{ semesters.label(item.semester_id) }}</p>
+          <p class="text-ink font-bold">{{ item.name }}</p>
+          <p class="text-ink-mute text-xs">{{ semesters.label(item.semester_id) }}</p>
         </template>
         <template #item.window="{ item }">
           <span class="text-ink-soft"

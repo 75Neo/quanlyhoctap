@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+
 import openapiTS, { astToString } from "openapi-typescript";
 
 const backendDirectory = fileURLToPath(new URL("../../backend/", import.meta.url));

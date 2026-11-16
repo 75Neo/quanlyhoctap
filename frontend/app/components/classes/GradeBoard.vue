@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { VTextField } from "vuetify/components/VTextField";
 import { ClipboardCheck, FileUp, Lock, RefreshCw, Table2 } from "@lucide/vue";
 import { useQueryCache } from "@pinia/colada";
 import { computed, reactive, ref } from "vue";
 import { VTable } from "vuetify/components/VTable";
+import { VTextField } from "vuetify/components/VTextField";
+
+import { componentIssues, PASS_SCORE, type Grade } from "#shared/types/grading";
+import { GRADING_STATUS, type CourseClass } from "#shared/types/scheduling";
+import GradeImportDialog from "@/components/classes/GradeImportDialog.vue";
+import { useClassGrades, useGradeComponents } from "@/components/classes/useGradeComponents";
+import { useRoster } from "@/components/classes/useRoster";
 import DataPanel from "@/components/DataPanel.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import ErrorState from "@/components/ErrorState.vue";
@@ -11,16 +17,11 @@ import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import StatusChip from "@/components/ui/StatusChip.vue";
-import GradeImportDialog from "@/components/classes/GradeImportDialog.vue";
-import { useClassGrades, useGradeComponents } from "@/components/classes/useGradeComponents";
-import { useRoster } from "@/components/classes/useRoster";
 import { useConfirm } from "@/composables/useConfirm";
 import { useNoticeStore } from "@/stores/notice";
 import { api } from "@/utils/api";
 import { describeFailure, ensure } from "@/utils/api-errors";
 import { formatNumber } from "@/utils/format";
-import { componentIssues, PASS_SCORE, type Grade } from "#shared/types/grading";
-import { GRADING_STATUS, type CourseClass } from "#shared/types/scheduling";
 
 const MESSAGES = {
   403: "Bạn không phụ trách lớp này.",
@@ -235,10 +236,10 @@ const loading = computed(
       title="Chưa có dữ liệu điểm"
     />
     <div v-else class="overflow-x-auto">
-      <VTable class="bg-transparent text-[13px] text-ink" density="comfortable">
+      <VTable class="text-ink bg-transparent text-[13px]" density="comfortable">
         <thead>
           <tr
-            class="bg-canvas text-[10px] font-extrabold tracking-[0.12em] text-ink-mute uppercase"
+            class="bg-canvas text-ink-mute text-[10px] font-extrabold tracking-[0.12em] uppercase"
           >
             <th class="min-w-56 text-left">Sinh viên</th>
             <th
@@ -257,8 +258,8 @@ const loading = computed(
         <tbody>
           <tr v-for="student in students" :key="student.enrollment_id">
             <td>
-              <p class="font-bold text-ink">{{ student.full_name }}</p>
-              <p class="text-xs text-ink-mute">{{ student.student_code }}</p>
+              <p class="text-ink font-bold">{{ student.full_name }}</p>
+              <p class="text-ink-mute text-xs">{{ student.student_code }}</p>
             </td>
             <td v-for="component in components.items.value" :key="component.id" class="text-center">
               <VTextField
@@ -285,7 +286,7 @@ const loading = computed(
               }}</span>
               <p
                 v-if="errors[`${student.enrollment_id}:${component.id}`]"
-                class="mt-1 text-[11px] text-error"
+                class="text-error mt-1 text-[11px]"
               >
                 {{ errors[`${student.enrollment_id}:${component.id}`] }}
               </p>

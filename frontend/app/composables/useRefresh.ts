@@ -1,4 +1,5 @@
 import { useQueryCache } from "@pinia/colada";
+
 import { useNoticeStore } from "@/stores/notice";
 
 export function useRefresh(...prefixes: string[][]) {

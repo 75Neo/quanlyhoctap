@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import AppButton from "@/components/ui/AppButton.vue";
-import AppDataTable from "@/components/ui/AppDataTable.vue";
-import { VAvatar } from "vuetify/components/VAvatar";
-import { VSnackbar } from "vuetify/components/VSnackbar";
 import { Eye, Pencil, Plus, RefreshCw, RotateCcw, UserCog, UsersRound } from "@lucide/vue";
 import { useQuery, useQueryCache } from "@pinia/colada";
 import { computed, ref } from "vue";
+import { VAvatar } from "vuetify/components/VAvatar";
+import { VSnackbar } from "vuetify/components/VSnackbar";
+
+import { ROLE_LABELS } from "#shared/types/role";
+import { USER_STATUS_DOT, USER_STATUS_LABELS, type User } from "#shared/types/user";
 import AccountDetailDialog from "@/components/accounts/AccountDetailDialog.vue";
 import AccountFormDialog from "@/components/accounts/AccountFormDialog.vue";
 import ResetPasswordDialog from "@/components/accounts/ResetPasswordDialog.vue";
@@ -13,10 +14,10 @@ import DataPanel from "@/components/DataPanel.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import ErrorState from "@/components/ErrorState.vue";
 import PageHeader from "@/components/PageHeader.vue";
+import AppButton from "@/components/ui/AppButton.vue";
+import AppDataTable from "@/components/ui/AppDataTable.vue";
 import { api } from "@/utils/api";
 import { ApiError, assertOk, describeFailure } from "@/utils/api-errors";
-import { ROLE_LABELS } from "#shared/types/role";
-import { USER_STATUS_DOT, USER_STATUS_LABELS, type User } from "#shared/types/user";
 
 definePage({ meta: { roles: ["ADMIN"], title: "Tài khoản" } });
 
@@ -138,19 +139,19 @@ function onSaved(message: string) {
               <span class="text-xs font-extrabold">{{ initials(item.full_name) }}</span>
             </VAvatar>
             <div class="min-w-0">
-              <p class="truncate font-bold text-ink">{{ item.full_name }}</p>
-              <p class="truncate text-xs text-ink-mute">{{ item.email }}</p>
+              <p class="text-ink truncate font-bold">{{ item.full_name }}</p>
+              <p class="text-ink-mute truncate text-xs">{{ item.email }}</p>
             </div>
           </div>
         </template>
 
         <template #item.role="{ item }">
-          <span class="text-sm font-semibold text-ink-soft">{{ ROLE_LABELS[item.role] }}</span>
+          <span class="text-ink-soft text-sm font-semibold">{{ ROLE_LABELS[item.role] }}</span>
         </template>
 
         <template #item.status="{ item }">
           <span
-            class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink-soft"
+            class="border-line bg-card text-ink-soft inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold"
           >
             <span
               aria-hidden="true"
@@ -162,7 +163,7 @@ function onSaved(message: string) {
         </template>
 
         <template #item.created_at="{ item }">
-          <span class="whitespace-nowrap text-ink-soft">
+          <span class="text-ink-soft whitespace-nowrap">
             {{ dateFormat.format(new Date(item.created_at)) }}
           </span>
         </template>

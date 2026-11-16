@@ -28,7 +28,7 @@ const toneClass = computed(
 <template>
   <VBtn
     :class="[
-      'rounded-control font-bold tracking-tight normal-case motion-safe:transition-transform active:scale-[0.98]',
+      'rounded-control font-bold tracking-tight normal-case active:scale-[0.98] motion-safe:transition-transform',
       toneClass,
     ]"
     :elevation="0"

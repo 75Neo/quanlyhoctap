@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { VBreadcrumbs } from "vuetify/components/VBreadcrumbs";
 import { ChevronRight } from "@lucide/vue";
 import { computed } from "vue";
 import { useRoute } from "vue-router";
+import { VBreadcrumbs } from "vuetify/components/VBreadcrumbs";
+
 import { useSessionStore } from "@/stores/session";
 import { matchNavigation } from "@/utils/navigation";
 
@@ -35,8 +36,8 @@ const visible = computed(() => items.value.length > (props.inline ? 0 : 1));
     v-if="visible"
     :class="
       inline
-        ? 'min-w-0 flex-nowrap p-0 text-sm font-semibold text-ink-mute [&_.v-breadcrumbs-item--disabled]:font-extrabold [&_.v-breadcrumbs-item--disabled]:text-ink [&_.v-breadcrumbs-item--disabled]:opacity-100'
-        : 'mb-3 px-0 text-xs font-semibold text-ink-mute'
+        ? 'text-ink-mute [&_.v-breadcrumbs-item--disabled]:text-ink min-w-0 flex-nowrap p-0 text-sm font-semibold [&_.v-breadcrumbs-item--disabled]:font-extrabold [&_.v-breadcrumbs-item--disabled]:opacity-100'
+        : 'text-ink-mute mb-3 px-0 text-xs font-semibold'
     "
     :items="items"
   >

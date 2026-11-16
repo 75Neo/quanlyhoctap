@@ -1,6 +1,7 @@
 import { computed } from "vue";
-import { useSessionStore } from "@/stores/session";
+
 import type { Role } from "#shared/types/role";
+import { useSessionStore } from "@/stores/session";
 
 export function useRole() {
   const session = useSessionStore();

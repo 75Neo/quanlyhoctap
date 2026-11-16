@@ -3,7 +3,7 @@ import { VApp } from "vuetify/components/VApp";
 </script>
 
 <template>
-  <VApp class="bg-canvas font-sans text-ink">
+  <VApp class="bg-canvas text-ink font-sans">
     <RouterView />
   </VApp>
 </template>

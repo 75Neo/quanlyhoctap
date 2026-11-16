@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { VMain } from "vuetify/components/VMain";
-import { VSnackbar } from "vuetify/components/VSnackbar";
 import { syncRef } from "@vueuse/core";
 import { ref } from "vue";
 import { useDisplay } from "vuetify";
+import { VMain } from "vuetify/components/VMain";
+import { VSnackbar } from "vuetify/components/VSnackbar";
+
 import AppBar from "@/components/shell/AppBar.vue";
 import AppBreadcrumbs from "@/components/shell/AppBreadcrumbs.vue";
 import NavigationDrawer from "@/components/shell/NavigationDrawer.vue";
@@ -18,7 +19,7 @@ const notice = useNoticeStore();
 
 <template>
   <a
-    class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[3000] focus:rounded-lg focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg"
+    class="focus:bg-card focus:text-ink sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[3000] focus:rounded-lg focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg"
     href="#main-content"
   >
     Bỏ qua tới nội dung chính
@@ -29,7 +30,7 @@ const notice = useNoticeStore();
 
   <VMain
     id="main-content"
-    class="min-h-dvh bg-canvas bg-[radial-gradient(circle_at_100%_0%,var(--color-brand-50),transparent_36rem)] focus:outline-none"
+    class="bg-canvas min-h-dvh bg-[radial-gradient(circle_at_100%_0%,var(--color-brand-50),transparent_36rem)] focus:outline-none"
     tabindex="-1"
   >
     <div class="mx-auto w-full max-w-7xl px-4 pt-6 pb-20 sm:px-8 md:pt-8 lg:px-10">

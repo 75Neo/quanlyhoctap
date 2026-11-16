@@ -3,6 +3,9 @@ import { BookOpen, Plus, RefreshCw, Route } from "@lucide/vue";
 import { useQuery } from "@pinia/colada";
 import { computed } from "vue";
 import { useRoute } from "vue-router";
+
+import { CURRICULUM_STATUS, type CurriculumCourse } from "#shared/types/academic";
+import type { components } from "#shared/types/api";
 import DataPanel from "@/components/DataPanel.vue";
 import ErrorState from "@/components/ErrorState.vue";
 import PageHeader from "@/components/PageHeader.vue";
@@ -18,8 +21,6 @@ import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { describeFailure, ensure, unwrap } from "@/utils/api-errors";
 import type { FormField, FormValues } from "@/utils/form";
-import { CURRICULUM_STATUS, type CurriculumCourse } from "#shared/types/academic";
-import type { components } from "#shared/types/api";
 
 definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Chi tiết chương trình" } });
 
@@ -195,7 +196,7 @@ function remove(item: CurriculumCourse) {
           @retry="entries.refetch()"
         >
           <template #item.course_id="{ item }">
-            <span class="font-semibold text-ink">{{ courses.label(item.course_id) }}</span>
+            <span class="text-ink font-semibold">{{ courses.label(item.course_id) }}</span>
           </template>
           <template #item.credits="{ item }">{{
             courses.byId.value.get(item.course_id)?.credits ?? "—"

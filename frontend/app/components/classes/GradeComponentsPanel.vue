@@ -1,19 +1,7 @@
 <script setup lang="ts">
 import { Percent, Plus } from "@lucide/vue";
 import { computed } from "vue";
-import DataPanel from "@/components/DataPanel.vue";
-import AppAlert from "@/components/ui/AppAlert.vue";
-import AppButton from "@/components/ui/AppButton.vue";
-import AppTable from "@/components/ui/AppTable.vue";
-import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
-import EntityFormDialog from "@/components/ui/EntityFormDialog.vue";
-import RowActions from "@/components/ui/RowActions.vue";
-import { useGradeComponents } from "@/components/classes/useGradeComponents";
-import { useCrud } from "@/composables/useCrud";
-import { api } from "@/utils/api";
-import { ensure } from "@/utils/api-errors";
-import { formatNumber } from "@/utils/format";
-import type { FormField, FormValues } from "@/utils/form";
+
 import type { components } from "#shared/types/api";
 import {
   ATTENDANCE_COMPONENT,
@@ -21,6 +9,19 @@ import {
   EXAM_COMPONENT,
   type GradeComponent,
 } from "#shared/types/grading";
+import { useGradeComponents } from "@/components/classes/useGradeComponents";
+import DataPanel from "@/components/DataPanel.vue";
+import AppAlert from "@/components/ui/AppAlert.vue";
+import AppButton from "@/components/ui/AppButton.vue";
+import AppTable from "@/components/ui/AppTable.vue";
+import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
+import EntityFormDialog from "@/components/ui/EntityFormDialog.vue";
+import RowActions from "@/components/ui/RowActions.vue";
+import { useCrud } from "@/composables/useCrud";
+import { api } from "@/utils/api";
+import { ensure } from "@/utils/api-errors";
+import type { FormField, FormValues } from "@/utils/form";
+import { formatNumber } from "@/utils/format";
 
 type Schemas = components["schemas"];
 
@@ -126,7 +127,7 @@ function remove(item: GradeComponent) {
       @retry="list.refetch()"
     >
       <template #item.name="{ item }"
-        ><span class="font-semibold text-ink">{{ item.name }}</span></template
+        ><span class="text-ink font-semibold">{{ item.name }}</span></template
       >
       <template #item.weight="{ item }">{{ formatNumber(item.weight) }}%</template>
       <template #item.max_score="{ item }">{{ formatNumber(item.max_score) }}</template>

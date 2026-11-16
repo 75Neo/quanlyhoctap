@@ -1,9 +1,10 @@
 import { useQuery } from "@pinia/colada";
 import { computed } from "vue";
+
+import type { CourseClass } from "#shared/types/scheduling";
 import { useSessionStore } from "@/stores/session";
 import { api } from "@/utils/api";
 import { describeFailure, fetchAll, MAX_PAGE_SIZE, unwrap } from "@/utils/api-errors";
-import type { CourseClass } from "#shared/types/scheduling";
 
 export function useMyClasses() {
   const session = useSessionStore();

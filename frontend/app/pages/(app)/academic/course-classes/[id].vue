@@ -2,6 +2,7 @@
 import { CalendarDays, Pencil, Presentation, Table2, UsersRound } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
+
 import AssignmentsPanel from "@/components/classes/AssignmentsPanel.vue";
 import ClassHeader from "@/components/classes/ClassHeader.vue";
 import CourseClassDialog from "@/components/classes/CourseClassDialog.vue";

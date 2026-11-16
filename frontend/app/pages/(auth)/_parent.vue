@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { VCard } from "vuetify/components/VCard";
 import { BookOpenCheck, CalendarClock, ShieldCheck, Sparkles } from "@lucide/vue";
+import { VCard } from "vuetify/components/VCard";
+
 import AppLogo from "@/components/AppLogo.vue";
 
 definePage({ meta: { public: true } });
@@ -21,7 +22,7 @@ const highlights = [
 </script>
 
 <template>
-  <main class="grid min-h-dvh w-full bg-canvas lg:grid-cols-[1.05fr_1fr]">
+  <main class="bg-canvas grid min-h-dvh w-full lg:grid-cols-[1.05fr_1fr]">
     <section
       aria-label="Giới thiệu hệ thống"
       class="relative isolate hidden flex-col overflow-hidden bg-[radial-gradient(ellipse_at_100%_0%,#3e796c_0,transparent_55%),linear-gradient(145deg,var(--color-brand-900),var(--color-brand-800)_60%,#23483e)] p-12 text-white lg:flex xl:p-16"
@@ -35,7 +36,7 @@ const highlights = [
 
       <div class="my-auto max-w-xl py-16">
         <span
-          class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[11px] font-bold tracking-[0.16em] text-brand-100 uppercase"
+          class="text-brand-100 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[11px] font-bold tracking-[0.16em] uppercase"
         >
           <Sparkles :size="14" /> Không gian học tập số
         </span>
@@ -75,7 +76,7 @@ const highlights = [
       <div class="w-full max-w-md">
         <div class="mb-8 flex justify-center lg:hidden"><AppLogo /></div>
         <VCard
-          class="w-full rounded-3xl border border-line bg-card p-6 shadow-[0_30px_80px_-50px_rgb(31_96_91/0.45)] sm:p-9"
+          class="border-line bg-card w-full rounded-3xl border p-6 shadow-[0_30px_80px_-50px_rgb(31_96_91/0.45)] sm:p-9"
           variant="flat"
         >
           <RouterView v-slot="{ Component, route }">
@@ -88,7 +89,7 @@ const highlights = [
             </Transition>
           </RouterView>
         </VCard>
-        <p class="mt-7 flex items-center justify-center gap-2 text-xs text-ink-mute">
+        <p class="text-ink-mute mt-7 flex items-center justify-center gap-2 text-xs">
           <ShieldCheck :size="15" /> Kết nối an toàn và bảo mật
         </p>
       </div>

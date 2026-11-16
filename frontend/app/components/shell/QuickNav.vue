@@ -5,6 +5,7 @@ import { computed, ref, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
 import { VAutocomplete } from "vuetify/components/VAutocomplete";
 import { VListItem } from "vuetify/components/VList";
+
 import { useSessionStore } from "@/stores/session";
 import { navigationFor } from "@/utils/navigation";
 
@@ -52,7 +53,7 @@ onKeyStroke(
     v-model:search="search"
     aria-label="Tìm nhanh chức năng"
     auto-select-first
-    class="[&_.v-field]:rounded-full [&_.v-field]:bg-canvas"
+    class="[&_.v-field]:bg-canvas [&_.v-field]:rounded-full"
     color="primary"
     :custom-filter="filter"
     density="compact"
@@ -70,7 +71,7 @@ onKeyStroke(
   >
     <template #append-inner>
       <kbd
-        class="hidden rounded-md whitespace-nowrap border border-line bg-card px-1.5 py-0.5 font-sans text-[10px] font-bold text-ink-mute lg:inline"
+        class="border-line bg-card text-ink-mute hidden rounded-md border px-1.5 py-0.5 font-sans text-[10px] font-bold whitespace-nowrap lg:inline"
       >
         Ctrl K
       </kbd>
@@ -81,7 +82,7 @@ onKeyStroke(
           <component
             :is="item.icon"
             aria-hidden="true"
-            class="mr-3 text-brand-500"
+            class="text-brand-500 mr-3"
             :size="18"
             :stroke-width="1.8"
           />

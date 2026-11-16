@@ -3,6 +3,8 @@ import { Circle, CircleDot } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import { VRadio } from "vuetify/components/VRadio";
 import { VRadioGroup } from "vuetify/components/VRadioGroup";
+
+import { NOTIFICATION_TYPE_LABELS, type Notification } from "#shared/types/notification";
 import AppSelect from "@/components/ui/AppSelect.vue";
 import FormDialog from "@/components/ui/FormDialog.vue";
 import { useAction } from "@/composables/useAction";
@@ -10,7 +12,6 @@ import { useLecturers, useStudents, useUsers } from "@/composables/useCatalog";
 import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure } from "@/utils/api-errors";
-import { NOTIFICATION_TYPE_LABELS, type Notification } from "#shared/types/notification";
 
 const MESSAGES = {
   403: "Bạn không được gửi loại thông báo này.",
@@ -124,7 +125,7 @@ watch(open, (value) => {
         searchable
       />
     </template>
-    <p v-else class="text-sm text-ink-soft">
+    <p v-else class="text-ink-soft text-sm">
       Sau khi gửi, thông báo không thể chỉnh sửa; bạn vẫn có thể thu hồi.
     </p>
   </FormDialog>

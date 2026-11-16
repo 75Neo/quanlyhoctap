@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { CalendarDays, ChevronLeft, ChevronRight } from "@lucide/vue";
 import { computed } from "vue";
+
+import { EXAM_TYPE_LABELS, type CalendarEvent, type ExamType } from "#shared/types/scheduling";
 import EmptyState from "@/components/EmptyState.vue";
 import ErrorState from "@/components/ErrorState.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import { useLessonPeriods, useRooms } from "@/composables/useCatalog";
 import type { useWeek } from "@/composables/useWeek";
 import { formatDate, formatPeriods, isoDate } from "@/utils/format";
-import { EXAM_TYPE_LABELS, type CalendarEvent, type ExamType } from "#shared/types/scheduling";
 
 const props = withDefaults(
   defineProps<{
@@ -62,9 +63,9 @@ function badge(event: CalendarEvent) {
 <template>
   <div>
     <div
-      class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-7"
+      class="border-line flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3 sm:px-7"
     >
-      <p class="text-sm font-bold text-ink">
+      <p class="text-ink text-sm font-bold">
         Tuần {{ formatDate(week.from.value) }} – {{ formatDate(week.to.value) }}
       </p>
       <div class="flex items-center gap-1">
@@ -95,11 +96,11 @@ function badge(event: CalendarEvent) {
       :icon="CalendarDays"
       :title="emptyTitle"
     />
-    <ol v-else class="grid gap-px bg-line md:grid-cols-7" aria-label="Lịch theo tuần">
+    <ol v-else class="bg-line grid gap-px md:grid-cols-7" aria-label="Lịch theo tuần">
       <li
         v-for="group in groups"
         :key="group.date"
-        class="min-h-36 bg-card p-3"
+        class="bg-card min-h-36 p-3"
         :class="group.date === today ? 'bg-brand-50/60' : ''"
       >
         <p
@@ -108,12 +109,12 @@ function badge(event: CalendarEvent) {
         >
           {{ group.label }}
         </p>
-        <p class="mb-2 text-xs text-ink-soft">{{ formatDate(group.date) }}</p>
+        <p class="text-ink-soft mb-2 text-xs">{{ formatDate(group.date) }}</p>
         <ul class="flex flex-col gap-2">
           <li v-for="event in group.events" :key="`${event.kind}-${event.id}-${event.date}`">
             <component
               :is="link?.(event) ? 'RouterLink' : 'div'"
-              class="block rounded-xl border border-line bg-card p-2.5 text-xs text-ink no-underline transition-shadow hover:shadow-[0_8px_24px_-16px_rgb(31_96_91/0.5)]"
+              class="border-line bg-card text-ink block rounded-xl border p-2.5 text-xs no-underline transition-shadow hover:shadow-[0_8px_24px_-16px_rgb(31_96_91/0.5)]"
               :class="event.status === 'CANCELLED' ? 'opacity-60' : ''"
               :to="link?.(event)"
             >
@@ -124,7 +125,7 @@ function badge(event: CalendarEvent) {
                 {{ badge(event).label }}
               </span>
               <p
-                class="mt-1.5 font-extrabold text-ink"
+                class="text-ink mt-1.5 font-extrabold"
                 :class="event.status === 'CANCELLED' ? 'line-through' : ''"
               >
                 {{ event.class_code }}
@@ -134,7 +135,7 @@ function badge(event: CalendarEvent) {
                 <span v-if="time(event)">· {{ time(event) }}</span>
               </p>
               <p class="text-ink-soft">Phòng {{ rooms.label(event.room_id) }}</p>
-              <p v-if="event.topic" class="mt-1 line-clamp-2 text-ink-mute">{{ event.topic }}</p>
+              <p v-if="event.topic" class="text-ink-mute mt-1 line-clamp-2">{{ event.topic }}</p>
             </component>
           </li>
         </ul>

@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { ArrowLeftRight, Download, UserPlus, UsersRound, UserX } from "@lucide/vue";
 import { computed, ref } from "vue";
+
+import { ENROLLMENT_STATUS, type EnrollmentStatus } from "#shared/types/enrollment";
+import type { RosterStudent } from "#shared/types/scheduling";
+import { ROSTER_MESSAGES, useRoster } from "@/components/classes/useRoster";
 import DataPanel from "@/components/DataPanel.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppTable from "@/components/ui/AppTable.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EntityFormDialog from "@/components/ui/EntityFormDialog.vue";
 import StatusChip from "@/components/ui/StatusChip.vue";
-import { ROSTER_MESSAGES, useRoster } from "@/components/classes/useRoster";
 import { useAction } from "@/composables/useAction";
 import { useRegistrationPeriods, useStudents } from "@/composables/useCatalog";
 import { useCrud } from "@/composables/useCrud";
@@ -16,8 +19,6 @@ import { api } from "@/utils/api";
 import { ensure } from "@/utils/api-errors";
 import { downloadBlob } from "@/utils/download";
 import type { FormField, FormValues } from "@/utils/form";
-import { ENROLLMENT_STATUS, type EnrollmentStatus } from "#shared/types/enrollment";
-import type { RosterStudent } from "#shared/types/scheduling";
 
 const MESSAGES = {
   404: "Không tìm thấy sinh viên, lớp hoặc đợt đăng ký.",
@@ -184,7 +185,7 @@ async function exportCsv() {
       @retry="roster.refetch()"
     >
       <template #item.student_code="{ item }"
-        ><span class="font-bold text-ink">{{ item.student_code }}</span></template
+        ><span class="text-ink font-bold">{{ item.student_code }}</span></template
       >
       <template #item.status="{ item }">
         <StatusChip :status="ENROLLMENT_STATUS[item.status as EnrollmentStatus]" />

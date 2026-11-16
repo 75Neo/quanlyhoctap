@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import AppAlert from "@/components/ui/AppAlert.vue";
-import AppButton from "@/components/ui/AppButton.vue";
-import { VForm } from "vuetify/components/VForm";
 import { ArrowLeft, KeyRound } from "@lucide/vue";
 import { ref } from "vue";
 import { useRoute } from "vue-router";
+import { VForm } from "vuetify/components/VForm";
+
 import AppEyebrow from "@/components/AppEyebrow.vue";
 import PasswordField from "@/components/PasswordField.vue";
+import AppAlert from "@/components/ui/AppAlert.vue";
+import AppButton from "@/components/ui/AppButton.vue";
 import { useAction } from "@/composables/useAction";
 import { useSessionStore } from "@/stores/session";
 import { api } from "@/utils/api";
@@ -47,8 +48,8 @@ async function onSubmit() {
 <template>
   <div>
     <AppEyebrow>Bảo mật tài khoản</AppEyebrow>
-    <h1 class="mt-3 text-3xl font-extrabold tracking-[-0.05em] text-ink">Đặt lại mật khẩu</h1>
-    <p class="mt-2 text-sm leading-7 text-ink-soft">
+    <h1 class="text-ink mt-3 text-3xl font-extrabold tracking-[-0.05em]">Đặt lại mật khẩu</h1>
+    <p class="text-ink-soft mt-2 text-sm leading-7">
       Liên kết chỉ sử dụng được một lần và có hiệu lực trong 2 giờ.
     </p>
 
@@ -94,7 +95,7 @@ async function onSubmit() {
     </VForm>
 
     <RouterLink
-      class="mt-7 flex items-center justify-center gap-1 rounded text-sm font-semibold text-brand hover:underline"
+      class="text-brand mt-7 flex items-center justify-center gap-1 rounded text-sm font-semibold hover:underline"
       to="/login"
     >
       <ArrowLeft aria-hidden="true" class="size-4" /> Về trang đăng nhập

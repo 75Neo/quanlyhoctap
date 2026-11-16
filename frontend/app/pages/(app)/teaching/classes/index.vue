@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ArrowUpRight, BookCopy, RefreshCw } from "@lucide/vue";
 import { computed, ref } from "vue";
+
+import { COURSE_CLASS_STATUS, GRADING_STATUS } from "#shared/types/scheduling";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -9,7 +11,6 @@ import AppTable from "@/components/ui/AppTable.vue";
 import StatusChip from "@/components/ui/StatusChip.vue";
 import { useCourses, useSemesters } from "@/composables/useCatalog";
 import { useMyClasses } from "@/composables/useMyClasses";
-import { COURSE_CLASS_STATUS, GRADING_STATUS } from "#shared/types/scheduling";
 
 definePage({ meta: { roles: ["LECTURER"], title: "Lớp của tôi" } });
 
@@ -75,11 +76,11 @@ const headers = [
       >
         <template #item.class_code="{ item }">
           <RouterLink
-            class="block py-3 text-ink no-underline hover:underline"
+            class="text-ink block py-3 no-underline hover:underline"
             :to="`/teaching/classes/${item.id}`"
           >
-            <p class="font-bold text-ink">{{ item.class_code }}</p>
-            <p class="text-xs text-ink-mute">{{ courses.label(item.course_id) }}</p>
+            <p class="text-ink font-bold">{{ item.class_code }}</p>
+            <p class="text-ink-mute text-xs">{{ courses.label(item.course_id) }}</p>
           </RouterLink>
         </template>
         <template #item.semester_id="{ item }">{{ semesters.label(item.semester_id) }}</template>

@@ -3,6 +3,7 @@ import { CircleCheck, CircleDashed, RefreshCw, Route } from "@lucide/vue";
 import { useQuery } from "@pinia/colada";
 import { computed } from "vue";
 import { VProgressLinear } from "vuetify/components/VProgressLinear";
+
 import DataPanel from "@/components/DataPanel.vue";
 import ErrorState from "@/components/ErrorState.vue";
 import PageHeader from "@/components/PageHeader.vue";
@@ -74,11 +75,11 @@ const headers = [
 
     <ErrorState v-if="failure" :title="failure" @retry="query.refetch()" />
     <template v-else-if="progress">
-      <section class="mb-6 rounded-3xl border border-line bg-card p-5 sm:p-7">
-        <p class="text-[11px] font-extrabold tracking-[0.12em] text-ink-mute uppercase">
+      <section class="border-line bg-card mb-6 rounded-3xl border p-5 sm:p-7">
+        <p class="text-ink-mute text-[11px] font-extrabold tracking-[0.12em] uppercase">
           Chương trình
         </p>
-        <p class="mt-1 text-xl font-extrabold text-ink">{{ progress.name }}</p>
+        <p class="text-ink mt-1 text-xl font-extrabold">{{ progress.name }}</p>
         <div class="mt-5 flex items-center gap-4">
           <VProgressLinear
             :aria-label="`Hoàn thành ${formatNumber(progress.completion_percentage)}%`"
@@ -89,16 +90,16 @@ const headers = [
             :model-value="progress.completion_percentage"
             rounded
           />
-          <span class="text-lg font-extrabold text-brand-800"
+          <span class="text-brand-800 text-lg font-extrabold"
             >{{ formatNumber(progress.completion_percentage) }}%</span
           >
         </div>
         <dl class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div v-for="stat in stats" :key="stat.label">
-            <dt class="text-[11px] font-extrabold tracking-[0.12em] text-ink-mute uppercase">
+            <dt class="text-ink-mute text-[11px] font-extrabold tracking-[0.12em] uppercase">
               {{ stat.label }}
             </dt>
-            <dd class="mt-1 text-xl font-extrabold text-ink">{{ stat.value }}</dd>
+            <dd class="text-ink mt-1 text-xl font-extrabold">{{ stat.value }}</dd>
           </div>
         </dl>
       </section>
@@ -120,7 +121,7 @@ const headers = [
             >HK {{ item.recommended_semester }}</template
           >
           <template #item.course_name="{ item }">
-            <span class="font-semibold text-ink"
+            <span class="text-ink font-semibold"
               >{{ item.course_code }} · {{ item.course_name }}</span
             >
           </template>
@@ -131,11 +132,11 @@ const headers = [
           <template #item.completed="{ item }">
             <span
               v-if="item.completed"
-              class="inline-flex items-center gap-1 font-bold text-success"
+              class="text-success inline-flex items-center gap-1 font-bold"
             >
               <CircleCheck aria-hidden="true" :size="15" /> Đã đạt
             </span>
-            <span v-else class="inline-flex items-center gap-1 text-ink-mute">
+            <span v-else class="text-ink-mute inline-flex items-center gap-1">
               <CircleDashed aria-hidden="true" :size="15" /> Chưa đạt
             </span>
           </template>

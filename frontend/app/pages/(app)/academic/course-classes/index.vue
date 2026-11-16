@@ -2,6 +2,13 @@
 import { ArrowUpRight, Plus, RefreshCw, School, Search } from "@lucide/vue";
 import { refDebounced } from "@vueuse/core";
 import { ref } from "vue";
+
+import {
+  COURSE_CLASS_STATUS,
+  GRADING_STATUS,
+  type CourseClass,
+  type CourseClassStatus,
+} from "#shared/types/scheduling";
 import CourseClassDialog from "@/components/classes/CourseClassDialog.vue";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
@@ -19,12 +26,6 @@ import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
 import { choices } from "@/utils/form";
-import {
-  COURSE_CLASS_STATUS,
-  GRADING_STATUS,
-  type CourseClass,
-  type CourseClassStatus,
-} from "#shared/types/scheduling";
 
 definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Lớp học phần" } });
 
@@ -102,7 +103,7 @@ function remove(item: CourseClass) {
         </AppButton>
       </template>
 
-      <div class="grid gap-3 border-b border-line px-5 py-4 sm:grid-cols-2 sm:px-7 lg:grid-cols-4">
+      <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7 lg:grid-cols-4">
         <AppTextField
           v-model="search"
           clearable
@@ -148,11 +149,11 @@ function remove(item: CourseClass) {
       >
         <template #item.class_code="{ item }">
           <RouterLink
-            class="block py-3 text-ink no-underline hover:underline"
+            class="text-ink block py-3 no-underline hover:underline"
             :to="`/academic/course-classes/${item.id}`"
           >
-            <p class="font-bold text-ink">{{ item.class_code }}</p>
-            <p class="text-xs text-ink-mute">{{ courses.label(item.course_id) }}</p>
+            <p class="text-ink font-bold">{{ item.class_code }}</p>
+            <p class="text-ink-mute text-xs">{{ courses.label(item.course_id) }}</p>
           </RouterLink>
         </template>
         <template #item.semester_id="{ item }">{{ semesters.label(item.semester_id) }}</template>

@@ -2,6 +2,7 @@
 import { CalendarDays, RefreshCw } from "@lucide/vue";
 import { useQuery } from "@pinia/colada";
 import { computed } from "vue";
+
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
