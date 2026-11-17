@@ -22,7 +22,9 @@ import { api } from "@/utils/api";
 import { describeFailure, ensure, unwrap } from "@/utils/api-errors";
 import type { FormField, FormValues } from "@/utils/form";
 
-definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Chi tiết chương trình" } });
+definePage({
+  meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN", "LECTURER"], title: "Chi tiết chương trình" },
+});
 
 type Schemas = components["schemas"];
 

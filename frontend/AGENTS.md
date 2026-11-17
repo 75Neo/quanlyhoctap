@@ -14,7 +14,7 @@
   - Everyone: sign-in, forgot/reset/change password, role-specific dashboard (`components/dashboard/`), `/notifications` inbox (opening an item goes to the `/notifications/[id]` page, which marks it read; senders reach the same page from `/notifications/sent`) with the unread bell in the app bar. `/` redirects to `/dashboard` from `pages/(app)/index.vue` (the `(app)` layout record also sits at `/`, so a top-level `pages/index.vue` is shadowed). The app bar shows the breadcrumb trail (`AppBreadcrumbs inline`), the Ctrl+K quick search over the role's navigation (`shell/QuickNav.vue`), the date, the bell and the user menu.
   - ADMIN: `/admin/accounts` (with account detail), `/admin/password-recovery`, `/people/students` and `/people/lecturers` (write), `/notifications/sent`, and read-only access to the `/academic/*` pages.
   - ACADEMIC_AFFAIRS: `/academic/*` (years, semesters, courses with prerequisites, curriculums and their courses, rooms, lesson periods, course classes and the class detail tabs, registration periods, enrollments), read-only `/people/*`, `/notifications/sent`.
-  - LECTURER: `/teaching/schedule`, `/teaching/classes` and the class page (roster and CSV export, attendance, grade board with Excel import and finalization), `/notifications/sent` for class notifications.
+  - LECTURER: `/teaching/schedule`, `/teaching/classes` and the class page (roster and CSV export, attendance, grade board with Excel import and finalization), read-only `/academic/curriculums` and its detail page, `/notifications/sent` for class notifications.
   - STUDENT: `/student/registration`, `/student/enrollments`, `/student/schedule`, `/student/results`, `/student/progress`.
 
 ## Routing and data

@@ -92,6 +92,7 @@ const NAVIGATION: Record<Role, NavGroup[]> = {
       items: [
         { title: "Lịch giảng dạy", to: "/teaching/schedule", icon: CalendarDays },
         { title: "Lớp của tôi", to: "/teaching/classes", icon: BookCopy },
+        { title: "Chương trình đào tạo", to: "/academic/curriculums", icon: Route },
         sent,
       ],
     },

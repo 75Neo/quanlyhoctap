@@ -20,7 +20,9 @@ import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
 import { choices, type FormField, type FormValues } from "@/utils/form";
 
-definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Chương trình đào tạo" } });
+definePage({
+  meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN", "LECTURER"], title: "Chương trình đào tạo" },
+});
 
 type Schemas = components["schemas"];
 

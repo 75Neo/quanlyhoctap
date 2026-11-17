@@ -19,6 +19,7 @@ from app.modules.course_class.api import (
     CourseClassStatus,
     GradingStatus,
     SqlModelAttendance,
+    SqlModelClassSchedule,
     SqlModelCourseClass,
     SqlModelCourseClassRepository,
 )
@@ -130,6 +131,8 @@ def validate_enrollment(session: Session, values: Mapping[str, Any]) -> str | No
     ).first()
     if overlapping_course is not None:
         return "student is already enrolled in this course for the semester"
+    if _has_schedule_clash(session, student_id, course_class_id, values.get("id")):
+        return "course class schedule clashes with another registered class"
 
     # Completed, passing enrollments in earlier or current semesters satisfy
     # course prerequisites. A student may retake a prerequisite to improve it.
@@ -160,6 +163,44 @@ def validate_enrollment(session: Session, values: Mapping[str, Any]) -> str | No
         ):
             return "student has not met the minimum grade for a course prerequisite"
     return None
+
+
+def _has_schedule_clash(
+    session: Session, student_id: str, course_class_id: str, enrollment_id: Any
+) -> bool:
+    """Whether a weekly slot of the class overlaps one of the student's classes."""
+    target = session.exec(
+        select(SqlModelClassSchedule).where(
+            col(SqlModelClassSchedule.course_class_id) == UUID(course_class_id)
+        )
+    ).all()
+    if not target:
+        return False
+    query = (
+        select(SqlModelClassSchedule)
+        .join(
+            SqlModelEnrollment,
+            col(SqlModelEnrollment.course_class_id)
+            == col(SqlModelClassSchedule.course_class_id),
+        )
+        .where(
+            col(SqlModelEnrollment.student_id) == UUID(student_id),
+            col(SqlModelEnrollment.status) == EnrollmentStatus.REGISTERED,
+            col(SqlModelEnrollment.course_class_id) != UUID(course_class_id),
+        )
+    )
+    if enrollment_id is not None:
+        query = query.where(col(SqlModelEnrollment.id) != UUID(str(enrollment_id)))
+    registered = session.exec(query).all()
+    return any(
+        slot.day_of_week == other.day_of_week
+        and slot.start_period_no <= other.end_period_no
+        and other.start_period_no <= slot.end_period_no
+        and slot.start_date <= other.end_date
+        and other.start_date <= slot.end_date
+        for slot in target
+        for other in registered
+    )
 
 
 def can_cancel_enrollment(

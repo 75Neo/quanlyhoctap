@@ -36,11 +36,8 @@ def authorize_sender(
         )
     elif type is NotificationType.ACADEMIC and role is not Role.ACADEMIC_AFFAIRS:
         return Failure(NotificationForbidden("Academic affairs role required"))
-    elif type is NotificationType.GENERAL and role not in (
-        Role.ADMIN,
-        Role.ACADEMIC_AFFAIRS,
-    ):
-        return Failure(NotificationForbidden("Admin or academic affairs role required"))
+    elif type is NotificationType.GENERAL and role is not Role.ADMIN:
+        return Failure(NotificationForbidden("Admin role required"))
     return Success(None)
 
 

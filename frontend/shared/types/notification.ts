@@ -23,6 +23,6 @@ export const NOTIFICATION_STATUS: StatusMap<NotificationStatus> = {
 
 export const SENDABLE_TYPES: Partial<Record<Role, NotificationType[]>> = {
   ADMIN: ["GENERAL"],
-  ACADEMIC_AFFAIRS: ["ACADEMIC", "GENERAL"],
+  ACADEMIC_AFFAIRS: ["ACADEMIC"],
   LECTURER: ["CLASS"],
 };

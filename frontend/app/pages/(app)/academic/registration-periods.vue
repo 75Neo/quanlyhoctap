@@ -94,7 +94,7 @@ function toggle(item: RegistrationPeriod) {
     title: opening ? "Mở đợt đăng ký" : "Đóng đợt đăng ký",
     message: opening
       ? `Mở ${item.name}? Sinh viên có thể đăng ký lớp học phần của ${semesters.label(item.semester_id)} ngay.`
-      : `Đóng ${item.name}? Sinh viên sẽ không đăng ký hoặc huỷ đăng ký được nữa.`,
+      : `Đóng ${item.name}? Sinh viên sẽ không đăng ký thêm được; việc huỷ đăng ký vẫn theo hạn huỷ của đợt.`,
     confirmLabel: opening ? "Mở đợt" : "Đóng đợt",
     action: async () => {
       const path = { params: { path: { id: item.id } } };

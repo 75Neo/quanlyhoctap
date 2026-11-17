@@ -175,9 +175,7 @@ class SqlModelNotificationRepository:
             .join(SqlModelNotificationRecipient)
             .where(
                 SqlModelNotificationRecipient.user_id == UUID(user_id),
-                col(SqlModelNotification.status).in_(
-                    [NotificationStatus.PUBLISHED, NotificationStatus.ARCHIVED]
-                ),
+                SqlModelNotification.status == NotificationStatus.PUBLISHED,
             )
         )
         if unread_only:
@@ -206,9 +204,7 @@ class SqlModelNotificationRepository:
             .where(
                 SqlModelNotificationRecipient.notification_id == UUID(id),
                 SqlModelNotificationRecipient.user_id == UUID(user_id),
-                col(SqlModelNotification.status).in_(
-                    [NotificationStatus.PUBLISHED, NotificationStatus.ARCHIVED]
-                ),
+                SqlModelNotification.status == NotificationStatus.PUBLISHED,
             )
             .with_for_update(of=SqlModelNotificationRecipient)
         ).first()
@@ -229,9 +225,7 @@ class SqlModelNotificationRepository:
             .where(
                 SqlModelNotification.id == UUID(id),
                 SqlModelNotificationRecipient.user_id == UUID(user_id),
-                col(SqlModelNotification.status).in_(
-                    [NotificationStatus.PUBLISHED, NotificationStatus.ARCHIVED]
-                ),
+                SqlModelNotification.status == NotificationStatus.PUBLISHED,
             )
         ).first()
         if result is None:
@@ -247,8 +241,6 @@ class SqlModelNotificationRepository:
             .where(
                 SqlModelNotificationRecipient.user_id == UUID(user_id),
                 col(SqlModelNotificationRecipient.read_at).is_(None),
-                col(SqlModelNotification.status).in_(
-                    [NotificationStatus.PUBLISHED, NotificationStatus.ARCHIVED]
-                ),
+                SqlModelNotification.status == NotificationStatus.PUBLISHED,
             )
         ).one()

@@ -167,7 +167,7 @@ const affairsTools = [
   },
   {
     title: "Thông báo học vụ",
-    description: "Gửi thông báo học vụ hoặc thông báo chung.",
+    description: "Gửi thông báo học vụ cho người dùng.",
     to: "/notifications/sent",
     icon: Megaphone,
     label: "Truyền thông",
