@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { DoorOpen, Plus, RefreshCw } from "@lucide/vue";
+import { DoorOpen, Plus, RefreshCw, Search } from "@lucide/vue";
+import { refDebounced } from "@vueuse/core";
+import { computed, ref } from "vue";
 
 import type { components } from "#shared/types/api";
-import { ROOM_STATUS, type Room } from "#shared/types/scheduling";
+import { ROOM_STATUS, type Room, type RoomStatus } from "#shared/types/scheduling";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppDataTable from "@/components/ui/AppDataTable.vue";
+import AppSelect from "@/components/ui/AppSelect.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EntityFormDialog from "@/components/ui/EntityFormDialog.vue";
 import RowActions from "@/components/ui/RowActions.vue";
@@ -28,8 +32,16 @@ const MESSAGES = {
 };
 
 const { isAffairs } = useRole();
+const search = ref<string | null>("");
+const term = refDebounced(search, 350);
+const keyword = computed(() => term.value?.trim() || undefined);
+const status = ref<RoomStatus | null>(null);
 const list = usePagedList({
   key: ["rooms"],
+  filters: () => ({
+    search: keyword.value,
+    status: status.value ?? undefined,
+  }),
   load: (query) => unwrap(api.GET("/rooms", { params: { query } })),
 });
 
@@ -112,11 +124,28 @@ function remove(item: Room) {
           Làm mới
         </AppButton>
       </template>
+      <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7">
+        <AppTextField
+          v-model="search"
+          clearable
+          hide-details
+          label="Tìm mã phòng hoặc toà nhà"
+          :maxlength="100"
+          :prepend-inner-icon="Search"
+        />
+        <AppSelect
+          v-model="status"
+          clearable
+          hide-details
+          :items="choices(ROOM_STATUS)"
+          label="Trạng thái"
+        />
+      </div>
       <AppDataTable
         v-model:limit="list.limit.value"
         v-model:page="list.page.value"
         :empty-icon="DoorOpen"
-        empty-title="Chưa có phòng học nào"
+        :empty-title="keyword || status ? 'Không có phòng học phù hợp' : 'Chưa có phòng học nào'"
         :failure="list.failure.value"
         :headers="headers"
         :items="list.items.value"

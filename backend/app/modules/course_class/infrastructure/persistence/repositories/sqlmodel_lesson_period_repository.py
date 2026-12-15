@@ -1,4 +1,6 @@
+from sqlalchemy import String, cast, or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.sql.elements import ColumnElement
 from sqlmodel import Session, col, func, select
 
 from app.modules.course_class.domain.entities.lesson_period import LessonPeriod
@@ -22,8 +24,27 @@ class SqlModelLessonPeriodRepository(LessonPeriodRepository):
         row = self.session.get(SqlModelLessonPeriod, int(period_no))
         return SqlModelLessonPeriodMapper.to_domain(row) if row is not None else None
 
-    def list_page(self, page: int, limit: int) -> list[LessonPeriod]:
-        statement = select(SqlModelLessonPeriod)
+    @staticmethod
+    def _filters(search: str | None) -> list[ColumnElement[bool]]:
+        if not (search := (search or "").strip()):
+            return []
+
+        start_time = func.substr(
+            cast(col(SqlModelLessonPeriod.start_time), String), 1, 5
+        )
+        end_time = func.substr(cast(col(SqlModelLessonPeriod.end_time), String), 1, 5)
+        return [
+            or_(
+                col(SqlModelLessonPeriod.name).icontains(search, autoescape=True),
+                start_time.icontains(search, autoescape=True),
+                end_time.icontains(search, autoescape=True),
+            )
+        ]
+
+    def list_page(
+        self, page: int, limit: int, *, search: str | None = None
+    ) -> list[LessonPeriod]:
+        statement = select(SqlModelLessonPeriod).where(*self._filters(search))
         statement = statement.order_by(col(SqlModelLessonPeriod.period_no))
         statement = statement.offset((page - 1) * limit).limit(limit)
         return [
@@ -31,9 +52,11 @@ class SqlModelLessonPeriodRepository(LessonPeriodRepository):
             for row in self.session.exec(statement)
         ]
 
-    def count(self) -> int:
+    def count(self, *, search: str | None = None) -> int:
         return self.session.exec(
-            select(func.count()).select_from(SqlModelLessonPeriod)
+            select(func.count())
+            .select_from(SqlModelLessonPeriod)
+            .where(*self._filters(search))
         ).one()
 
     def add(self, entity: LessonPeriod) -> LessonPeriod:

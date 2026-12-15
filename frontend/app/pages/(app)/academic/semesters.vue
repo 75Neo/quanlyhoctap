@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { CalendarDays, Plus, RefreshCw } from "@lucide/vue";
+import { CalendarDays, Plus, RefreshCw, Search } from "@lucide/vue";
+import { refDebounced } from "@vueuse/core";
 import { computed, ref } from "vue";
 
 import { SEMESTER_STATUS, type Semester, type SemesterStatus } from "#shared/types/academic";
@@ -9,6 +10,7 @@ import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppDataTable from "@/components/ui/AppDataTable.vue";
 import AppSelect from "@/components/ui/AppSelect.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EntityFormDialog from "@/components/ui/EntityFormDialog.vue";
 import RowActions from "@/components/ui/RowActions.vue";
@@ -36,11 +38,14 @@ const { isAffairs } = useRole();
 const years = useAcademicYears();
 const yearId = ref<string | null>(null);
 const status = ref<SemesterStatus | null>(null);
+const search = ref<string | null>(null);
+const term = refDebounced(search, 350);
 const list = usePagedList({
   key: ["semesters"],
   filters: () => ({
     academic_year_id: yearId.value ?? undefined,
     status: status.value ?? undefined,
+    search: term.value?.trim() || undefined,
   }),
   load: (query) => unwrap(api.GET("/semesters", { params: { query } })),
 });
@@ -126,22 +131,6 @@ function remove(item: Semester) {
       title="Danh sách học kỳ"
     >
       <template #actions>
-        <AppSelect
-          v-model="yearId"
-          class="w-48"
-          clearable
-          hide-details
-          :items="years.options.value"
-          label="Năm học"
-        />
-        <AppSelect
-          v-model="status"
-          class="w-48"
-          clearable
-          hide-details
-          :items="choices(SEMESTER_STATUS)"
-          label="Trạng thái"
-        />
         <AppButton
           :loading="list.isLoading.value"
           :prepend-icon="RefreshCw"
@@ -152,12 +141,37 @@ function remove(item: Semester) {
           Làm mới
         </AppButton>
       </template>
+      <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7 lg:grid-cols-3">
+        <AppTextField
+          v-model="search"
+          class="sm:col-span-2 lg:col-span-1"
+          clearable
+          hide-details
+          label="Tìm tên học kỳ"
+          maxlength="200"
+          :prepend-inner-icon="Search"
+        />
+        <AppSelect
+          v-model="yearId"
+          clearable
+          hide-details
+          :items="years.options.value"
+          label="Năm học"
+        />
+        <AppSelect
+          v-model="status"
+          clearable
+          hide-details
+          :items="choices(SEMESTER_STATUS)"
+          label="Trạng thái"
+        />
+      </div>
 
       <AppDataTable
         v-model:limit="list.limit.value"
         v-model:page="list.page.value"
         :empty-icon="CalendarDays"
-        empty-title="Chưa có học kỳ nào"
+        empty-title="Không tìm thấy học kỳ"
         :failure="list.failure.value"
         :headers="headers"
         :items="list.items.value"

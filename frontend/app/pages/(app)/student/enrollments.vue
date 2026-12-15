@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Eye, ListChecks, RefreshCw, XCircle } from "@lucide/vue";
+import { Eye, ListChecks, RefreshCw, Search, XCircle } from "@lucide/vue";
 import { useQuery } from "@pinia/colada";
+import { refDebounced } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { VCard, VCardActions, VCardText, VCardTitle } from "vuetify/components/VCard";
 import { VDialog } from "vuetify/components/VDialog";
@@ -18,6 +19,7 @@ import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppDataTable from "@/components/ui/AppDataTable.vue";
 import AppSelect from "@/components/ui/AppSelect.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import StatusChip from "@/components/ui/StatusChip.vue";
 import { useRegistrationPeriods, useSemesters } from "@/composables/useCatalog";
@@ -40,11 +42,14 @@ const semesters = useSemesters();
 const periods = useRegistrationPeriods();
 const semesterId = ref<string | null>(null);
 const status = ref<EnrollmentStatus | null>(null);
+const search = ref<string | null>("");
+const term = refDebounced(search, 350);
 const list = usePagedList({
   key: ["my", "enrollments"],
   filters: () => ({
     semester_id: semesterId.value ?? undefined,
     status: status.value ?? undefined,
+    search: term.value?.trim() || undefined,
   }),
   load: (query) => unwrap(api.GET("/my/enrollments", { params: { query } })),
 });
@@ -143,22 +148,6 @@ function showDetail(item: Enrollment) {
       title="Danh sách lớp"
     >
       <template #actions>
-        <AppSelect
-          v-model="semesterId"
-          class="w-52"
-          clearable
-          hide-details
-          :items="semesters.options.value"
-          label="Học kỳ"
-        />
-        <AppSelect
-          v-model="status"
-          class="w-44"
-          clearable
-          hide-details
-          :items="choices(ENROLLMENT_STATUS)"
-          label="Trạng thái"
-        />
         <AppButton
           :loading="list.isLoading.value"
           :prepend-icon="RefreshCw"
@@ -169,11 +158,37 @@ function showDetail(item: Enrollment) {
           Làm mới
         </AppButton>
       </template>
+      <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7 lg:grid-cols-3">
+        <AppTextField
+          v-model="search"
+          clearable
+          hide-details
+          label="Tìm mã lớp, mã hoặc tên học phần"
+          :maxlength="100"
+          :prepend-inner-icon="Search"
+        />
+        <AppSelect
+          v-model="semesterId"
+          clearable
+          hide-details
+          :items="semesters.options.value"
+          label="Học kỳ"
+        />
+        <AppSelect
+          v-model="status"
+          clearable
+          hide-details
+          :items="choices(ENROLLMENT_STATUS)"
+          label="Trạng thái"
+        />
+      </div>
       <AppDataTable
         v-model:limit="list.limit.value"
         v-model:page="list.page.value"
         :empty-icon="ListChecks"
-        empty-title="Bạn chưa đăng ký lớp nào"
+        :empty-title="
+          term?.trim() || semesterId || status ? 'Không có lớp phù hợp' : 'Bạn chưa đăng ký lớp nào'
+        "
         :failure="list.failure.value"
         :headers="headers"
         :items="list.items.value"

@@ -6,6 +6,7 @@ from typing import Protocol
 from app.modules.notification.domain.models import (
     InboxItem,
     Notification,
+    NotificationStatus,
     NotificationType,
 )
 
@@ -28,10 +29,23 @@ class NotificationRepository(Protocol):
     ) -> Notification: ...
     def archive(self, id: str, sender_id: str) -> None: ...
     def sent(
-        self, sender_id: str, page: int, limit: int
+        self,
+        sender_id: str,
+        page: int,
+        limit: int,
+        *,
+        search: str | None = None,
+        status: NotificationStatus | None = None,
     ) -> tuple[list[Notification], int]: ...
     def inbox(
-        self, user_id: str, page: int, limit: int, unread_only: bool
+        self,
+        user_id: str,
+        page: int,
+        limit: int,
+        unread_only: bool,
+        *,
+        search: str | None = None,
+        type: NotificationType | None = None,
     ) -> tuple[list[InboxItem], int]: ...
     def mark_read(self, id: str, user_id: str) -> InboxItem | None: ...
     def received(self, id: str, user_id: str) -> InboxItem | None: ...

@@ -13,6 +13,7 @@ class ListCurriculums:
     page: int
     limit: int
     status: CurriculumStatus | None = None
+    search: str | None = None
 
 
 class ListCurriculumsHandler:
@@ -21,7 +22,11 @@ class ListCurriculumsHandler:
 
     def handle(self, query: ListCurriculums) -> Page[Curriculum]:
         filter_status = query.status.value if query.status is not None else None
+        search = (query.search or "").strip()
+        search_filter = {"search": search} if search else {}
         return Page(
-            items=self.curriculums.list_page(query.page, query.limit, filter_status),
-            total=self.curriculums.count(filter_status),
+            items=self.curriculums.list_page(
+                query.page, query.limit, filter_status, **search_filter
+            ),
+            total=self.curriculums.count(filter_status, **search_filter),
         )

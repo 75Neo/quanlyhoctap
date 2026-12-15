@@ -1,20 +1,11 @@
 <script setup lang="ts">
-import {
-  Check,
-  ChevronDown,
-  ClipboardCheck,
-  ClipboardCopy,
-  KeyRound,
-  RefreshCcw,
-  X,
-} from "@lucide/vue";
+import { Check, ClipboardCheck, ClipboardCopy, KeyRound, RefreshCcw, Search, X } from "@lucide/vue";
 import { useMutation, useQuery, useQueryCache } from "@pinia/colada";
-import { useClipboard } from "@vueuse/core";
-import { computed, ref } from "vue";
+import { refDebounced, useClipboard } from "@vueuse/core";
+import { computed, ref, watch } from "vue";
 import { VCard, VCardActions, VCardText, VCardTitle } from "vuetify/components/VCard";
 import { VDialog } from "vuetify/components/VDialog";
 import { VSpacer } from "vuetify/components/VGrid";
-import { VSelect } from "vuetify/components/VSelect";
 import { VTextField } from "vuetify/components/VTextField";
 
 import type { components } from "#shared/types/api";
@@ -25,8 +16,11 @@ import PageHeader from "@/components/PageHeader.vue";
 import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppDataTable from "@/components/ui/AppDataTable.vue";
+import AppSelect from "@/components/ui/AppSelect.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import { api } from "@/utils/api";
 import { ApiError, assertOk, describeFailure } from "@/utils/api-errors";
+import { choices } from "@/utils/form";
 
 definePage({ meta: { roles: ["ADMIN"], title: "Yêu cầu khôi phục mật khẩu" } });
 
@@ -47,14 +41,7 @@ const statusTone: Record<Status, string> = {
   REJECTED: "bg-error",
   COMPLETED: "bg-success",
 };
-const filterOptions = [
-  { title: "Chờ duyệt", value: "PENDING" },
-  { title: "Đã cấp link", value: "ISSUED" },
-  { title: "Hết hạn", value: "EXPIRED" },
-  { title: "Đã từ chối", value: "REJECTED" },
-  { title: "Đã đặt lại", value: "COMPLETED" },
-  { title: "Tất cả", value: "" },
-];
+const filterOptions = [{ title: "Tất cả", value: "" }, ...choices(statusLabels)];
 const headers = [
   { title: "Email", key: "email", sortable: false },
   { title: "Thời gian yêu cầu", key: "created_at", sortable: false },
@@ -65,6 +52,12 @@ const headers = [
 const page = ref(1);
 const limit = ref(20);
 const filter = ref<Status | "">("PENDING");
+const search = ref<string | null>("");
+const debouncedSearch = refDebounced(search, 350);
+const term = computed(() => debouncedSearch.value?.trim() || undefined);
+watch([filter, term], () => {
+  page.value = 1;
+});
 const queryCache = useQueryCache();
 const {
   data: tickets,
@@ -72,12 +65,17 @@ const {
   isLoading: loading,
   refetch,
 } = useQuery({
-  key: () => ["admin", "recovery", filter.value, page.value, limit.value],
+  key: () => ["admin", "recovery", filter.value, term.value ?? "", page.value, limit.value],
   staleTime: 15_000,
   query: async () => {
     const { data, response } = await api.GET("/auth/password-recovery-requests", {
       params: {
-        query: { page: page.value, limit: limit.value, status: filter.value || undefined },
+        query: {
+          page: page.value,
+          limit: limit.value,
+          status: filter.value || undefined,
+          search: term.value,
+        },
       },
     });
     assertOk(response);
@@ -199,19 +197,6 @@ function closeLink() {
 
     <DataPanel :icon="KeyRound" :subtitle="`${total} yêu cầu phù hợp`" title="Danh sách yêu cầu">
       <template #actions>
-        <VSelect
-          v-model="filter"
-          class="w-52"
-          density="compact"
-          hide-details
-          :items="filterOptions"
-          label="Trạng thái"
-          @update:model-value="page = 1"
-          color="primary"
-          rounded="lg"
-          variant="outlined"
-          :menu-icon="ChevronDown"
-        />
         <AppButton
           aria-label="Làm mới"
           :icon="RefreshCcw"
@@ -221,6 +206,17 @@ function closeLink() {
           tone="text"
         />
       </template>
+      <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7">
+        <AppTextField
+          v-model="search"
+          clearable
+          hide-details
+          label="Tìm theo email"
+          maxlength="254"
+          :prepend-inner-icon="Search"
+        />
+        <AppSelect v-model="filter" hide-details :items="filterOptions" label="Trạng thái" />
+      </div>
 
       <AppDataTable
         v-model:limit="limit"
@@ -293,10 +289,10 @@ function closeLink() {
           />
           <EmptyState
             v-else
-            description="Chưa có yêu cầu nào thuộc trạng thái đã chọn."
+            :description="term ? 'Thử email hoặc trạng thái khác.' : undefined"
             :icon="KeyRound"
             :loading="loading"
-            title="Không có yêu cầu"
+            title="Không có yêu cầu phù hợp"
           />
         </template>
       </AppDataTable>

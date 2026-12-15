@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.sql.elements import ColumnElement
 from sqlmodel import Session, col, func, select
 
 from app.modules.academic.domain.entities import Semester
@@ -20,15 +21,22 @@ class SqlModelSemesterRepository(SemesterRepository):
     def __init__(self, session: Session) -> None:
         self.session = session
 
-    def _filter(self, academic_year_id: str | None, status: str | None):
-        query = select(SqlModelSemester)
+    @staticmethod
+    def _filters(
+        academic_year_id: str | None, status: str | None, search: str | None
+    ) -> list[ColumnElement[bool]]:
+        conditions: list[ColumnElement[bool]] = []
         if academic_year_id is not None:
-            query = query.where(
+            conditions.append(
                 col(SqlModelSemester.academic_year_id) == UUID(academic_year_id)
             )
         if status is not None:
-            query = query.where(col(SqlModelSemester.status) == status)
-        return query
+            conditions.append(col(SqlModelSemester.status) == status)
+        if search:
+            conditions.append(
+                col(SqlModelSemester.name).icontains(search, autoescape=True)
+            )
+        return conditions
 
     def list_page(
         self,
@@ -36,9 +44,12 @@ class SqlModelSemesterRepository(SemesterRepository):
         limit: int,
         academic_year_id: str | None = None,
         status: str | None = None,
+        *,
+        search: str | None = None,
     ) -> list[Semester]:
         query = (
-            self._filter(academic_year_id, status)
+            select(SqlModelSemester)
+            .where(*self._filters(academic_year_id, status, search))
             .order_by(col(SqlModelSemester.start_date), col(SqlModelSemester.id))
             .offset((page - 1) * limit)
             .limit(limit)
@@ -48,15 +59,17 @@ class SqlModelSemesterRepository(SemesterRepository):
         ]
 
     def count(
-        self, academic_year_id: str | None = None, status: str | None = None
+        self,
+        academic_year_id: str | None = None,
+        status: str | None = None,
+        *,
+        search: str | None = None,
     ) -> int:
-        query = select(func.count()).select_from(SqlModelSemester)
-        if academic_year_id is not None:
-            query = query.where(
-                col(SqlModelSemester.academic_year_id) == UUID(academic_year_id)
-            )
-        if status is not None:
-            query = query.where(col(SqlModelSemester.status) == status)
+        query = (
+            select(func.count())
+            .select_from(SqlModelSemester)
+            .where(*self._filters(academic_year_id, status, search))
+        )
         return self.session.exec(query).one()
 
     def list_by_academic_year(self, academic_year_id: str) -> list[Semester]:

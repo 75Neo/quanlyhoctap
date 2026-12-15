@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from uuid import UUID
 
+from sqlalchemy import ColumnElement, or_
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, col, func, select
 
@@ -36,6 +37,13 @@ def _domain(row: SqlModelNotification) -> Notification:
         published_at=row.published_at,
         created_at=row.created_at,
         updated_at=row.updated_at,
+    )
+
+
+def _matches_search(search: str) -> ColumnElement[bool]:
+    return or_(
+        col(SqlModelNotification.title).icontains(search, autoescape=True),
+        col(SqlModelNotification.content).icontains(search, autoescape=True),
     )
 
 
@@ -146,14 +154,21 @@ class SqlModelNotificationRepository:
         sender_id: str,
         page: int,
         limit: int,
+        *,
+        search: str | None = None,
+        status: NotificationStatus | None = None,
     ) -> tuple[list[Notification], int]:
-        condition = SqlModelNotification.sender_id == UUID(sender_id)
+        conditions = [col(SqlModelNotification.sender_id) == UUID(sender_id)]
+        if status is not None:
+            conditions.append(col(SqlModelNotification.status) == status)
+        if search := (search or "").strip():
+            conditions.append(_matches_search(search))
         total = self.session.exec(
-            select(func.count()).select_from(SqlModelNotification).where(condition)
+            select(func.count()).select_from(SqlModelNotification).where(*conditions)
         ).one()
         rows = self.session.exec(
             select(SqlModelNotification)
-            .where(condition)
+            .where(*conditions)
             .order_by(
                 col(SqlModelNotification.created_at).desc(),
                 col(SqlModelNotification.id),
@@ -169,6 +184,9 @@ class SqlModelNotificationRepository:
         page: int,
         limit: int,
         unread_only: bool,
+        *,
+        search: str | None = None,
+        type: NotificationType | None = None,
     ) -> tuple[list[InboxItem], int]:
         statement = (
             select(SqlModelNotification, SqlModelNotificationRecipient)
@@ -182,6 +200,10 @@ class SqlModelNotificationRepository:
             statement = statement.where(
                 col(SqlModelNotificationRecipient.read_at).is_(None)
             )
+        if type is not None:
+            statement = statement.where(SqlModelNotification.type == type)
+        if search := (search or "").strip():
+            statement = statement.where(_matches_search(search))
         total = self.session.exec(
             select(func.count()).select_from(statement.subquery())
         ).one()

@@ -8,6 +8,7 @@ import { VListItem } from "vuetify/components/VList";
 
 import { useSessionStore } from "@/stores/session";
 import { navigationFor } from "@/utils/navigation";
+import { foldSearch } from "@/utils/search";
 
 const router = useRouter();
 const session = useSessionStore();
@@ -21,13 +22,8 @@ const items = computed(() =>
   ),
 );
 
-const fold = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/đ/gi, "d")
-    .toLowerCase();
-const filter = (value: string, query: string) => fold(value).includes(fold(query.trim()));
+const filter = (value: string, query: string) =>
+  foldSearch(value).includes(foldSearch(query.trim()));
 
 async function go(to: string | null) {
   if (!to) return;

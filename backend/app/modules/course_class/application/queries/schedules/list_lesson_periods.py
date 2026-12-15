@@ -13,6 +13,7 @@ from app.shared.pagination import Page
 class ListLessonPeriods:
     page: int
     limit: int
+    search: str | None = None
 
 
 class ListLessonPeriodsHandler:
@@ -21,6 +22,8 @@ class ListLessonPeriodsHandler:
 
     def handle(self, query: ListLessonPeriods) -> Page[LessonPeriod]:
         return Page(
-            items=self.repository.list_page(query.page, query.limit),
-            total=self.repository.count(),
+            items=self.repository.list_page(
+                query.page, query.limit, search=query.search
+            ),
+            total=self.repository.count(search=query.search),
         )

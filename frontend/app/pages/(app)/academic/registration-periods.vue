@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { CalendarClock, LockKeyhole, Plus, RefreshCw, Unlock } from "@lucide/vue";
-import { computed } from "vue";
+import { CalendarClock, LockKeyhole, Plus, RefreshCw, Search, Unlock } from "@lucide/vue";
+import { refDebounced } from "@vueuse/core";
+import { computed, ref } from "vue";
 
 import type { components } from "#shared/types/api";
-import { REGISTRATION_PERIOD_STATUS, type RegistrationPeriod } from "#shared/types/enrollment";
+import {
+  REGISTRATION_PERIOD_STATUS,
+  type RegistrationPeriod,
+  type RegistrationPeriodStatus,
+} from "#shared/types/enrollment";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppDataTable from "@/components/ui/AppDataTable.vue";
+import AppSelect from "@/components/ui/AppSelect.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EntityFormDialog from "@/components/ui/EntityFormDialog.vue";
 import RowActions from "@/components/ui/RowActions.vue";
@@ -18,7 +25,7 @@ import { usePagedList } from "@/composables/usePagedList";
 import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
-import type { FormField, FormValues } from "@/utils/form";
+import { choices, type FormField, type FormValues } from "@/utils/form";
 import { formatDateTime } from "@/utils/format";
 
 definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Đợt đăng ký" } });
@@ -33,8 +40,17 @@ const MESSAGES = {
 
 const { isAffairs } = useRole();
 const semesters = useSemesters();
+const semesterId = ref<string | null>(null);
+const status = ref<RegistrationPeriodStatus | null>(null);
+const search = ref<string | null>("");
+const term = refDebounced(search, 350);
 const list = usePagedList({
   key: ["registration-periods"],
+  filters: () => ({
+    semester_id: semesterId.value ?? undefined,
+    status: status.value ?? undefined,
+    search: term.value?.trim() || undefined,
+  }),
   load: (query) => unwrap(api.GET("/registration-periods", { params: { query } })),
 });
 
@@ -153,11 +169,39 @@ function remove(item: RegistrationPeriod) {
           Làm mới
         </AppButton>
       </template>
+      <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7 lg:grid-cols-3">
+        <AppTextField
+          v-model="search"
+          clearable
+          hide-details
+          label="Tìm tên đợt đăng ký"
+          :maxlength="100"
+          :prepend-inner-icon="Search"
+        />
+        <AppSelect
+          v-model="semesterId"
+          clearable
+          hide-details
+          :items="semesters.options.value"
+          label="Học kỳ"
+        />
+        <AppSelect
+          v-model="status"
+          clearable
+          hide-details
+          :items="choices(REGISTRATION_PERIOD_STATUS)"
+          label="Trạng thái"
+        />
+      </div>
       <AppDataTable
         v-model:limit="list.limit.value"
         v-model:page="list.page.value"
         :empty-icon="CalendarClock"
-        empty-title="Chưa có đợt đăng ký"
+        :empty-title="
+          term?.trim() || semesterId || status
+            ? 'Không có đợt đăng ký phù hợp'
+            : 'Chưa có đợt đăng ký'
+        "
         :failure="list.failure.value"
         :headers="headers"
         :items="list.items.value"

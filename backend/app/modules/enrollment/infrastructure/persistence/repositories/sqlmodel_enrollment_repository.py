@@ -4,10 +4,12 @@ from sqlalchemy import ColumnElement
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, col, func, select
 
+from app.modules.auth.api import SqlModelStudent
 from app.modules.enrollment.domain.entities.enrollment import Enrollment
 from app.modules.enrollment.domain.repositories.enrollment_repository import (
     EnrollmentRepository,
 )
+from app.modules.enrollment.domain.types import EnrollmentStatus
 from app.modules.enrollment.infrastructure.persistence.mappers.sqlmodel_enrollment_mapper import (
     SqlModelEnrollmentMapper,
 )
@@ -37,9 +39,16 @@ class SqlModelEnrollmentRepository(EnrollmentRepository):
         return SqlModelEnrollmentMapper.to_domain(row) if row is not None else None
 
     def list_page(
-        self, page: int, limit: int, course_class_id: str | None = None
+        self,
+        page: int,
+        limit: int,
+        course_class_id: str | None = None,
+        status: EnrollmentStatus | None = None,
+        search: str | None = None,
     ) -> list[Enrollment]:
-        statement = select(SqlModelEnrollment).where(*self._filters(course_class_id))
+        statement = select(SqlModelEnrollment).where(
+            *self._filters(course_class_id, status, search)
+        )
         statement = statement.order_by(col(SqlModelEnrollment.id))
         statement = statement.offset((page - 1) * limit).limit(limit)
         return [
@@ -47,18 +56,37 @@ class SqlModelEnrollmentRepository(EnrollmentRepository):
             for row in self.session.exec(statement)
         ]
 
-    def count(self, course_class_id: str | None = None) -> int:
+    def count(
+        self,
+        course_class_id: str | None = None,
+        status: EnrollmentStatus | None = None,
+        search: str | None = None,
+    ) -> int:
         return self.session.exec(
             select(func.count())
             .select_from(SqlModelEnrollment)
-            .where(*self._filters(course_class_id))
+            .where(*self._filters(course_class_id, status, search))
         ).one()
 
     @staticmethod
-    def _filters(course_class_id: str | None) -> list[ColumnElement[bool]]:
-        if course_class_id is None:
-            return []
-        return [col(SqlModelEnrollment.course_class_id) == UUID(course_class_id)]
+    def _filters(
+        course_class_id: str | None,
+        status: EnrollmentStatus | None,
+        search: str | None,
+    ) -> list[ColumnElement[bool]]:
+        conditions: list[ColumnElement[bool]] = []
+        if course_class_id is not None:
+            conditions.append(
+                col(SqlModelEnrollment.course_class_id) == UUID(course_class_id)
+            )
+        if status is not None:
+            conditions.append(col(SqlModelEnrollment.status) == status)
+        if search and (term := search.strip()):
+            matching_students = select(SqlModelStudent.user_id).where(
+                col(SqlModelStudent.student_code).icontains(term, autoescape=True)
+            )
+            conditions.append(col(SqlModelEnrollment.student_id).in_(matching_students))
+        return conditions
 
     def list_student_page(
         self, student_id: str, page: int, limit: int

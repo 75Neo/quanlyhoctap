@@ -6,12 +6,17 @@ from app.modules.academic.domain.entities import AcademicYear
 class AcademicYearRepository(ABC):
     @abstractmethod
     def list_page(
-        self, page: int, limit: int, status: str | None = None
+        self,
+        page: int,
+        limit: int,
+        status: str | None = None,
+        *,
+        search: str | None = None,
     ) -> list[AcademicYear]:
         pass
 
     @abstractmethod
-    def count(self, status: str | None = None) -> int:
+    def count(self, status: str | None = None, *, search: str | None = None) -> int:
         pass
 
     @abstractmethod

@@ -3,10 +3,12 @@ from dataclasses import asdict
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.sql.elements import ColumnElement
 from sqlmodel import Session, col, func, select
 
+from app.modules.academic.api import SqlModelCourse
 from app.modules.course_class.domain.entities.class_schedule import ClassSchedule
 from app.modules.course_class.domain.entities.course_class import CourseClass
 from app.modules.course_class.domain.repositories.course_class_repository import (
@@ -56,9 +58,20 @@ class SqlModelCourseClassRepository(CourseClassRepository):
             conditions.append(col(SqlModelCourseClass.semester_id) == UUID(semester_id))
         if status is not None:
             conditions.append(col(SqlModelCourseClass.status) == status)
-        if search is not None:
+        if search and (term := search.strip()):
+            matching_courses = select(SqlModelCourse.id).where(
+                or_(
+                    col(SqlModelCourse.code).icontains(term, autoescape=True),
+                    col(SqlModelCourse.name).icontains(term, autoescape=True),
+                )
+            )
             conditions.append(
-                col(SqlModelCourseClass.class_code).icontains(search, autoescape=True)
+                or_(
+                    col(SqlModelCourseClass.class_code).icontains(
+                        term, autoescape=True
+                    ),
+                    col(SqlModelCourseClass.course_id).in_(matching_courses),
+                )
             )
         return conditions
 

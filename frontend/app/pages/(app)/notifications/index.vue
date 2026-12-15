@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Bell, CheckCheck, ChevronLeft, ChevronRight, Inbox, RefreshCw } from "@lucide/vue";
+import { Bell, CheckCheck, ChevronLeft, ChevronRight, Inbox, RefreshCw, Search } from "@lucide/vue";
 import { useQueryCache } from "@pinia/colada";
+import { refDebounced } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { VBtn } from "vuetify/components/VBtn";
 import { VBtnToggle } from "vuetify/components/VBtnToggle";
@@ -16,12 +17,18 @@ import {
 } from "vuetify/components/VList";
 import { VPagination } from "vuetify/components/VPagination";
 
-import { NOTIFICATION_TYPE_LABELS, type InboxNotification } from "#shared/types/notification";
+import {
+  NOTIFICATION_TYPE_LABELS,
+  type InboxNotification,
+  type NotificationType,
+} from "#shared/types/notification";
 import EmptyState from "@/components/EmptyState.vue";
 import ErrorState from "@/components/ErrorState.vue";
 import NotificationTypeIcon from "@/components/notifications/NotificationTypeIcon.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
+import AppSelect from "@/components/ui/AppSelect.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import { useAction } from "@/composables/useAction";
 import { useCourseClasses } from "@/composables/useCatalog";
 import { usePagedList } from "@/composables/usePagedList";
@@ -29,6 +36,7 @@ import { useUnreadCount } from "@/composables/useUnreadCount";
 import { useNoticeStore } from "@/stores/notice";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
+import { choices } from "@/utils/form";
 import { formatDateTime, formatRelative, isoDate } from "@/utils/format";
 import { markdownToText } from "@/utils/markdown";
 
@@ -38,10 +46,21 @@ const queryCache = useQueryCache();
 const notice = useNoticeStore();
 const unread = useUnreadCount();
 const unreadOnly = ref(false);
+const search = ref<string | null>("");
+const term = refDebounced(
+  computed(() => search.value?.trim() || undefined),
+  350,
+);
+const notificationType = ref<NotificationType | null>(null);
+const hasFilters = computed(() => Boolean(term.value || notificationType.value));
 const list = usePagedList({
   key: ["notifications", "inbox"],
   limit: 15,
-  filters: () => ({ unread_only: unreadOnly.value || undefined }),
+  filters: () => ({
+    unread_only: unreadOnly.value || undefined,
+    search: term.value,
+    type: notificationType.value ?? undefined,
+  }),
   load: (query) => unwrap(api.GET("/notifications/inbox", { params: { query } })),
 });
 const pages = computed(() => Math.max(1, Math.ceil(list.total.value / list.limit.value)));
@@ -109,6 +128,24 @@ const markAll = useAction(async () => {
       </template>
     </PageHeader>
 
+    <div class="mb-4 grid gap-3 sm:grid-cols-[minmax(0,24rem)_14rem]">
+      <AppTextField
+        v-model="search"
+        clearable
+        hide-details
+        label="Tìm theo tiêu đề hoặc nội dung"
+        maxlength="200"
+        :prepend-inner-icon="Search"
+      />
+      <AppSelect
+        v-model="notificationType"
+        clearable
+        hide-details
+        :items="choices(NOTIFICATION_TYPE_LABELS)"
+        label="Loại thông báo"
+      />
+    </div>
+
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <VBtnToggle
         v-model="unreadOnly"
@@ -159,13 +196,21 @@ const markAll = useAction(async () => {
       <EmptyState
         v-else-if="!list.items.value.length"
         :description="
-          unreadOnly
-            ? 'Bạn đã đọc hết thông báo. Thật gọn gàng!'
-            : 'Thông báo mới sẽ xuất hiện ở đây.'
+          hasFilters
+            ? 'Thử đổi từ khóa hoặc bộ lọc.'
+            : unreadOnly
+              ? 'Bạn đã đọc hết thông báo. Thật gọn gàng!'
+              : 'Thông báo mới sẽ xuất hiện ở đây.'
         "
-        :icon="unreadOnly ? CheckCheck : Inbox"
+        :icon="unreadOnly && !hasFilters ? CheckCheck : Inbox"
         :loading="list.isLoading.value"
-        :title="unreadOnly ? 'Không còn thông báo chưa đọc' : 'Hộp thư trống'"
+        :title="
+          hasFilters
+            ? 'Không tìm thấy thông báo phù hợp'
+            : unreadOnly
+              ? 'Không còn thông báo chưa đọc'
+              : 'Hộp thư trống'
+        "
       />
       <VList v-else class="py-0" lines="three">
         <template v-for="group in groups" :key="group.label">

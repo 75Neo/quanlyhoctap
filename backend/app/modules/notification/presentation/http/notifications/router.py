@@ -138,8 +138,12 @@ def list_inbox(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
     unread_only: bool = False,
+    search: str | None = Query(default=None, max_length=200),
+    type: NotificationType | None = None,
 ) -> InboxPage:
-    listed = queries.inbox.handle(ListInbox(user.id, page, limit, unread_only))
+    listed = queries.inbox.handle(
+        ListInbox(user.id, page, limit, unread_only, search=search, type=type)
+    )
     return InboxPage(
         items=[_inbox_item(item) for item in listed.items],
         page=page,
@@ -167,8 +171,12 @@ def list_sent(
     queries: NotificationQueriesDependency,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    search: str | None = Query(default=None, max_length=200),
+    status: NotificationStatus | None = None,
 ) -> NotificationPage:
-    listed = queries.sent.handle(ListSentNotifications(user.id, page, limit))
+    listed = queries.sent.handle(
+        ListSentNotifications(user.id, page, limit, search=search, status=status)
+    )
     return NotificationPage(
         items=[NotificationResponse.model_validate(item) for item in listed.items],
         page=page,

@@ -364,8 +364,9 @@ def list_lesson_period(
     queries: LessonPeriodQueriesDependency,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    search: str | None = Query(default=None, min_length=1, max_length=100),
 ) -> LessonPeriodListResponse:
-    listed = queries.list_page.handle(ListLessonPeriods(page, limit))
+    listed = queries.list_page.handle(ListLessonPeriods(page, limit, search=search))
     return LessonPeriodListResponse(
         items=[LessonPeriodResponse.model_validate(item) for item in listed.items],
         page=page,

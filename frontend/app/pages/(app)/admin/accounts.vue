@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import { Eye, Pencil, Plus, RefreshCw, RotateCcw, UserCog, UsersRound } from "@lucide/vue";
-import { useQuery, useQueryCache } from "@pinia/colada";
+import { Eye, Pencil, Plus, RefreshCw, RotateCcw, Search, UserCog, UsersRound } from "@lucide/vue";
+import { useQueryCache } from "@pinia/colada";
+import { refDebounced } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { VAvatar } from "vuetify/components/VAvatar";
 import { VSnackbar } from "vuetify/components/VSnackbar";
 
-import { ROLE_LABELS } from "#shared/types/role";
-import { USER_STATUS_DOT, USER_STATUS_LABELS, type User } from "#shared/types/user";
+import { ROLE_LABELS, type Role } from "#shared/types/role";
+import {
+  USER_STATUS_DOT,
+  USER_STATUS_LABELS,
+  type User,
+  type UserStatus,
+} from "#shared/types/user";
 import AccountDetailDialog from "@/components/accounts/AccountDetailDialog.vue";
 import AccountFormDialog from "@/components/accounts/AccountFormDialog.vue";
 import ResetPasswordDialog from "@/components/accounts/ResetPasswordDialog.vue";
@@ -16,8 +22,12 @@ import ErrorState from "@/components/ErrorState.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppDataTable from "@/components/ui/AppDataTable.vue";
+import AppSelect from "@/components/ui/AppSelect.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
+import { usePagedList } from "@/composables/usePagedList";
 import { api } from "@/utils/api";
-import { ApiError, assertOk, describeFailure } from "@/utils/api-errors";
+import { unwrap } from "@/utils/api-errors";
+import { choices } from "@/utils/form";
 
 definePage({ meta: { roles: ["ADMIN"], title: "Tài khoản" } });
 
@@ -31,24 +41,21 @@ const headers = [
 
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short" });
 
-const page = ref(1);
-const limit = ref(20);
+const search = ref<string | null>("");
+const term = refDebounced(search, 350);
+const role = ref<Role | null>(null);
+const status = ref<UserStatus | null>(null);
+const hasFilters = computed(() => Boolean(term.value?.trim() || role.value || status.value));
 const queryCache = useQueryCache();
-const { data, error, isLoading, refetch } = useQuery({
-  key: () => ["admin", "users", page.value, limit.value],
-  staleTime: 30_000,
-  query: async () => {
-    const { data, response } = await api.GET("/auth/users", {
-      params: { query: { page: page.value, limit: limit.value } },
-    });
-    assertOk(response);
-    if (!data) throw new ApiError("Không nhận được danh sách tài khoản.", response.status);
-    return data;
-  },
+const { page, limit, items, total, failure, isLoading, refetch } = usePagedList({
+  key: ["admin", "users"],
+  filters: () => ({
+    search: term.value?.trim() || undefined,
+    role: role.value ?? undefined,
+    status: status.value ?? undefined,
+  }),
+  load: (query) => unwrap(api.GET("/auth/users", { params: { query } })),
 });
-const items = computed<User[]>(() => data.value?.items ?? []);
-const total = computed(() => data.value?.total ?? 0);
-const failure = computed(() => (error.value ? describeFailure(error.value) : null));
 
 const formOpen = ref(false);
 const editing = ref<User | null>(null);
@@ -109,7 +116,7 @@ function onSaved(message: string) {
 
     <DataPanel
       :icon="UsersRound"
-      :subtitle="`${total} tài khoản trong hệ thống`"
+      :subtitle="`${total} tài khoản${hasFilters ? ' phù hợp' : ''}`"
       title="Danh sách tài khoản"
     >
       <template #actions>
@@ -123,6 +130,32 @@ function onSaved(message: string) {
           Làm mới
         </AppButton>
       </template>
+      <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7 lg:grid-cols-3">
+        <AppTextField
+          v-model="search"
+          class="sm:col-span-2 lg:col-span-1"
+          clearable
+          hide-details
+          label="Tìm tài khoản"
+          maxlength="254"
+          placeholder="Họ tên hoặc email"
+          :prepend-inner-icon="Search"
+        />
+        <AppSelect
+          v-model="role"
+          clearable
+          hide-details
+          :items="choices(ROLE_LABELS)"
+          label="Vai trò"
+        />
+        <AppSelect
+          v-model="status"
+          clearable
+          hide-details
+          :items="choices(USER_STATUS_LABELS)"
+          label="Trạng thái"
+        />
+      </div>
 
       <AppDataTable
         v-model:limit="limit"
@@ -203,10 +236,14 @@ function onSaved(message: string) {
           />
           <EmptyState
             v-else
-            description="Tạo tài khoản đầu tiên bằng nút phía trên."
+            :description="
+              hasFilters
+                ? 'Thử từ khóa hoặc bộ lọc khác.'
+                : 'Tạo tài khoản đầu tiên bằng nút phía trên.'
+            "
             :icon="UserCog"
             :loading="loading"
-            title="Chưa có tài khoản nào"
+            :title="hasFilters ? 'Không có tài khoản phù hợp' : 'Chưa có tài khoản nào'"
           />
         </template>
       </AppDataTable>

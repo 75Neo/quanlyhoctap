@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { Clock, Plus, RefreshCw } from "@lucide/vue";
+import { Clock, Plus, RefreshCw, Search } from "@lucide/vue";
+import { refDebounced } from "@vueuse/core";
+import { computed, ref } from "vue";
 
 import type { components } from "#shared/types/api";
 import type { LessonPeriod } from "#shared/types/scheduling";
@@ -7,6 +9,7 @@ import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppDataTable from "@/components/ui/AppDataTable.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EntityFormDialog from "@/components/ui/EntityFormDialog.vue";
 import RowActions from "@/components/ui/RowActions.vue";
@@ -29,9 +32,13 @@ const MESSAGES = {
 };
 
 const { isAffairs } = useRole();
+const search = ref<string | null>("");
+const term = refDebounced(search, 350);
+const keyword = computed(() => term.value?.trim() || undefined);
 const list = usePagedList({
   key: ["lesson-periods"],
   limit: 50,
+  filters: () => ({ search: keyword.value }),
   load: async (query) => {
     const result = await unwrap(api.GET("/lesson-periods", { params: { query } }));
     return { ...result, items: [...result.items].sort((a, b) => a.period_no - b.period_no) };
@@ -115,11 +122,21 @@ function remove(item: LessonPeriod) {
           Làm mới
         </AppButton>
       </template>
+      <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7">
+        <AppTextField
+          v-model="search"
+          clearable
+          hide-details
+          label="Tìm tên tiết hoặc giờ"
+          :maxlength="100"
+          :prepend-inner-icon="Search"
+        />
+      </div>
       <AppDataTable
         v-model:limit="list.limit.value"
         v-model:page="list.page.value"
         :empty-icon="Clock"
-        empty-title="Chưa có tiết học nào"
+        :empty-title="keyword ? 'Không có tiết học phù hợp' : 'Chưa có tiết học nào'"
         :failure="list.failure.value"
         :headers="headers"
         item-value="period_no"

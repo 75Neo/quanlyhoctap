@@ -129,7 +129,7 @@ class RedisRecoveryStore:
             raise RecoveryStoreUnavailable() from exc
 
     def list_page(
-        self, page: int, limit: int, status: str | None
+        self, page: int, limit: int, status: str | None, search: str | None = None
     ) -> tuple[list[RecoveryTicket], int]:
         try:
             self.client.zremrangebyscore(
@@ -144,6 +144,10 @@ class RedisRecoveryStore:
             tickets = [_ticket(_record(record)) for record in records if record]
             if status:
                 tickets = [ticket for ticket in tickets if ticket.status == status]
+            if search and (term := search.strip().casefold()):
+                tickets = [
+                    ticket for ticket in tickets if term in ticket.email.casefold()
+                ]
             return tickets[(page - 1) * limit : page * limit], len(tickets)
         except RedisError as exc:
             raise RecoveryStoreUnavailable() from exc

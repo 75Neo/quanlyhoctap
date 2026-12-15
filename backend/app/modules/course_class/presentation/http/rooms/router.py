@@ -1,5 +1,6 @@
 """HTTP routes for the room module."""
 
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response, status
@@ -15,6 +16,7 @@ from app.modules.course_class.application.commands.rooms.delete_room import Dele
 from app.modules.course_class.application.commands.rooms.update_room import UpdateRoom
 from app.modules.course_class.application.queries.rooms.get_room import GetRoom
 from app.modules.course_class.application.queries.rooms.list_rooms import ListRooms
+from app.modules.course_class.domain.types.room_status import RoomStatus
 from app.modules.course_class.presentation.http.dependencies import (
     RoomCommandsDependency,
     RoomQueriesDependency,
@@ -52,8 +54,12 @@ def list_room(
     queries: RoomQueriesDependency,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    status_filter: Annotated[RoomStatus | None, Query(alias="status")] = None,
+    search: str | None = Query(default=None, min_length=1, max_length=100),
 ) -> RoomListResponse:
-    listed = queries.list_page.handle(ListRooms(page, limit))
+    listed = queries.list_page.handle(
+        ListRooms(page, limit, status=status_filter, search=search)
+    )
     return RoomListResponse(
         items=[RoomResponse.model_validate(item) for item in listed.items],
         page=page,

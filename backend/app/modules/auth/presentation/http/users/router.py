@@ -17,7 +17,7 @@ from app.modules.auth.application.commands.users.reset_user_password import (
 from app.modules.auth.application.commands.users.update_user import UpdateUser
 from app.modules.auth.application.queries.users.get_user import GetUser
 from app.modules.auth.application.queries.users.list_users import ListUsers
-from app.modules.auth.domain.types import Role
+from app.modules.auth.domain.types import Role, UserStatus
 from app.modules.auth.presentation.http.dependencies import (
     SESSION_COOKIE_NAME,
     AuthenticatedUser,
@@ -112,8 +112,11 @@ def list_users(
     response: Response,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    search: str | None = Query(default=None, max_length=254),
+    status: UserStatus | None = None,
+    role: Role | None = None,
 ) -> UserListResponse:
-    listed = handler.handle(ListUsers(page, limit))
+    listed = handler.handle(ListUsers(page, limit, search, status, role))
     response.headers["Cache-Control"] = "no-store"
     return UserListResponse(
         items=[UserResponse.model_validate(user) for user in listed.items],

@@ -6,6 +6,7 @@ from app.modules.enrollment.domain.entities.enrollment import Enrollment
 from app.modules.enrollment.domain.repositories.enrollment_repository import (
     EnrollmentRepository,
 )
+from app.modules.enrollment.domain.types import EnrollmentStatus
 from app.shared.pagination import Page
 
 
@@ -14,6 +15,8 @@ class ListEnrollments:
     page: int
     limit: int
     course_class_id: str | None = None
+    status: EnrollmentStatus | None = None
+    search: str | None = None
 
 
 class ListEnrollmentsHandler:
@@ -21,11 +24,10 @@ class ListEnrollmentsHandler:
         self.repository = repository
 
     def handle(self, query: ListEnrollments) -> Page[Enrollment]:
+        filters = (query.course_class_id, query.status, query.search)
         return Page(
-            items=self.repository.list_page(
-                query.page, query.limit, query.course_class_id
-            ),
-            total=self.repository.count(query.course_class_id),
+            items=self.repository.list_page(query.page, query.limit, *filters),
+            total=self.repository.count(*filters),
         )
 
     def execute_student(

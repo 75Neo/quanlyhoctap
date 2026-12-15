@@ -40,7 +40,7 @@ const semesters = useSemesters();
 const semesterId = ref<string | null>(null);
 const courseId = ref<string | null>(null);
 const status = ref<CourseClassStatus | null>(null);
-const search = ref("");
+const search = ref<string | null>("");
 const term = refDebounced(search, 350);
 
 const list = usePagedList({
@@ -49,7 +49,7 @@ const list = usePagedList({
     semester_id: semesterId.value ?? undefined,
     course_id: courseId.value ?? undefined,
     status: status.value ?? undefined,
-    search: term.value.trim() || undefined,
+    search: term.value?.trim() || undefined,
   }),
   load: (query) => unwrap(api.GET("/course-classes", { params: { query } })),
 });
@@ -108,7 +108,8 @@ function remove(item: CourseClass) {
           v-model="search"
           clearable
           hide-details
-          label="Tìm mã lớp"
+          label="Tìm mã lớp, mã hoặc tên học phần"
+          :maxlength="100"
           :prepend-inner-icon="Search"
         />
         <AppSelect

@@ -11,12 +11,18 @@ class SemesterRepository(ABC):
         limit: int,
         academic_year_id: str | None = None,
         status: str | None = None,
+        *,
+        search: str | None = None,
     ) -> list[Semester]:
         pass
 
     @abstractmethod
     def count(
-        self, academic_year_id: str | None = None, status: str | None = None
+        self,
+        academic_year_id: str | None = None,
+        status: str | None = None,
+        *,
+        search: str | None = None,
     ) -> int:
         pass
 

@@ -14,6 +14,7 @@ class ListMyEnrollments:
     student_id: str
     semester_id: UUID | None = None
     status: str | None = None
+    search: str | None = None
 
 
 class ListMyEnrollmentsHandler:
@@ -21,6 +22,17 @@ class ListMyEnrollmentsHandler:
         self.reader = reader
 
     def handle(self, query: ListMyEnrollments) -> list[dict]:
-        return visible_enrollments(
+        items = visible_enrollments(
             self.reader, query.student_id, query.semester_id, query.status
         )
+        term = (query.search or "").strip().casefold()
+        if not term:
+            return items
+        return [
+            item
+            for item in items
+            if any(
+                term in item[field].casefold()
+                for field in ("class_code", "course_code", "course_name")
+            )
+        ]

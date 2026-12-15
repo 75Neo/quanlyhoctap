@@ -1,5 +1,6 @@
 """HTTP routes for the registration module."""
 
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response, status
@@ -31,6 +32,7 @@ from app.modules.enrollment.application.queries.periods.get_registration_period 
 from app.modules.enrollment.application.queries.periods.list_registration_periods import (
     ListRegistrationPeriods,
 )
+from app.modules.enrollment.domain.types import RegistrationPeriodStatus
 from app.modules.enrollment.presentation.http.dependencies import (
     RegistrationPeriodCommandsDependency,
     RegistrationPeriodQueriesDependency,
@@ -72,8 +74,21 @@ def list_registration_period(
     queries: RegistrationPeriodQueriesDependency,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    semester_id: UUID | None = None,
+    status_filter: Annotated[
+        RegistrationPeriodStatus | None, Query(alias="status")
+    ] = None,
+    search: str | None = Query(default=None, min_length=1, max_length=100),
 ) -> RegistrationPeriodListResponse:
-    listed = queries.list_page.handle(ListRegistrationPeriods(page, limit))
+    listed = queries.list_page.handle(
+        ListRegistrationPeriods(
+            page,
+            limit,
+            str(semester_id) if semester_id else None,
+            status_filter,
+            search,
+        )
+    )
     return RegistrationPeriodListResponse(
         items=[
             RegistrationPeriodResponse.model_validate(item) for item in listed.items

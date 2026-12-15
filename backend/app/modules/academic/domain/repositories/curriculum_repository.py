@@ -18,12 +18,17 @@ class CurriculumRepository(ABC):
 
     @abstractmethod
     def list_page(
-        self, page: int, limit: int, status: str | None = None
+        self,
+        page: int,
+        limit: int,
+        status: str | None = None,
+        *,
+        search: str | None = None,
     ) -> list[Curriculum]:
         pass
 
     @abstractmethod
-    def count(self, status: str | None = None) -> int:
+    def count(self, status: str | None = None, *, search: str | None = None) -> int:
         pass
 
     @abstractmethod

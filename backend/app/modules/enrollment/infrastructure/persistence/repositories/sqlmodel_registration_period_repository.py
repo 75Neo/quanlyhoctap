@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy import ColumnElement
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlmodel import Session, col, func, select
 
@@ -9,6 +10,7 @@ from app.modules.enrollment.domain.entities.registration_period import (
 from app.modules.enrollment.domain.repositories.registration_period_repository import (
     RegistrationPeriodRepository,
 )
+from app.modules.enrollment.domain.types import RegistrationPeriodStatus
 from app.modules.enrollment.infrastructure.persistence.mappers.sqlmodel_registration_period_mapper import (
     SqlModelRegistrationPeriodMapper,
 )
@@ -28,8 +30,36 @@ class SqlModelRegistrationPeriodRepository(RegistrationPeriodRepository):
             SqlModelRegistrationPeriodMapper.to_domain(row) if row is not None else None
         )
 
-    def list_page(self, page: int, limit: int) -> list[RegistrationPeriod]:
-        statement = select(SqlModelRegistrationPeriod)
+    @staticmethod
+    def _filters(
+        semester_id: str | None,
+        status: RegistrationPeriodStatus | None,
+        search: str | None,
+    ) -> list[ColumnElement[bool]]:
+        conditions: list[ColumnElement[bool]] = []
+        if semester_id is not None:
+            conditions.append(
+                col(SqlModelRegistrationPeriod.semester_id) == UUID(semester_id)
+            )
+        if status is not None:
+            conditions.append(col(SqlModelRegistrationPeriod.status) == status)
+        if search and (term := search.strip()):
+            conditions.append(
+                col(SqlModelRegistrationPeriod.name).icontains(term, autoescape=True)
+            )
+        return conditions
+
+    def list_page(
+        self,
+        page: int,
+        limit: int,
+        semester_id: str | None = None,
+        status: RegistrationPeriodStatus | None = None,
+        search: str | None = None,
+    ) -> list[RegistrationPeriod]:
+        statement = select(SqlModelRegistrationPeriod).where(
+            *self._filters(semester_id, status, search)
+        )
         statement = statement.order_by(col(SqlModelRegistrationPeriod.id))
         statement = statement.offset((page - 1) * limit).limit(limit)
         return [
@@ -37,9 +67,16 @@ class SqlModelRegistrationPeriodRepository(RegistrationPeriodRepository):
             for row in self.session.exec(statement)
         ]
 
-    def count(self) -> int:
+    def count(
+        self,
+        semester_id: str | None = None,
+        status: RegistrationPeriodStatus | None = None,
+        search: str | None = None,
+    ) -> int:
         return self.session.exec(
-            select(func.count()).select_from(SqlModelRegistrationPeriod)
+            select(func.count())
+            .select_from(SqlModelRegistrationPeriod)
+            .where(*self._filters(semester_id, status, search))
         ).one()
 
     def add(self, entity: RegistrationPeriod) -> RegistrationPeriod:

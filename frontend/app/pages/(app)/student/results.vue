@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChartNoAxesColumn, Eye, RefreshCw } from "@lucide/vue";
+import { ChartNoAxesColumn, Eye, RefreshCw, Search } from "@lucide/vue";
 import { useQuery } from "@pinia/colada";
 import { computed, ref } from "vue";
 import { VCard, VCardActions, VCardText, VCardTitle } from "vuetify/components/VCard";
@@ -7,7 +7,7 @@ import { VDialog } from "vuetify/components/VDialog";
 import { VSpacer } from "vuetify/components/VGrid";
 import { VTable } from "vuetify/components/VTable";
 
-import { COURSE_RESULT } from "#shared/types/enrollment";
+import { COURSE_RESULT, type CourseResult } from "#shared/types/enrollment";
 import type { PublishedResult } from "#shared/types/grading";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
@@ -15,17 +15,22 @@ import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppSelect from "@/components/ui/AppSelect.vue";
 import AppTable from "@/components/ui/AppTable.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import StatusChip from "@/components/ui/StatusChip.vue";
 import { useSemesters } from "@/composables/useCatalog";
 import { useReturnFocus } from "@/composables/useReturnFocus";
 import { api } from "@/utils/api";
 import { describeFailure, unwrap } from "@/utils/api-errors";
+import { choices } from "@/utils/form";
 import { formatNumber, lecturerNames } from "@/utils/format";
+import { foldSearch } from "@/utils/search";
 
 definePage({ meta: { roles: ["STUDENT"], title: "Kết quả học tập" } });
 
 const semesters = useSemesters();
 const semesterId = ref<string | null>(null);
+const search = ref<string | null>(null);
+const result = ref<CourseResult | null>(null);
 const params = computed(() => ({ query: { semester_id: semesterId.value ?? undefined } }));
 
 const results = useQuery({
@@ -37,6 +42,17 @@ const summary = useQuery({
   query: () => unwrap(api.GET("/my/academic-summary", { params: params.value })),
 });
 const failure = computed(() => (results.error.value ? describeFailure(results.error.value) : null));
+
+const publishedResults = computed(() => results.data.value ?? []);
+const items = computed(() => {
+  const term = foldSearch(search.value?.trim() ?? "");
+  return publishedResults.value.filter(
+    (item) =>
+      (!result.value || item.result === result.value) &&
+      (!term ||
+        foldSearch(`${item.course_code} ${item.course_name} ${item.class_code}`).includes(term)),
+  );
+});
 
 const stats = computed(() => [
   {
@@ -102,20 +118,8 @@ function showDetail(item: PublishedResult) {
       </div>
     </dl>
 
-    <DataPanel
-      :icon="ChartNoAxesColumn"
-      :subtitle="`${results.data.value?.length ?? 0} học phần`"
-      title="Bảng điểm"
-    >
+    <DataPanel :icon="ChartNoAxesColumn" :subtitle="`${items.length} học phần`" title="Bảng điểm">
       <template #actions>
-        <AppSelect
-          v-model="semesterId"
-          class="w-56"
-          clearable
-          hide-details
-          :items="semesters.options.value"
-          label="Học kỳ"
-        />
         <AppButton
           :loading="results.isLoading.value"
           :prepend-icon="RefreshCw"
@@ -126,13 +130,44 @@ function showDetail(item: PublishedResult) {
           Làm mới
         </AppButton>
       </template>
+      <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7 lg:grid-cols-3">
+        <AppTextField
+          v-model="search"
+          clearable
+          hide-details
+          label="Tìm học phần hoặc mã lớp"
+          :prepend-inner-icon="Search"
+        />
+        <AppSelect
+          v-model="semesterId"
+          clearable
+          hide-details
+          :items="semesters.options.value"
+          label="Học kỳ"
+        />
+        <AppSelect
+          v-model="result"
+          clearable
+          hide-details
+          :items="choices(COURSE_RESULT)"
+          label="Kết quả"
+        />
+      </div>
       <AppTable
         :empty-icon="ChartNoAxesColumn"
-        empty-description="Kết quả xuất hiện khi giảng viên chốt điểm lớp học phần."
-        empty-title="Chưa có kết quả được công bố"
+        :empty-description="
+          publishedResults.length
+            ? 'Thử đổi từ khóa hoặc bỏ bớt bộ lọc.'
+            : 'Kết quả xuất hiện khi giảng viên chốt điểm lớp học phần.'
+        "
+        :empty-title="
+          publishedResults.length
+            ? 'Không tìm thấy kết quả phù hợp'
+            : 'Chưa có kết quả được công bố'
+        "
         :failure="failure"
         :headers="headers"
-        :items="results.data.value ?? []"
+        :items="items"
         :loading="results.isLoading.value"
         @retry="results.refetch()"
       >

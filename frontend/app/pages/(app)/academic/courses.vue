@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { BookOpen, ListTree, Plus, RefreshCw } from "@lucide/vue";
+import { BookOpen, ListTree, Plus, RefreshCw, Search } from "@lucide/vue";
+import { refDebounced } from "@vueuse/core";
 import { ref } from "vue";
 
 import { COURSE_STATUS, type Course, type CourseStatus } from "#shared/types/academic";
@@ -10,6 +11,7 @@ import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppDataTable from "@/components/ui/AppDataTable.vue";
 import AppSelect from "@/components/ui/AppSelect.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EntityFormDialog from "@/components/ui/EntityFormDialog.vue";
 import RowActions from "@/components/ui/RowActions.vue";
@@ -32,9 +34,14 @@ const MESSAGES = {
 
 const { isAffairs } = useRole();
 const status = ref<CourseStatus | null>(null);
+const search = ref<string | null>(null);
+const term = refDebounced(search, 350);
 const list = usePagedList({
   key: ["courses"],
-  filters: () => ({ status: status.value ?? undefined }),
+  filters: () => ({
+    status: status.value ?? undefined,
+    search: term.value?.trim() || undefined,
+  }),
   load: (query) => unwrap(api.GET("/courses", { params: { query } })),
 });
 
@@ -124,14 +131,6 @@ function remove(item: Course) {
       title="Danh sách học phần"
     >
       <template #actions>
-        <AppSelect
-          v-model="status"
-          class="w-52"
-          clearable
-          hide-details
-          :items="choices(COURSE_STATUS)"
-          label="Trạng thái"
-        />
         <AppButton
           :loading="list.isLoading.value"
           :prepend-icon="RefreshCw"
@@ -142,11 +141,28 @@ function remove(item: Course) {
           Làm mới
         </AppButton>
       </template>
+      <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7">
+        <AppTextField
+          v-model="search"
+          clearable
+          hide-details
+          label="Tìm mã hoặc tên học phần"
+          maxlength="200"
+          :prepend-inner-icon="Search"
+        />
+        <AppSelect
+          v-model="status"
+          clearable
+          hide-details
+          :items="choices(COURSE_STATUS)"
+          label="Trạng thái"
+        />
+      </div>
       <AppDataTable
         v-model:limit="list.limit.value"
         v-model:page="list.page.value"
         :empty-icon="BookOpen"
-        empty-title="Chưa có học phần nào"
+        empty-title="Không tìm thấy học phần"
         :failure="list.failure.value"
         :headers="headers"
         :items="list.items.value"

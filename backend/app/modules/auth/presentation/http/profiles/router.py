@@ -34,8 +34,9 @@ from app.modules.auth.application.queries.students.get_student_profile import (
 from app.modules.auth.application.queries.students.list_student_profiles import (
     ListStudentProfiles,
 )
-from app.modules.auth.domain.types import Role
+from app.modules.auth.domain.types import LecturerStatus, Role, StudentStatus
 from app.modules.auth.presentation.http.dependencies import (
+    CurrentUser,
     LecturerProfileCommandsDependency,
     LecturerProfileQueriesDependency,
     StudentProfileCommandsDependency,
@@ -86,11 +87,18 @@ def create_student(
 
 @student_router.get("", response_model=StudentProfileListResponse)
 def list_students(
+    user: CurrentUser,
     queries: StudentProfileQueriesDependency,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    search: str | None = Query(default=None, max_length=254),
+    status: StudentStatus | None = None,
 ) -> StudentProfileListResponse:
-    listed = queries.list_page.handle(ListStudentProfiles(page, limit))
+    listed = queries.list_page.handle(
+        ListStudentProfiles(
+            page, limit, search, status, search_accounts=user.role is Role.ADMIN
+        )
+    )
     return StudentProfileListResponse(
         items=[StudentProfileResponse.model_validate(item) for item in listed.items],
         page=page,
@@ -155,11 +163,18 @@ def create_lecturer(
 
 @lecturer_router.get("", response_model=LecturerProfileListResponse)
 def list_lecturers(
+    user: CurrentUser,
     queries: LecturerProfileQueriesDependency,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
+    search: str | None = Query(default=None, max_length=254),
+    status: LecturerStatus | None = None,
 ) -> LecturerProfileListResponse:
-    listed = queries.list_page.handle(ListLecturerProfiles(page, limit))
+    listed = queries.list_page.handle(
+        ListLecturerProfiles(
+            page, limit, search, status, search_accounts=user.role is Role.ADMIN
+        )
+    )
     return LecturerProfileListResponse(
         items=[LecturerProfileResponse.model_validate(item) for item in listed.items],
         page=page,

@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { GraduationCap, Plus, RefreshCw } from "@lucide/vue";
-import { computed } from "vue";
+import { GraduationCap, Plus, RefreshCw, Search } from "@lucide/vue";
+import { refDebounced } from "@vueuse/core";
+import { computed, ref } from "vue";
 
 import type { components } from "#shared/types/api";
-import { STUDENT_STATUS, type StudentProfile } from "#shared/types/people";
+import { STUDENT_STATUS, type StudentProfile, type StudentStatus } from "#shared/types/people";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppDataTable from "@/components/ui/AppDataTable.vue";
+import AppSelect from "@/components/ui/AppSelect.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EntityFormDialog from "@/components/ui/EntityFormDialog.vue";
 import RowActions from "@/components/ui/RowActions.vue";
@@ -35,8 +38,12 @@ const { isAdmin } = useRole();
 const curriculums = useCurriculums();
 const users = useUsers(isAdmin);
 const profiles = useStudents(isAdmin);
+const search = ref<string | null>("");
+const term = refDebounced(search, 350);
+const status = ref<StudentStatus | null>(null);
 const list = usePagedList({
   key: ["students"],
+  filters: () => ({ search: term.value?.trim() || undefined, status: status.value ?? undefined }),
   load: (query) => unwrap(api.GET("/students", { params: { query } })),
 });
 
@@ -150,11 +157,29 @@ function remove(item: StudentProfile) {
           Làm mới
         </AppButton>
       </template>
+      <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7">
+        <AppTextField
+          v-model="search"
+          clearable
+          hide-details
+          label="Tìm sinh viên"
+          maxlength="254"
+          :placeholder="isAdmin ? 'Mã sinh viên, họ tên hoặc email' : 'Mã sinh viên'"
+          :prepend-inner-icon="Search"
+        />
+        <AppSelect
+          v-model="status"
+          clearable
+          hide-details
+          :items="choices(STUDENT_STATUS)"
+          label="Trạng thái"
+        />
+      </div>
       <AppDataTable
         v-model:limit="list.limit.value"
         v-model:page="list.page.value"
         :empty-icon="GraduationCap"
-        empty-title="Chưa có hồ sơ sinh viên"
+        :empty-title="term?.trim() || status ? 'Không có hồ sơ phù hợp' : 'Chưa có hồ sơ sinh viên'"
         :failure="list.failure.value"
         :headers="headers"
         item-value="user_id"

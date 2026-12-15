@@ -68,7 +68,7 @@ const credits = computed(() =>
   registered.value.reduce((sum, item) => sum + (item.credits ?? 0), 0),
 );
 
-const search = ref("");
+const search = ref<string | null>("");
 const term = refDebounced(search, 350);
 const courseId = ref<string | null>(null);
 const list = usePagedList({
@@ -78,7 +78,7 @@ const list = usePagedList({
     semester_id: period.value?.semester_id,
     status: "OPEN" as const,
     course_id: courseId.value ?? undefined,
-    search: term.value.trim() || undefined,
+    search: term.value?.trim() || undefined,
   }),
   load: (query) => unwrap(api.GET("/course-classes", { params: { query } })),
 });
@@ -189,7 +189,8 @@ function register(item: CourseClass) {
             v-model="search"
             clearable
             hide-details
-            label="Tìm mã lớp"
+            label="Tìm mã lớp, mã hoặc tên học phần"
+            :maxlength="100"
             :prepend-inner-icon="Search"
           />
           <AppSelect

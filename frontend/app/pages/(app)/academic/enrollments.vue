@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { ArrowLeftRight, ClipboardList, Plus, RefreshCw, UserX } from "@lucide/vue";
+import { ArrowLeftRight, ClipboardList, Plus, RefreshCw, Search, UserX } from "@lucide/vue";
+import { refDebounced } from "@vueuse/core";
 import { computed, ref } from "vue";
 
-import { COURSE_RESULT, ENROLLMENT_STATUS, type Enrollment } from "#shared/types/enrollment";
+import {
+  COURSE_RESULT,
+  ENROLLMENT_STATUS,
+  type Enrollment,
+  type EnrollmentStatus,
+} from "#shared/types/enrollment";
 import DataPanel from "@/components/DataPanel.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppDataTable from "@/components/ui/AppDataTable.vue";
 import AppSelect from "@/components/ui/AppSelect.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EntityFormDialog from "@/components/ui/EntityFormDialog.vue";
 import StatusChip from "@/components/ui/StatusChip.vue";
@@ -22,7 +29,7 @@ import { usePagedList } from "@/composables/usePagedList";
 import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
-import type { FormField, FormValues } from "@/utils/form";
+import { choices, type FormField, type FormValues } from "@/utils/form";
 import { formatDateTime, formatNumber } from "@/utils/format";
 
 definePage({ meta: { roles: ["ACADEMIC_AFFAIRS", "ADMIN"], title: "Ghi danh" } });
@@ -39,9 +46,16 @@ const classes = useCourseClasses();
 const courses = useCourses();
 const periods = useRegistrationPeriods();
 const classId = ref<string | null>(null);
+const status = ref<EnrollmentStatus | null>(null);
+const search = ref<string | null>("");
+const term = refDebounced(search, 350);
 const list = usePagedList({
   key: ["enrollments"],
-  filters: () => ({ course_class_id: classId.value ?? undefined }),
+  filters: () => ({
+    course_class_id: classId.value ?? undefined,
+    status: status.value ?? undefined,
+    search: term.value?.trim() || undefined,
+  }),
   load: (query) => unwrap(api.GET("/enrollments", { params: { query } })),
 });
 
@@ -167,15 +181,6 @@ function cancel(item: Enrollment) {
       title="Danh sách ghi danh"
     >
       <template #actions>
-        <AppSelect
-          v-model="classId"
-          class="w-64"
-          clearable
-          hide-details
-          :items="classOptions"
-          label="Lớp học phần"
-          searchable
-        />
         <AppButton
           :loading="list.isLoading.value"
           :prepend-icon="RefreshCw"
@@ -186,11 +191,40 @@ function cancel(item: Enrollment) {
           Làm mới
         </AppButton>
       </template>
+      <div class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7 lg:grid-cols-3">
+        <AppTextField
+          v-model="search"
+          clearable
+          hide-details
+          label="Tìm mã sinh viên"
+          :maxlength="100"
+          :prepend-inner-icon="Search"
+        />
+        <AppSelect
+          v-model="classId"
+          clearable
+          hide-details
+          :items="classOptions"
+          label="Lớp học phần"
+          searchable
+        />
+        <AppSelect
+          v-model="status"
+          clearable
+          hide-details
+          :items="choices(ENROLLMENT_STATUS)"
+          label="Trạng thái"
+        />
+      </div>
       <AppDataTable
         v-model:limit="list.limit.value"
         v-model:page="list.page.value"
         :empty-icon="ClipboardList"
-        empty-title="Chưa có lượt ghi danh"
+        :empty-title="
+          term?.trim() || classId || status
+            ? 'Không có lượt ghi danh phù hợp'
+            : 'Chưa có lượt ghi danh'
+        "
         :failure="list.failure.value"
         :headers="headers"
         :items="list.items.value"

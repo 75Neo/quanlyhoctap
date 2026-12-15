@@ -1,6 +1,8 @@
 from uuid import UUID
 
+from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.sql.elements import ColumnElement
 from sqlmodel import Session, col, func, select
 
 from app.modules.academic.domain.entities import Curriculum, CurriculumCourse
@@ -46,22 +48,45 @@ class SqlModelCurriculumRepository(CurriculumRepository):
             SqlModelCurriculumMapper.to_domain(record) if record is not None else None
         )
 
-    def list_page(
-        self, page: int, limit: int, status: str | None = None
-    ) -> list[Curriculum]:
-        query = select(SqlModelCurriculum)
+    @staticmethod
+    def _filters(status: str | None, search: str | None) -> list[ColumnElement[bool]]:
+        conditions: list[ColumnElement[bool]] = []
         if status is not None:
-            query = query.where(col(SqlModelCurriculum.status) == status)
-        query = query.order_by(col(SqlModelCurriculum.code), col(SqlModelCurriculum.id))
-        query = query.offset((page - 1) * limit).limit(limit)
+            conditions.append(col(SqlModelCurriculum.status) == status)
+        if search:
+            conditions.append(
+                or_(
+                    col(SqlModelCurriculum.code).icontains(search, autoescape=True),
+                    col(SqlModelCurriculum.name).icontains(search, autoescape=True),
+                )
+            )
+        return conditions
+
+    def list_page(
+        self,
+        page: int,
+        limit: int,
+        status: str | None = None,
+        *,
+        search: str | None = None,
+    ) -> list[Curriculum]:
+        query = (
+            select(SqlModelCurriculum)
+            .where(*self._filters(status, search))
+            .order_by(col(SqlModelCurriculum.code), col(SqlModelCurriculum.id))
+            .offset((page - 1) * limit)
+            .limit(limit)
+        )
         return [
             SqlModelCurriculumMapper.to_domain(row) for row in self.session.exec(query)
         ]
 
-    def count(self, status: str | None = None) -> int:
-        query = select(func.count()).select_from(SqlModelCurriculum)
-        if status is not None:
-            query = query.where(col(SqlModelCurriculum.status) == status)
+    def count(self, status: str | None = None, *, search: str | None = None) -> int:
+        query = (
+            select(func.count())
+            .select_from(SqlModelCurriculum)
+            .where(*self._filters(status, search))
+        )
         return self.session.exec(query).one()
 
     def add(self, curriculum: Curriculum) -> Curriculum:

@@ -8,6 +8,7 @@ from app.modules.enrollment.domain.entities.registration_period import (
 from app.modules.enrollment.domain.repositories.registration_period_repository import (
     RegistrationPeriodRepository,
 )
+from app.modules.enrollment.domain.types import RegistrationPeriodStatus
 from app.shared.pagination import Page
 
 
@@ -15,6 +16,9 @@ from app.shared.pagination import Page
 class ListRegistrationPeriods:
     page: int
     limit: int
+    semester_id: str | None = None
+    status: RegistrationPeriodStatus | None = None
+    search: str | None = None
 
 
 class ListRegistrationPeriodsHandler:
@@ -22,7 +26,8 @@ class ListRegistrationPeriodsHandler:
         self.repository = repository
 
     def handle(self, query: ListRegistrationPeriods) -> Page[RegistrationPeriod]:
+        filters = (query.semester_id, query.status, query.search)
         return Page(
-            items=self.repository.list_page(query.page, query.limit),
-            total=self.repository.count(),
+            items=self.repository.list_page(query.page, query.limit, *filters),
+            total=self.repository.count(*filters),
         )

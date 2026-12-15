@@ -28,6 +28,7 @@ class ListRecoveryRequests:
     page: int
     limit: int
     status: str | None
+    search: str | None = None
 
 
 class ListRecoveryRequestsHandler:
@@ -40,7 +41,9 @@ class ListRecoveryRequestsHandler:
         if query.actor.role is not Role.ADMIN:
             return Failure(PermissionDenied())
         try:
-            items, total = self.store.list_page(query.page, query.limit, query.status)
+            items, total = self.store.list_page(
+                query.page, query.limit, query.status, query.search
+            )
             return Success(Page(items=items, total=total))
         except RecoveryStoreUnavailable:
             return Failure(AuthenticationUnavailable())

@@ -1,5 +1,6 @@
 """HTTP routes for the enrollment module."""
 
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response, status
@@ -81,9 +82,12 @@ def list_my_enrollments(
     limit: int = Query(default=20, ge=1, le=100),
     semester_id: UUID | None = None,
     status: EnrollmentStatus | None = None,
+    search: str | None = Query(default=None, min_length=1, max_length=100),
 ) -> EnrollmentListResponse:
     items = portal.enrollments.handle(
-        ListMyEnrollments(user.id, semester_id, status.value if status else None)
+        ListMyEnrollments(
+            user.id, semester_id, status.value if status else None, search
+        )
     )
     return EnrollmentListResponse(
         items=[
@@ -140,10 +144,16 @@ def list_enrollment(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
     course_class_id: UUID | None = None,
+    status_filter: Annotated[EnrollmentStatus | None, Query(alias="status")] = None,
+    search: str | None = Query(default=None, min_length=1, max_length=100),
 ) -> EnrollmentListResponse:
     listed = queries.list_page.handle(
         ListEnrollments(
-            page, limit, str(course_class_id) if course_class_id else None
+            page,
+            limit,
+            str(course_class_id) if course_class_id else None,
+            status_filter,
+            search,
         )
     )
     return EnrollmentListResponse(

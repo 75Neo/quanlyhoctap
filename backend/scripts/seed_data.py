@@ -26,10 +26,6 @@ from decimal import Decimal
 from uuid import UUID, uuid4
 
 import sqlalchemy as sa
-from pydantic import SecretStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlmodel import Session
-
 from app.core.config import app_config
 from app.core.database import create_database_engine
 from app.modules.academic.domain.types import (
@@ -99,6 +95,9 @@ from app.modules.notification.infrastructure.persistence.models import (
     SqlModelNotification,
     SqlModelNotificationRecipient,
 )
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlmodel import Session
 
 PASSWORD = "Vovanduy@123"
 TODAY = date.today()

@@ -1,20 +1,30 @@
 <script setup lang="ts">
-import { CircleCheck, CircleDashed, RefreshCw, Route } from "@lucide/vue";
+import { CircleCheck, CircleDashed, RefreshCw, Route, Search } from "@lucide/vue";
 import { useQuery } from "@pinia/colada";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { VProgressLinear } from "vuetify/components/VProgressLinear";
 
 import DataPanel from "@/components/DataPanel.vue";
 import ErrorState from "@/components/ErrorState.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
+import AppSelect from "@/components/ui/AppSelect.vue";
 import AppTable from "@/components/ui/AppTable.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import StatusChip from "@/components/ui/StatusChip.vue";
 import { api } from "@/utils/api";
 import { describeFailure, unwrap } from "@/utils/api-errors";
 import { formatNumber } from "@/utils/format";
+import { foldSearch } from "@/utils/search";
 
 definePage({ meta: { roles: ["STUDENT"], title: "Tiến độ đào tạo" } });
+
+const search = ref<string | null>(null);
+const completed = ref<boolean | null>(null);
+const completionOptions = [
+  { title: "Đã đạt", value: true },
+  { title: "Chưa đạt", value: false },
+];
 
 const query = useQuery({
   key: ["my", "learning-progress", "curriculum"],
@@ -31,6 +41,16 @@ const courses = computed(() =>
       a.recommended_semester - b.recommended_semester || a.course_code.localeCompare(b.course_code),
   ),
 );
+
+const items = computed(() => {
+  const term = foldSearch(search.value?.trim() ?? "");
+  return courses.value.filter(
+    (item) =>
+      (completed.value === null || item.completed === completed.value) &&
+      (!term || foldSearch(`${item.course_code} ${item.course_name}`).includes(term)),
+  );
+});
+
 const stats = computed(() => {
   const value = progress.value;
   if (!value) return [];
@@ -109,12 +129,33 @@ const headers = [
         :subtitle="`${courses.filter((item) => item.completed).length} / ${courses.length} học phần đã đạt`"
         title="Học phần trong chương trình"
       >
+        <div
+          class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-2 sm:px-7 lg:grid-cols-3"
+        >
+          <AppTextField
+            v-model="search"
+            clearable
+            hide-details
+            label="Tìm mã hoặc tên học phần"
+            :prepend-inner-icon="Search"
+          />
+          <AppSelect
+            v-model="completed"
+            clearable
+            hide-details
+            :items="completionOptions"
+            label="Tình trạng"
+          />
+        </div>
         <AppTable
           :empty-icon="Route"
-          empty-title="Chương trình chưa có học phần"
+          :empty-description="courses.length ? 'Thử đổi từ khóa hoặc bỏ bớt bộ lọc.' : undefined"
+          :empty-title="
+            courses.length ? 'Không tìm thấy học phần phù hợp' : 'Chương trình chưa có học phần'
+          "
           :headers="headers"
           item-value="course_id"
-          :items="courses"
+          :items="items"
           :loading="query.isLoading.value"
         >
           <template #item.recommended_semester="{ item }"

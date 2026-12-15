@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Archive, Megaphone, Plus, RefreshCw, Send } from "@lucide/vue";
+import { Archive, Megaphone, Plus, RefreshCw, Search, Send } from "@lucide/vue";
+import { refDebounced } from "@vueuse/core";
 import { computed, ref } from "vue";
 
 import {
@@ -7,6 +8,7 @@ import {
   NOTIFICATION_TYPE_LABELS,
   SENDABLE_TYPES,
   type Notification,
+  type NotificationStatus,
   type NotificationType,
 } from "#shared/types/notification";
 import DataPanel from "@/components/DataPanel.vue";
@@ -14,6 +16,8 @@ import PublishDialog from "@/components/notifications/PublishDialog.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import AppDataTable from "@/components/ui/AppDataTable.vue";
+import AppSelect from "@/components/ui/AppSelect.vue";
+import AppTextField from "@/components/ui/AppTextField.vue";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import EntityFormDialog from "@/components/ui/EntityFormDialog.vue";
 import RowActions from "@/components/ui/RowActions.vue";
@@ -25,7 +29,7 @@ import { usePagedList } from "@/composables/usePagedList";
 import { useRole } from "@/composables/useRole";
 import { api } from "@/utils/api";
 import { ensure, unwrap } from "@/utils/api-errors";
-import type { FormField, FormValues } from "@/utils/form";
+import { choices, type FormField, type FormValues } from "@/utils/form";
 import { formatDateTime } from "@/utils/format";
 import { markdownToText } from "@/utils/markdown";
 
@@ -47,8 +51,19 @@ const classes = useCourseClasses(() => !isLecturer.value);
 const classLabel = (id: string | null) =>
   id ? (myClasses.items.value.find((item) => item.id === id)?.class_code ?? classes.label(id)) : "";
 
+const search = ref<string | null>("");
+const term = refDebounced(
+  computed(() => search.value?.trim() || undefined),
+  350,
+);
+const status = ref<NotificationStatus | null>(null);
+const hasFilters = computed(() => Boolean(term.value || status.value));
 const list = usePagedList({
   key: ["notifications", "sent"],
+  filters: () => ({
+    search: term.value,
+    status: status.value ?? undefined,
+  }),
   load: (query) => unwrap(api.GET("/notifications/sent", { params: { query } })),
 });
 
@@ -183,11 +198,33 @@ function archive(item: Notification) {
           Làm mới
         </AppButton>
       </template>
+      <div
+        class="border-line grid gap-3 border-b px-5 py-4 sm:grid-cols-[minmax(0,24rem)_14rem] sm:px-7"
+      >
+        <AppTextField
+          v-model="search"
+          clearable
+          hide-details
+          label="Tìm theo tiêu đề hoặc nội dung"
+          maxlength="200"
+          :prepend-inner-icon="Search"
+        />
+        <AppSelect
+          v-model="status"
+          clearable
+          hide-details
+          :items="choices(NOTIFICATION_STATUS)"
+          label="Trạng thái"
+        />
+      </div>
       <AppDataTable
         v-model:limit="list.limit.value"
         v-model:page="list.page.value"
+        :empty-description="hasFilters ? 'Thử đổi từ khóa hoặc bộ lọc.' : undefined"
         :empty-icon="Megaphone"
-        empty-title="Bạn chưa soạn thông báo nào"
+        :empty-title="
+          hasFilters ? 'Không tìm thấy thông báo phù hợp' : 'Bạn chưa soạn thông báo nào'
+        "
         :failure="list.failure.value"
         :headers="headers"
         :items="list.items.value"

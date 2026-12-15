@@ -83,9 +83,10 @@ def list_curriculums(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
     status_filter: Annotated[CurriculumStatus | None, Query(alias="status")] = None,
+    search: str | None = Query(default=None, max_length=200),
 ) -> CurriculumListResponse:
     listed = queries.list_curriculums.handle(
-        ListCurriculums(page, limit, status_filter)
+        ListCurriculums(page, limit, status_filter, search)
     )
     return CurriculumListResponse(
         items=[CurriculumResponse.model_validate(item) for item in listed.items],

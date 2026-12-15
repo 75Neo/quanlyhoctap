@@ -1539,7 +1539,10 @@ export interface components {
         AttendanceStatus: "PRESENT" | "ABSENT" | "LATE" | "EXCUSED";
         /** Body_grade_import_preview_grades_classes__course_class_id__import_preview_post */
         Body_grade_import_preview_grades_classes__course_class_id__import_preview_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** CalendarEvent */
@@ -3261,6 +3264,9 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                search?: string | null;
+                status?: components["schemas"]["UserStatus"] | null;
+                role?: components["schemas"]["Role"] | null;
             };
             header?: never;
             path?: never;
@@ -3539,6 +3545,7 @@ export interface operations {
                 page?: number;
                 limit?: number;
                 status?: ("PENDING" | "ISSUED" | "EXPIRED" | "REJECTED" | "COMPLETED") | null;
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -3661,6 +3668,7 @@ export interface operations {
                 page?: number;
                 limit?: number;
                 status?: components["schemas"]["CurriculumStatus"] | null;
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -3954,6 +3962,7 @@ export interface operations {
                 page?: number;
                 limit?: number;
                 status?: components["schemas"]["AcademicYearStatus"] | null;
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -4116,6 +4125,7 @@ export interface operations {
                 limit?: number;
                 academic_year_id?: string | null;
                 status?: components["schemas"]["SemesterStatus"] | null;
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -4277,6 +4287,7 @@ export interface operations {
                 page?: number;
                 limit?: number;
                 status?: components["schemas"]["CourseStatus"] | null;
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -4569,6 +4580,8 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                search?: string | null;
+                status?: components["schemas"]["StudentStatus"] | null;
             };
             header?: never;
             path?: never;
@@ -4729,6 +4742,8 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                search?: string | null;
+                status?: components["schemas"]["LecturerStatus"] | null;
             };
             header?: never;
             path?: never;
@@ -4889,6 +4904,8 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                status?: components["schemas"]["RoomStatus"] | null;
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -5342,6 +5359,7 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -5985,6 +6003,9 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                semester_id?: string | null;
+                status?: components["schemas"]["RegistrationPeriodStatus"] | null;
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -6208,6 +6229,8 @@ export interface operations {
                 page?: number;
                 limit?: number;
                 course_class_id?: string | null;
+                status?: components["schemas"]["EnrollmentStatus"] | null;
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -6370,6 +6393,7 @@ export interface operations {
                 limit?: number;
                 semester_id?: string | null;
                 status?: components["schemas"]["EnrollmentStatus"] | null;
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -7124,6 +7148,8 @@ export interface operations {
                 page?: number;
                 limit?: number;
                 unread_only?: boolean;
+                search?: string | null;
+                type?: components["schemas"]["NotificationType"] | null;
             };
             header?: never;
             path?: never;
@@ -7178,6 +7204,8 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                search?: string | null;
+                status?: components["schemas"]["NotificationStatus"] | null;
             };
             header?: never;
             path?: never;

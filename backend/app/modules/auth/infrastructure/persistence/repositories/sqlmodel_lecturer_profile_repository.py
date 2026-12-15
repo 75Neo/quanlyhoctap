@@ -1,17 +1,23 @@
 from uuid import UUID
 
+from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.sql.elements import ColumnElement
 from sqlmodel import Session, col, func, select
 
 from app.modules.auth.domain.entities import Lecturer
 from app.modules.auth.domain.repositories.profile_repositories import (
     LecturerProfileRepository,
 )
+from app.modules.auth.domain.types import LecturerStatus
 from app.modules.auth.infrastructure.persistence.mappers.sqlmodel_lecturer_mapper import (
     SqlModelLecturerMapper,
 )
 from app.modules.auth.infrastructure.persistence.models.sqlmodel_lecturer import (
     SqlModelLecturer,
+)
+from app.modules.auth.infrastructure.persistence.models.sqlmodel_user import (
+    SqlModelUser,
 )
 from app.shared.errors import StorageConflict
 
@@ -24,8 +30,38 @@ class SqlModelLecturerProfileRepository(LecturerProfileRepository):
         row = self.session.get(SqlModelLecturer, UUID(user_id))
         return SqlModelLecturerMapper.to_domain(row) if row is not None else None
 
-    def list_page(self, page: int, limit: int) -> list[Lecturer]:
-        statement = select(SqlModelLecturer)
+    @staticmethod
+    def _filters(
+        search: str | None, status: LecturerStatus | None, search_accounts: bool
+    ) -> list[ColumnElement[bool]]:
+        conditions: list[ColumnElement[bool]] = []
+        if search and (term := search.strip()):
+            match = col(SqlModelLecturer.lecturer_code).icontains(term, autoescape=True)
+            if search_accounts:
+                accounts = select(col(SqlModelUser.id)).where(
+                    or_(
+                        col(SqlModelUser.full_name).icontains(term, autoescape=True),
+                        col(SqlModelUser.email).icontains(term, autoescape=True),
+                    )
+                )
+                match = or_(match, col(SqlModelLecturer.user_id).in_(accounts))
+            conditions.append(match)
+        if status is not None:
+            conditions.append(col(SqlModelLecturer.status) == status)
+        return conditions
+
+    def list_page(
+        self,
+        page: int,
+        limit: int,
+        *,
+        search: str | None = None,
+        status: LecturerStatus | None = None,
+        search_accounts: bool = False,
+    ) -> list[Lecturer]:
+        statement = select(SqlModelLecturer).where(
+            *self._filters(search, status, search_accounts)
+        )
         statement = statement.order_by(col(SqlModelLecturer.user_id))
         statement = statement.offset((page - 1) * limit).limit(limit)
         return [
@@ -33,10 +69,19 @@ class SqlModelLecturerProfileRepository(LecturerProfileRepository):
             for row in self.session.exec(statement)
         ]
 
-    def count(self) -> int:
-        return self.session.exec(
-            select(func.count()).select_from(SqlModelLecturer)
-        ).one()
+    def count(
+        self,
+        *,
+        search: str | None = None,
+        status: LecturerStatus | None = None,
+        search_accounts: bool = False,
+    ) -> int:
+        statement = (
+            select(func.count())
+            .select_from(SqlModelLecturer)
+            .where(*self._filters(search, status, search_accounts))
+        )
+        return self.session.exec(statement).one()
 
     def add(self, entity: Lecturer) -> Lecturer:
         row = SqlModelLecturerMapper.to_model(entity)

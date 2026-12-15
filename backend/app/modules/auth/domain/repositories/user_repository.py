@@ -1,17 +1,32 @@
 from abc import ABC, abstractmethod
+from typing import Protocol
 
 from app.modules.auth.domain.entities import User
+from app.modules.auth.domain.types.role import Role
+from app.modules.auth.domain.types.user_status import UserStatus
+
+
+class UserListRepository(Protocol):
+    def get_users(
+        self,
+        page: int,
+        limit: int,
+        *,
+        search: str | None = None,
+        status: UserStatus | None = None,
+        role: Role | None = None,
+    ) -> list[User]: ...
+
+    def count_users(
+        self,
+        *,
+        search: str | None = None,
+        status: UserStatus | None = None,
+        role: Role | None = None,
+    ) -> int: ...
 
 
 class UserRepository(ABC):
-    @abstractmethod
-    def get_users(self, page: int, limit: int) -> list[User]:
-        pass
-
-    @abstractmethod
-    def count_users(self) -> int:
-        pass
-
     @abstractmethod
     def add_user(self, user: User) -> User:
         pass

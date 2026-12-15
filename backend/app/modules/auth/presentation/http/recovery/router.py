@@ -131,9 +131,12 @@ def list_recovery_requests(
         Literal["PENDING", "ISSUED", "EXPIRED", "REJECTED", "COMPLETED"] | None,
         Query(alias="status"),
     ] = None,
+    search: str | None = Query(default=None, max_length=254),
 ) -> RecoveryTicketPage:
     listed = unwrap_result(
-        queries.list_page.handle(ListRecoveryRequests(user, page, limit, status_filter))
+        queries.list_page.handle(
+            ListRecoveryRequests(user, page, limit, status_filter, search)
+        )
     )
     response.headers["Cache-Control"] = "no-store"
     return RecoveryTicketPage(

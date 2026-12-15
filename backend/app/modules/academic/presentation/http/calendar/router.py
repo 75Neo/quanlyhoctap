@@ -89,9 +89,10 @@ def list_academic_years(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, ge=1, le=100),
     status_filter: Annotated[AcademicYearStatus | None, Query(alias="status")] = None,
+    search: str | None = Query(default=None, max_length=200),
 ) -> AcademicYearListResponse:
     listed = queries.list_academic_years.handle(
-        ListAcademicYears(page, limit, status_filter)
+        ListAcademicYears(page, limit, status_filter, search)
     )
     return AcademicYearListResponse(
         items=[AcademicYearResponse.model_validate(year) for year in listed.items],
@@ -171,6 +172,7 @@ def list_semesters(
     limit: int = Query(default=20, ge=1, le=100),
     academic_year_id: UUID | None = None,
     status_filter: Annotated[SemesterStatus | None, Query(alias="status")] = None,
+    search: str | None = Query(default=None, max_length=200),
 ) -> SemesterListResponse:
     listed = queries.list_semesters.handle(
         ListSemesters(
@@ -178,6 +180,7 @@ def list_semesters(
             limit,
             str(academic_year_id) if academic_year_id is not None else None,
             status_filter,
+            search,
         )
     )
     return SemesterListResponse(

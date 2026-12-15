@@ -1,9 +1,11 @@
+from sqlalchemy import or_
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.sql.elements import ColumnElement
 from sqlmodel import Session, col, func, select, update
 
 from app.modules.auth.domain.entities import User
 from app.modules.auth.domain.repositories import UserRepository
-from app.modules.auth.domain.types import UserStatus
+from app.modules.auth.domain.types import Role, UserStatus
 from app.modules.auth.infrastructure.persistence.mappers import SqlModelUserMapper
 from app.modules.auth.infrastructure.persistence.models import SqlModelUser
 
@@ -14,12 +16,39 @@ class SqlModelUserRepository(UserRepository):
     def __init__(self, session: Session):
         self.session = session
 
-    def get_users(self, page: int, limit: int) -> list[User]:
+    @staticmethod
+    def _filters(
+        search: str | None, status: UserStatus | None, role: Role | None
+    ) -> list[ColumnElement[bool]]:
+        conditions: list[ColumnElement[bool]] = []
+        if search and (term := search.strip()):
+            conditions.append(
+                or_(
+                    col(SqlModelUser.full_name).icontains(term, autoescape=True),
+                    col(SqlModelUser.email).icontains(term, autoescape=True),
+                )
+            )
+        if status is not None:
+            conditions.append(col(SqlModelUser.status) == status)
+        if role is not None:
+            conditions.append(col(SqlModelUser.role) == role)
+        return conditions
+
+    def get_users(
+        self,
+        page: int,
+        limit: int,
+        *,
+        search: str | None = None,
+        status: UserStatus | None = None,
+        role: Role | None = None,
+    ) -> list[User]:
         if page < 1 or limit < 1:
             raise ValueError("page and limit must be greater than zero")
 
         statement = (
             select(SqlModelUser)
+            .where(*self._filters(search, status, role))
             .order_by(col(SqlModelUser.created_at), col(SqlModelUser.id))
             .offset((page - 1) * limit)
             .limit(limit)
@@ -28,8 +57,18 @@ class SqlModelUserRepository(UserRepository):
             SqlModelUserMapper.to_domain(user) for user in self.session.exec(statement)
         ]
 
-    def count_users(self) -> int:
-        statement = select(func.count()).select_from(SqlModelUser)
+    def count_users(
+        self,
+        *,
+        search: str | None = None,
+        status: UserStatus | None = None,
+        role: Role | None = None,
+    ) -> int:
+        statement = (
+            select(func.count())
+            .select_from(SqlModelUser)
+            .where(*self._filters(search, status, role))
+        )
         return self.session.exec(statement).one()
 
     def add_user(self, user: User) -> User:
