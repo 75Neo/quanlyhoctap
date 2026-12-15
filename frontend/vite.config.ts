@@ -9,7 +9,17 @@ import VueRouter from "vue-router/vite";
 
 export default defineConfig({
   plugins: [
-    VueRouter({ routesFolder: "app/pages" }),
+    VueRouter({
+      routesFolder: "app/pages",
+      caseSensitive: true,
+      beforeWriteFiles(root) {
+        for (const route of root) {
+          if (route.isPassThrough && route.name === "/(auth)") {
+            route.addToMeta({ public: true });
+          }
+        }
+      },
+    }),
     vue(),
     vueDevTools(),
     tailwindcss(),

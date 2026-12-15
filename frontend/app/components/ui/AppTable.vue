@@ -53,7 +53,7 @@ const slotNames = computed(() => Object.keys(slots) as (keyof Slots)[]);
     :item-value="itemValue"
     :items="items"
     :items-per-page="-1"
-    :loading="loading"
+    :loading="loading && items.length > 0"
     :sort-asc-icon="ArrowUp"
     :sort-desc-icon="ArrowDown"
   >
@@ -62,15 +62,16 @@ const slotNames = computed(() => Object.keys(slots) as (keyof Slots)[]);
     </template>
     <template #no-data>
       <ErrorState
-        v-if="failure"
+        v-if="failure && !loading"
         description="Không tải được dữ liệu."
         :title="failure"
         @retry="$emit('retry')"
       />
       <EmptyState
-        v-else-if="!loading"
+        v-else
         :description="emptyDescription"
         :icon="emptyIcon"
+        :loading="loading"
         :title="emptyTitle"
       />
     </template>

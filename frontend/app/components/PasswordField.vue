@@ -33,9 +33,11 @@ const [visible, toggle] = useToggle(false);
       <AppButton
         :aria-label="visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
         :aria-pressed="visible"
+        class="focus-visible:outline-primary min-h-11 min-w-11 focus-visible:outline-2"
         density="comfortable"
         :icon="visible ? EyeOff : Eye"
         size="small"
+        type="button"
         @click="toggle()"
         tone="text"
       />

@@ -218,9 +218,10 @@ const failure = computed(
 
     <ErrorState v-if="failure" :title="failure" @retry="sessions.refetch()" />
     <EmptyState
-      v-else-if="!sessions.isLoading.value && !mine.length"
+      v-else-if="!mine.length"
       description="Giáo vụ tạo buổi học từ lịch học của lớp; buổi học do bạn phụ trách sẽ hiện ở đây."
       :icon="ClipboardCheck"
+      :loading="sessions.isLoading.value"
       title="Chưa có buổi học để điểm danh"
     />
     <template v-else-if="selected">

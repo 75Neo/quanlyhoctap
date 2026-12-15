@@ -91,9 +91,10 @@ function badge(event: CalendarEvent) {
 
     <ErrorState v-if="failure" :title="failure" @retry="$emit('retry')" />
     <EmptyState
-      v-else-if="!loading && !events.length"
+      v-else-if="!events.length"
       description="Dùng các nút phía trên để xem tuần khác."
       :icon="CalendarDays"
+      :loading="loading"
       :title="emptyTitle"
     />
     <ol v-else class="bg-line grid gap-px md:grid-cols-7" aria-label="Lịch theo tuần">

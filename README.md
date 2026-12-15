@@ -13,6 +13,17 @@
 | Giảng viên     | Lịch giảng dạy, điểm danh, nhập điểm (kể cả từ file Excel), gửi thông báo      |
 | Sinh viên      | Đăng ký/huỷ học phần, lịch học/thi, kết quả học tập, GPA, tiến độ chương trình |
 
+## Dữ liệu mẫu
+
+Sau khi đã cấu hình `.env`, chạy `just migrate` rồi `just seed-data` để nạp một bộ dữ liệu nhiều năm học (năm học, học kỳ, chương trình đào tạo, lớp học phần, lịch học, lịch thi, đăng ký học phần, điểm, điểm danh và thông báo). Lệnh này xoá dữ liệu nghiệp vụ hiện có trước khi nạp lại.
+
+- Quản trị viên: email và mật khẩu lấy từ `ADMIN_EMAIL`/`ADMIN_PASSWORD` trong `backend/.env`.
+- Cán bộ giáo vụ: `aa01@husc.edu.vn`, `aa02@husc.edu.vn`.
+- Giảng viên: `gv001@husc.edu.vn` … `gv015@husc.edu.vn`.
+- Sinh viên: mã như `23cntt001@husc.edu.vn`, `25ktpm004@husc.edu.vn` …
+
+Mọi tài khoản mẫu (trừ quản trị viên) dùng chung mật khẩu `Vovanduy@123`.
+
 ## Nhóm 3
 
 Bài thi kết thúc học phần, môn Phân tích và thiết kế hệ thống thông tin.

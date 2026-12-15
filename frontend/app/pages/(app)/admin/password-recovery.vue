@@ -284,9 +284,9 @@ function closeLink() {
             </AppButton>
           </div>
         </template>
-        <template #no-data>
+        <template #no-data="{ loading }">
           <ErrorState
-            v-if="failure"
+            v-if="failure && !loading"
             description="Không thể tải danh sách."
             :title="failure"
             @retry="refetch()"
@@ -295,6 +295,7 @@ function closeLink() {
             v-else
             description="Chưa có yêu cầu nào thuộc trạng thái đã chọn."
             :icon="KeyRound"
+            :loading="loading"
             title="Không có yêu cầu"
           />
         </template>

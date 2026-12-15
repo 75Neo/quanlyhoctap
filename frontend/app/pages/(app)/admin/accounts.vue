@@ -194,9 +194,9 @@ function onSaved(message: string) {
           </div>
         </template>
 
-        <template #no-data>
+        <template #no-data="{ loading }">
           <ErrorState
-            v-if="failure"
+            v-if="failure && !loading"
             description="Không tải được danh sách tài khoản."
             :title="failure"
             @retry="refetch()"
@@ -205,6 +205,7 @@ function onSaved(message: string) {
             v-else
             description="Tạo tài khoản đầu tiên bằng nút phía trên."
             :icon="UserCog"
+            :loading="loading"
             title="Chưa có tài khoản nào"
           />
         </template>

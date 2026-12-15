@@ -15,7 +15,6 @@ import {
   VListSubheader,
 } from "vuetify/components/VList";
 import { VPagination } from "vuetify/components/VPagination";
-import { VSkeletonLoader } from "vuetify/components/VSkeletonLoader";
 
 import { NOTIFICATION_TYPE_LABELS, type InboxNotification } from "#shared/types/notification";
 import EmptyState from "@/components/EmptyState.vue";
@@ -157,11 +156,6 @@ const markAll = useAction(async () => {
       variant="flat"
     >
       <ErrorState v-if="list.failure.value" :title="list.failure.value" @retry="list.refetch()" />
-      <VSkeletonLoader
-        v-else-if="list.isLoading.value && !list.items.value.length"
-        class="bg-transparent px-3 py-2"
-        type="list-item-avatar-two-line@5"
-      />
       <EmptyState
         v-else-if="!list.items.value.length"
         :description="
@@ -170,6 +164,7 @@ const markAll = useAction(async () => {
             : 'Thông báo mới sẽ xuất hiện ở đây.'
         "
         :icon="unreadOnly ? CheckCheck : Inbox"
+        :loading="list.isLoading.value"
         :title="unreadOnly ? 'Không còn thông báo chưa đọc' : 'Hộp thư trống'"
       />
       <VList v-else class="py-0" lines="three">

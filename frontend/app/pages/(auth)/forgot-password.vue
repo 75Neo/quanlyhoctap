@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { ArrowLeft, MailCheck, Mail, Send } from "@lucide/vue";
+import { ArrowLeft, Mail, Send } from "@lucide/vue";
 import { ref } from "vue";
 import { VForm } from "vuetify/components/VForm";
 import { VTextField } from "vuetify/components/VTextField";
 
-import AppEyebrow from "@/components/AppEyebrow.vue";
 import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
 import { useAction } from "@/composables/useAction";
@@ -34,24 +33,16 @@ async function onSubmit() {
 
 <template>
   <div>
-    <AppEyebrow>Bảo mật tài khoản</AppEyebrow>
-    <h1 class="text-ink mt-3 text-3xl font-extrabold tracking-[-0.05em]">Khôi phục mật khẩu</h1>
+    <h1 class="text-ink text-2xl font-bold tracking-tight sm:text-3xl">Khôi phục mật khẩu</h1>
     <p class="text-ink-soft mt-2 text-sm leading-7">
       Gửi yêu cầu đến quản trị viên. Sau khi xác minh, quản trị viên sẽ gửi liên kết đặt lại mật
       khẩu qua email chính thức của trường.
     </p>
 
-    <div
-      v-if="sent"
-      class="border-success/20 bg-success/5 mt-6 flex gap-4 rounded-2xl border p-5"
-      role="status"
-    >
-      <MailCheck aria-hidden="true" class="text-success shrink-0" :size="24" />
-      <p class="text-ink-soft text-sm leading-6">
-        Nếu email thuộc một tài khoản hợp lệ, yêu cầu đã được ghi nhận. Vui lòng chờ quản trị viên
-        liên hệ qua email của trường.
-      </p>
-    </div>
+    <AppAlert v-if="sent" class="mt-6" role="status" type="success">
+      Nếu email thuộc một tài khoản hợp lệ, yêu cầu đã được ghi nhận. Vui lòng chờ quản trị viên
+      liên hệ qua email của trường.
+    </AppAlert>
     <AppAlert v-if="request.failure.value" class="mt-5" type="error">
       {{ request.failure.value }}
     </AppAlert>
@@ -71,6 +62,7 @@ async function onSubmit() {
       />
       <AppButton
         block
+        class="focus-visible:outline-primary min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2"
         :loading="request.pending.value"
         :prepend-icon="Send"
         size="large"
@@ -81,11 +73,12 @@ async function onSubmit() {
       </AppButton>
     </VForm>
 
-    <RouterLink
-      class="text-brand mt-7 flex items-center justify-center gap-1 rounded text-sm font-semibold hover:underline"
+    <AppButton
+      class="text-brand focus-visible:outline-primary mx-auto mt-5 flex min-h-11 w-fit focus-visible:outline-2"
+      :prepend-icon="ArrowLeft"
       to="/login"
     >
-      <ArrowLeft aria-hidden="true" class="size-4" /> Về trang đăng nhập
-    </RouterLink>
+      Về trang đăng nhập
+    </AppButton>
   </div>
 </template>

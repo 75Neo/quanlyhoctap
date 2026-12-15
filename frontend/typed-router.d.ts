@@ -552,16 +552,6 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'app/pages/(auth)/_parent.vue': {
-      routes:
-        | '/(auth)/forgot-password'
-        | '/(auth)/login'
-        | '/(auth)/reset-password'
-      views:
-        | 'default'
-      pathParamNames:
-        | never
-    }
     'app/pages/(auth)/forgot-password.vue': {
       routes:
         | '/(auth)/forgot-password'

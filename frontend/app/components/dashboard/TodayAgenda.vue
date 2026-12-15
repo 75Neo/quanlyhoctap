@@ -36,7 +36,12 @@ function time(event: CalendarEvent) {
 <template>
   <DataPanel :icon="CalendarCheck" :subtitle="`${events.length} buổi`" :title="title">
     <ErrorState v-if="failure" :title="failure" @retry="$emit('retry')" />
-    <EmptyState v-else-if="!loading && !events.length" :icon="CalendarCheck" :title="emptyTitle" />
+    <EmptyState
+      v-else-if="!events.length"
+      :icon="CalendarCheck"
+      :loading="loading"
+      :title="emptyTitle"
+    />
     <VList v-else class="py-0" lines="two">
       <template v-for="(event, index) in events" :key="`${event.kind}-${event.id}`">
         <VDivider v-if="index > 0" />

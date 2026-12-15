@@ -129,9 +129,10 @@ function register(item: CourseClass) {
     </PageHeader>
 
     <EmptyState
-      v-if="!periods.isLoading.value && !open.length"
+      v-if="!open.length"
       description="Hiện chưa có đợt đăng ký nào đang mở. Theo dõi thông báo từ phòng đào tạo."
       :icon="CalendarClock"
+      :loading="periods.isLoading.value"
       title="Chưa đến thời gian đăng ký"
     />
     <template v-else-if="period">

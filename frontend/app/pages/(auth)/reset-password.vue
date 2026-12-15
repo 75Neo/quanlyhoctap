@@ -4,7 +4,6 @@ import { ref } from "vue";
 import { useRoute } from "vue-router";
 import { VForm } from "vuetify/components/VForm";
 
-import AppEyebrow from "@/components/AppEyebrow.vue";
 import PasswordField from "@/components/PasswordField.vue";
 import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -47,8 +46,7 @@ async function onSubmit() {
 
 <template>
   <div>
-    <AppEyebrow>Bảo mật tài khoản</AppEyebrow>
-    <h1 class="text-ink mt-3 text-3xl font-extrabold tracking-[-0.05em]">Đặt lại mật khẩu</h1>
+    <h1 class="text-ink text-2xl font-bold tracking-tight sm:text-3xl">Đặt lại mật khẩu</h1>
     <p class="text-ink-soft mt-2 text-sm leading-7">
       Liên kết chỉ sử dụng được một lần và có hiệu lực trong 2 giờ.
     </p>
@@ -83,7 +81,7 @@ async function onSubmit() {
       />
       <AppButton
         block
-        class="mt-3"
+        class="focus-visible:outline-primary mt-3 min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2"
         :loading="reset.pending.value"
         :prepend-icon="KeyRound"
         size="large"
@@ -94,11 +92,12 @@ async function onSubmit() {
       </AppButton>
     </VForm>
 
-    <RouterLink
-      class="text-brand mt-7 flex items-center justify-center gap-1 rounded text-sm font-semibold hover:underline"
+    <AppButton
+      class="text-brand focus-visible:outline-primary mx-auto mt-5 flex min-h-11 w-fit focus-visible:outline-2"
+      :prepend-icon="ArrowLeft"
       to="/login"
     >
-      <ArrowLeft aria-hidden="true" class="size-4" /> Về trang đăng nhập
-    </RouterLink>
+      Về trang đăng nhập
+    </AppButton>
   </div>
 </template>

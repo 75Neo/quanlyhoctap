@@ -6,7 +6,6 @@ import { VForm } from "vuetify/components/VForm";
 import { VTextField } from "vuetify/components/VTextField";
 
 import { HOME_ROUTE } from "#shared/types/role";
-import AppEyebrow from "@/components/AppEyebrow.vue";
 import PasswordField from "@/components/PasswordField.vue";
 import AppAlert from "@/components/ui/AppAlert.vue";
 import AppButton from "@/components/ui/AppButton.vue";
@@ -43,11 +42,8 @@ async function onSubmit() {
 
 <template>
   <div>
-    <AppEyebrow>Truy cập tài khoản</AppEyebrow>
-    <h1 class="text-ink mt-3 text-3xl font-extrabold tracking-[-0.05em]">Chào mừng trở lại</h1>
-    <p class="text-ink-soft mt-2 text-sm leading-7">
-      Đăng nhập bằng email được nhà trường cấp để tiếp tục.
-    </p>
+    <h1 class="text-ink text-2xl font-bold tracking-tight sm:text-3xl">Đăng nhập</h1>
+    <p class="text-ink-soft mt-2 text-sm leading-7">Sử dụng email do nhà trường cấp.</p>
 
     <AppAlert v-if="route.query.changed === '1'" class="mt-5" density="comfortable" type="success">
       Đổi mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới.
@@ -56,7 +52,7 @@ async function onSubmit() {
       {{ signIn.failure.value }}
     </AppAlert>
 
-    <VForm ref="form" class="mt-8 flex flex-col gap-2" @submit.prevent="onSubmit">
+    <VForm ref="form" class="mt-6 flex flex-col gap-2" @submit.prevent="onSubmit">
       <VTextField
         v-model="email"
         autocomplete="username"
@@ -76,16 +72,16 @@ async function onSubmit() {
         :rules="loginPasswordRules"
       />
 
-      <RouterLink
-        class="text-brand -mt-1 self-end rounded text-sm font-semibold hover:underline"
+      <AppButton
+        class="text-brand focus-visible:outline-primary min-h-11 self-end focus-visible:outline-2"
         to="/forgot-password"
       >
         Quên mật khẩu?
-      </RouterLink>
+      </AppButton>
 
       <AppButton
         block
-        class="mt-4"
+        class="focus-visible:outline-primary mt-2 min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2"
         :loading="signIn.pending.value"
         :prepend-icon="LogIn"
         size="large"

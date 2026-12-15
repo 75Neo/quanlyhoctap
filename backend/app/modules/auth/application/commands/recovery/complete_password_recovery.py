@@ -44,8 +44,7 @@ class CompletePasswordRecoveryHandler:
         self.store = store
 
     def handle(self, command: CompletePasswordRecovery) -> Result[None, RecoveryError]:
-        # Reject arbitrary tokens before invoking the expensive password hasher.
-        # Preflight does not consume the command.token, so hashing failures remain retryable.
+        # Reject invalid tokens before hashing without consuming them on a hashing failure.
         try:
             if not self.store.has_live_token(command.token):
                 return Failure(InvalidRecoveryToken())
@@ -55,8 +54,7 @@ class CompletePasswordRecoveryHandler:
         if not is_successful(hashed):
             return Failure(AuthenticationUnavailable())
         new_hash = hashed.unwrap()
-        # Consumption is atomic. Any failure after this point burns the command.token
-        # so a link cannot be replayed following a partial password update.
+        # Consume the token atomically so partial updates cannot leave a replayable link.
         try:
             ticket = self.store.consume(command.token)
         except RecoveryStoreUnavailable:

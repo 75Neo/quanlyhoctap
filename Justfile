@@ -38,6 +38,9 @@ migrate:
 seed:
   cd backend && uv run --package backend python -m scripts.seed_admin
 
+seed-data:
+  cd backend && uv run --package backend python -m scripts.seed_data --yes
+
 bootstrap: setup deps
   just docker-up
   just migrate

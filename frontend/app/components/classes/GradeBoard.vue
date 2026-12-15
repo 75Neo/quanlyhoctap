@@ -230,9 +230,10 @@ const loading = computed(
 
     <ErrorState v-if="failure" :title="failure" @retry="grades.refetch()" />
     <EmptyState
-      v-else-if="!loading && (!components.items.value.length || !students.length)"
+      v-else-if="!components.items.value.length || !students.length"
       description="Bảng điểm hiển thị khi lớp có sinh viên và thành phần điểm."
       :icon="Table2"
+      :loading="loading"
       title="Chưa có dữ liệu điểm"
     />
     <div v-else class="overflow-x-auto">

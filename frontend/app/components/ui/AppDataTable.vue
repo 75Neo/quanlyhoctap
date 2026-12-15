@@ -54,11 +54,13 @@ const props = withDefaults(
 defineEmits<{ retry: [] }>();
 
 type Slots = { [K in `item.${string}`]?: (props: { item: T }) => unknown } & {
-  "no-data"?: () => unknown;
+  "no-data"?: (props: { loading: boolean }) => unknown;
 };
 
 const slots = defineSlots<Slots>();
-const slotNames = computed(() => Object.keys(slots) as (keyof Slots)[]);
+const slotNames = computed(
+  () => Object.keys(slots).filter((name) => name.startsWith("item.")) as `item.${string}`[],
+);
 
 const pages = computed(() => Math.max(1, Math.ceil(props.total / limit.value)));
 const range = computed(() => {
@@ -86,7 +88,7 @@ function onLimit(value: number) {
     :items-length="total"
     :items-per-page="limit"
     :item-value="itemValue"
-    :loading="loading"
+    :loading="loading && items.length > 0"
     :page="page"
     :sort-asc-icon="ArrowUp"
     :sort-desc-icon="ArrowDown"
@@ -94,19 +96,22 @@ function onLimit(value: number) {
     <template v-for="name in slotNames" #[name]="slotProps">
       <slot :name="name" v-bind="slotProps as { item: T }" />
     </template>
-    <template v-if="!slots['no-data']" #no-data>
-      <ErrorState
-        v-if="failure"
-        description="Không tải được dữ liệu."
-        :title="failure"
-        @retry="$emit('retry')"
-      />
-      <EmptyState
-        v-else-if="!loading"
-        :description="emptyDescription"
-        :icon="emptyIcon"
-        :title="emptyTitle"
-      />
+    <template #no-data>
+      <slot name="no-data" :loading="loading">
+        <ErrorState
+          v-if="failure && !loading"
+          description="Không tải được dữ liệu."
+          :title="failure"
+          @retry="$emit('retry')"
+        />
+        <EmptyState
+          v-else
+          :description="emptyDescription"
+          :icon="emptyIcon"
+          :loading="loading"
+          :title="emptyTitle"
+        />
+      </slot>
     </template>
   </VDataTableServer>
 
