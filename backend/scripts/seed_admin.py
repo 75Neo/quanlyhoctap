@@ -8,6 +8,11 @@ import sys
 from datetime import UTC, datetime
 from uuid import uuid4
 
+from pydantic import EmailStr, SecretStr, TypeAdapter, ValidationError
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.exc import SQLAlchemyError
+from sqlmodel import Session
+
 from app.core.config import app_config
 from app.core.database import create_database_engine
 from app.modules.auth.domain.entities import User
@@ -16,10 +21,6 @@ from app.modules.auth.infrastructure.adapters.security_password import hash_pass
 from app.modules.auth.infrastructure.persistence.repositories import (
     SqlModelUserRepository,
 )
-from pydantic import EmailStr, SecretStr, TypeAdapter, ValidationError
-from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy.exc import SQLAlchemyError
-from sqlmodel import Session
 
 
 class SeedAdminConfig(BaseSettings):

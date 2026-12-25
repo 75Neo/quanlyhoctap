@@ -2,6 +2,7 @@ from datetime import date
 from unittest.mock import Mock
 
 import pytest
+
 from app.modules.academic.application.commands.calendar.create_academic_year import (
     CreateAcademicYear,
     CreateAcademicYearHandler,

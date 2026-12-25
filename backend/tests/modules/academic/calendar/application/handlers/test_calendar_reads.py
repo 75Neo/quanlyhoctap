@@ -3,6 +3,7 @@
 from unittest.mock import Mock
 
 import pytest
+
 from app.modules.academic.application.errors import CalendarNotFound
 from app.modules.academic.application.queries.calendar.get_academic_year import (
     GetAcademicYear,

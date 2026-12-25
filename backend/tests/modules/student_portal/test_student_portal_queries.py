@@ -2,6 +2,7 @@ from decimal import Decimal
 from unittest.mock import Mock
 
 import pytest
+
 from app.modules.student_portal.application.errors import PortalNotFound
 from app.modules.student_portal.application.queries.enrollments import (
     GetEnrollmentSummary,

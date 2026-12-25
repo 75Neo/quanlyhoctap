@@ -5,6 +5,7 @@ from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
+
 from app.modules.course_class.application.commands.attendance.create_attendance import (
     CreateAttendance,
     CreateAttendanceHandler,

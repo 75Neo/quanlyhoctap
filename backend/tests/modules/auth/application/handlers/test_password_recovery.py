@@ -3,6 +3,8 @@ from datetime import UTC, datetime
 from unittest.mock import Mock
 
 import pytest
+from returns.result import Failure, Success
+
 from app.modules.auth.application.commands.recovery.complete_password_recovery import (
     CompletePasswordRecovery,
     CompletePasswordRecoveryHandler,
@@ -41,7 +43,6 @@ from app.modules.auth.application.queries.recovery.list_recovery_requests import
 )
 from app.modules.auth.domain.entities import User
 from app.modules.auth.domain.types import Role, UserStatus
-from returns.result import Failure, Success
 from tests.helpers import expect_err, expect_ok
 
 NOW = datetime(2026, 10, 1, tzinfo=UTC)

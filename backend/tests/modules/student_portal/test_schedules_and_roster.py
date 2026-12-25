@@ -7,6 +7,8 @@ from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
+from fastapi import HTTPException, Response
+
 from app.modules.auth.domain.entities.user import User
 from app.modules.auth.domain.types import Role
 from app.modules.course_class.domain.types import ClassSessionStatus
@@ -15,7 +17,6 @@ from app.modules.student_portal.infrastructure.read_models import (
 )
 from app.modules.student_portal.module import student_portal_queries
 from app.modules.student_portal.presentation.http.portal import router as portal_http
-from fastapi import HTTPException, Response
 
 
 def test_recurring_schedule_uses_iso_weekdays():

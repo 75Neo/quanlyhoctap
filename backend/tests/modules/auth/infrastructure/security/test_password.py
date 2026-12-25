@@ -1,12 +1,13 @@
 import pytest
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerifyMismatchError
+from returns.result import Success
+
 from app.modules.auth.infrastructure.adapters.security_password import (
     hash_password,
     needs_rehash,
     verify_password,
 )
-from argon2 import PasswordHasher
-from argon2.exceptions import InvalidHashError, VerifyMismatchError
-from returns.result import Success
 from tests.helpers import expect_err, expect_ok
 
 

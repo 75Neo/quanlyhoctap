@@ -9,6 +9,8 @@ from datetime import UTC, date, datetime, time
 from uuid import UUID, uuid4
 
 import pytest
+from sqlmodel import Session, col, func, select
+
 from app.core.config import app_config
 from app.core.database import create_database_engine
 from app.modules.course_class.domain.entities.class_schedule import ClassSchedule
@@ -36,7 +38,6 @@ from app.modules.grading.infrastructure.adapters.default_components import (
 from app.modules.grading.infrastructure.persistence.models.sqlmodel_grade_component import (
     SqlModelGradeComponent,
 )
-from sqlmodel import Session, col, func, select
 
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_BACKEND_INTEGRATION") != "1",

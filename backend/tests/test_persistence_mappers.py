@@ -1,6 +1,7 @@
 """ORM/domain round trips and corrupt-record handling without a database."""
 
 import pytest
+
 from app.modules.academic.domain.entities import CoursePrerequisite
 from app.modules.academic.infrastructure.persistence.mappers.sqlmodel_academic_year_mapper import (
     SqlModelAcademicYearMapper,

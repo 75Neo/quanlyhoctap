@@ -1,6 +1,7 @@
 import pytest
-from app.shared.persistence import from_persisted
 from returns.result import Failure, Success
+
+from app.shared.persistence import from_persisted
 
 
 def test_valid_persisted_entity_is_returned() -> None:

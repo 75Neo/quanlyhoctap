@@ -7,6 +7,7 @@ from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
+
 from app.modules.enrollment.application.commands.enrollments.cancel_course_registration import (
     CancelCourseRegistration,
     CancelCourseRegistrationHandler,

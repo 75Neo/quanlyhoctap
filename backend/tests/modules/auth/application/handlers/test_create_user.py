@@ -1,6 +1,8 @@
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
+from returns.result import Failure, Result, Success
+
 from app.modules.auth.application.commands.users.create_user import (
     CreateUser,
     CreateUserHandler,
@@ -12,7 +14,6 @@ from app.modules.auth.application.errors import (
 from app.modules.auth.domain.entities import User
 from app.modules.auth.domain.repositories import UserRepository
 from app.modules.auth.domain.types import Role, UserStatus
-from returns.result import Failure, Result, Success
 from tests.helpers import expect_err, expect_ok
 
 

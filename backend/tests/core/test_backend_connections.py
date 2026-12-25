@@ -3,6 +3,7 @@
 import os
 
 import pytest
+
 from app.core.config import app_config
 from app.core.redis import create_redis_client
 

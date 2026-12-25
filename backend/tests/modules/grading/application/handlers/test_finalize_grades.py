@@ -6,6 +6,7 @@ from decimal import Decimal
 from unittest.mock import Mock
 
 import pytest
+
 from app.modules.course_class.domain.entities.course_class import CourseClass
 from app.modules.course_class.domain.types import CourseClassStatus, GradingStatus
 from app.modules.enrollment.domain.entities.enrollment import Enrollment

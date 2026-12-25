@@ -2,14 +2,15 @@ import hashlib
 import re
 
 import pytest
+from returns.pipeline import is_successful
+from returns.result import Failure, Success
+
 from app.core.sessions.errors import InvalidSession
 from app.core.sessions.tokens import (
     credential_fingerprint,
     generate_session_token,
     token_hash,
 )
-from returns.pipeline import is_successful
-from returns.result import Failure, Success
 
 
 def test_generate_session_token() -> None:

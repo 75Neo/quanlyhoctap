@@ -1,6 +1,7 @@
 from unittest.mock import Mock
 
 import pytest
+
 from app.modules.academic.application.commands.curriculums.add_curriculum_course import (
     AddCurriculumCourse,
     AddCurriculumCourseHandler,

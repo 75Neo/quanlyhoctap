@@ -5,6 +5,9 @@ from datetime import UTC, datetime
 from unittest.mock import Mock
 
 import pytest
+from returns.pipeline import is_successful
+from returns.result import Failure, Result, Success
+
 from app.core.sessions import AuthSession, credential_fingerprint, token_hash
 from app.modules.auth.application.commands.sessions.login import Login, LoginHandler
 from app.modules.auth.application.commands.sessions.logout import Logout, LogoutHandler
@@ -36,8 +39,6 @@ from app.modules.auth.application.queries.sessions.authorize_roles import (
 from app.modules.auth.domain.entities import User
 from app.modules.auth.domain.repositories import UserRepository
 from app.modules.auth.domain.types import Role, UserStatus
-from returns.pipeline import is_successful
-from returns.result import Failure, Result, Success
 from tests.helpers import expect_err, expect_ok
 
 TOKEN = "A" * 43

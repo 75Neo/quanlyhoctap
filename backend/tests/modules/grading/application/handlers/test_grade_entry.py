@@ -6,6 +6,7 @@ from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
+
 from app.modules.grading.application.commands.grades.create_grade import (
     CreateGrade,
     CreateGradeHandler,

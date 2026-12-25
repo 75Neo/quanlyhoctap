@@ -1,6 +1,7 @@
 from unittest.mock import Mock
 
 import pytest
+
 from app.modules.academic.application.commands.courses.add_course_prerequisite import (
     AddCoursePrerequisite,
     AddCoursePrerequisiteHandler,
